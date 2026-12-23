@@ -2,7 +2,7 @@
 
 ## Projetos editáveis
 
-São os presets do editor no formato de **Salvar JSON** (schema v2). Abra-os com **Abrir…**.
+São os seis presets do MVP, categoria Base da biblioteca, no formato de **Salvar JSON** (schema v2). Abra-os com **Abrir…**.
 
 | Arquivo | Mostra |
 |---|---|
@@ -13,7 +13,20 @@ São os presets do editor no formato de **Salvar JSON** (schema v2). Abra-os com
 | `faiscas-direcionais.vfx.json` | Cone com gravidade e rastros |
 | `chama-arcana.vfx.json` | Sprite animado em pixel art, com um círculo rúnico achatado |
 
-Um teste confere se continuam iguais aos presets; após alterar um preset, atualize-os com `npm test -- -u`.
+Um teste confere se continuam iguais aos presets; após alterar um preset, atualize-os com `npm test -- -u`. Os 24 presets da Starter Library não têm cópia aqui: abra-os pela **Biblioteca…**.
+
+## Arquivos da V0.2A
+
+Amostras da Starter Library, gravadas pelo editor na build de produção. Os ZIPs foram extraídos.
+
+| Caminho em `v0.2a/` | Mostra |
+|---|---|
+| `impacto-esmagador.vfxproj` | Pacote de projeto com nove camadas e as imagens dentro |
+| `estacas-de-gelo-spritesheet/` | Spritesheet a 10 quadros por segundo e escala 0,5×. Combina as duas misturas: fica próximo do preview, não idêntico. |
+| `onda-de-energia-frames/` | Sequência a 12 quadros por segundo e escala 0,5×. Só tem camadas aditivas: desenhe com mistura aditiva. |
+| `vortice-de-vento.png` | Quadro único. Só tem mistura normal: serve para qualquer fundo. |
+
+`npm run evidence` refaz estes arquivos.
 
 ## Arquivos da V0.1C
 
@@ -27,8 +40,8 @@ Gerados pelo próprio editor, na build de produção. Os que saem em ZIP foram e
 | `chama-arcana-spritesheet/` | [Spritesheet](../docs/formats/frames.md) do efeito inteiro, a 8 quadros por segundo e escala 0,5× |
 | `chama-arcana-recipe/` | [Receita](../docs/formats/recipe.md) para outros programas, com as imagens originais |
 
-Visualizadores que ignoram a transparência mostram cores chapadas no lugar do brilho; os arquivos estão corretos. `npm run evidence` refaz estes arquivos, e um teste confere se continuam coerentes com o código.
+Visualizadores que ignoram a transparência mostram cores chapadas no lugar do brilho; os arquivos estão corretos. Estes arquivos não são mais refeitos: um teste confere que continuam válidos com o código atual.
 
 ## Procedência das imagens
 
-As três imagens embutidas nos presets (chama, círculo rúnico e fumaça) são originais do projeto. O script [`scripts/make-assets.mjs`](../scripts/make-assets.mjs) as desenha somente com fórmulas, sem fotografias, bancos de imagens, geradores de terceiros ou material de jogos. O uso nos seus efeitos é livre, sem crédito, inclusive em jogos comerciais. O repositório está sob a [licença MIT](../LICENSE).
+As imagens embutidas nos presets são originais do projeto: três no MVP (chama, círculo rúnico e fumaça) e 18 na Starter Library. O script [`scripts/make-assets.mjs`](../scripts/make-assets.mjs), com os desenhos de [`library-drawings.mjs`](../scripts/library-drawings.mjs), as gera somente com fórmulas, sem fotografias, bancos de imagens, geradores de terceiros ou material de jogos. O uso nos seus efeitos é livre, sem crédito, inclusive em jogos comerciais. O repositório está sob a [licença MIT](../LICENSE).
