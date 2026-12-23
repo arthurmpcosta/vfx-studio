@@ -1,0 +1,53 @@
+{
+  "measuredAt": "2026-12-23T04:47:42.835Z",
+  "build": "production (vite preview), visible window",
+  "machine": {
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12400",
+    "memoryGb": 32,
+    "os": "Windows_NT 10.0.26300"
+  },
+  "browser": {
+    "name": "edge",
+    "version": "159.0.4402.72",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0"
+  },
+  "backend": "WebGL 2",
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Ti (0x00002489) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "pixelRatio": 1,
+  "logicalCanvas": "512x512",
+  "warmUpMs": 3000,
+  "measuredMs": 10017,
+  "frames": 601,
+  "independentBrowserFrames": 601,
+  "averageFps": 60,
+  "aliveParticles": {
+    "min": 1000,
+    "max": 1000
+  },
+  "frameMs": {
+    "p50": 16.7,
+    "p95": 16.8,
+    "p99": 16.8,
+    "max": 17
+  },
+  "framesOver20Ms": 0,
+  "simulationCpuMs": {
+    "p50": 0,
+    "p95": 0.1,
+    "p99": 0.2,
+    "max": 0.2
+  },
+  "renderSubmitCpuMs": {
+    "p50": 0.2,
+    "p95": 0.4,
+    "p99": 0.6,
+    "max": 1.1
+  },
+  "worstCaseReplayMs": 300,
+  "notes": [
+    "worstCaseReplayMs: 3,600 steps with 10,000 living particles, the most one edit can replay.",
+    "frameMs is the interval between animation frames and includes waiting for vsync.",
+    "renderSubmitCpuMs is CPU time issuing WebGL calls; GPU time was not measured.",
+    "Browser timers are rounded to 0.1 ms."
+  ]
+}

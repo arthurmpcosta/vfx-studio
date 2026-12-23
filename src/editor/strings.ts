@@ -1,0 +1,126 @@
+import type { BlendMode, EmitterProperties, HaloProperties, Layer, ParticleShape } from '../model/project';
+import type { PreviewBackground } from '../renderer/previewRenderer';
+
+/** Single place for user-facing editor text (PT-BR), ready for future localisation. */
+export const t = {
+  appName: 'VFX Studio',
+  open: 'Abrir JSON…',
+  save: 'Salvar JSON',
+  undo: 'Desfazer',
+  redo: 'Refazer',
+  dirty: 'Alterações não salvas',
+  clean: 'Sem alterações pendentes',
+  presets: 'Presets',
+  layers: 'Camadas',
+  layersHint: 'A camada do topo da lista é desenhada por cima.',
+  layerTypes: { emitter: 'Emissor', halo: 'Halo' } satisfies Record<Layer['type'], string>,
+  preview: 'Preview',
+  zoomIn: 'Aumentar zoom',
+  zoomOut: 'Diminuir zoom',
+  zoomFit: 'Ajustar',
+  background: 'Fundo',
+  backgrounds: { checker: 'Xadrez', dark: 'Escuro', light: 'Claro' } satisfies Record<PreviewBackground, string>,
+  smoothing: 'Suavizar',
+  origin: 'Origem',
+  inspector: 'Inspector',
+  basic: 'Básico',
+  advanced: 'Avançado',
+  project: 'Projeto',
+  layerName: 'Nome da camada',
+  projectName: 'Nome do projeto',
+  author: 'Autoria',
+  canvasWidth: 'Largura do canvas',
+  canvasHeight: 'Altura do canvas',
+  duration: 'Duração do projeto',
+  loop: 'Repetir ao terminar',
+  seed: 'Seed',
+  newSeed: 'Sortear seed',
+  transport: 'Reprodução',
+  play: 'Reproduzir',
+  pause: 'Pausar',
+  reset: 'Reiniciar',
+  step: 'Avançar 1 passo',
+  stepTen: 'Avançar 10 passos',
+  progress: 'Posição na reprodução',
+  alive: (count: number) => `${count} partículas vivas`,
+  discarded: (count: number) => `${count} descartadas pelo limite de partículas`,
+  stepOf: (step: number, total: number) => `passo ${step} de ${total}`,
+  range: (min: number, max: number) => `Use um valor entre ${min} e ${max}.`,
+  integerRange: (min: number, max: number) => `Use um número inteiro entre ${min} e ${max}.`,
+  dismiss: 'Fechar aviso',
+  saved: (name: string) => `Projeto salvo como ${name}.`,
+  downloaded: (name: string) => `Download de ${name} iniciado. Confira a pasta de downloads.`,
+  saveFailed: 'Não foi possível gravar o arquivo. O projeto continua aberto e não salvo.',
+  readFailed: 'Não foi possível ler o arquivo. O projeto aberto não foi alterado.',
+  rejected: (name: string) => `${name} não foi aberto. O projeto atual não foi alterado.`,
+  moreIssues: (count: number) => `e mais ${count} problema(s).`,
+  reducedMotion: 'Movimento reduzido ativo no sistema: use Reproduzir para iniciar o preview.',
+  noWebgl:
+    'O preview precisa de WebGL, que não está disponível neste navegador. Ative a aceleração gráfica e recarregue a página. Editar e salvar continuam funcionando.',
+  contextLost: 'O navegador interrompeu o WebGL. O preview volta quando ele for restaurado.',
+  discardTitle: 'Descartar alterações não salvas?',
+  discardBody: (name: string) => `Abrir “${name}” substitui o projeto atual e apaga o histórico.`,
+  discardConfirm: 'Descartar e abrir',
+  discardCancel: 'Continuar editando',
+} as const;
+
+export const OPTION_LABELS: Readonly<Record<string, string>> = {
+  normal: 'Normal',
+  add: 'Aditivo',
+  continuous: 'Contínua',
+  burst: 'Burst (única)',
+  circle: 'Círculo',
+  square: 'Quadrado',
+  diamond: 'Losango',
+  spark: 'Fagulha',
+  ring: 'Anel',
+  glow: 'Brilho',
+} satisfies Record<BlendMode | ParticleShape | EmitterProperties['emissionMode'], string>;
+
+export interface FieldText {
+  readonly label: string;
+  readonly unit?: string;
+}
+
+export const LAYER_TEXT = {
+  blend: { label: 'Mistura' },
+  x: { label: 'Posição X', unit: 'px' },
+  y: { label: 'Posição Y', unit: 'px' },
+  startMs: { label: 'Início', unit: 'ms' },
+  durationMs: { label: 'Duração', unit: 'ms' },
+} satisfies Record<string, FieldText>;
+
+export const EMITTER_TEXT: Readonly<Record<keyof EmitterProperties, FieldText>> = {
+  shape: { label: 'Forma' },
+  emissionMode: { label: 'Emissão' },
+  ratePerSecond: { label: 'Intensidade', unit: 'part./s' },
+  burstCount: { label: 'Intensidade', unit: 'partículas' },
+  maxParticles: { label: 'Limite de partículas' },
+  spawnRadiusPx: { label: 'Raio de origem', unit: 'px' },
+  lifeMs: { label: 'Vida útil', unit: 'ms' },
+  lifeVariation: { label: 'Variação da vida', unit: '0–1' },
+  speedPxPerS: { label: 'Velocidade', unit: 'px/s' },
+  speedVariation: { label: 'Variação da velocidade', unit: '0–1' },
+  directionDeg: { label: 'Direção', unit: '°' },
+  spreadDeg: { label: 'Dispersão', unit: '°' },
+  accelXPxPerS2: { label: 'Aceleração X', unit: 'px/s²' },
+  accelYPxPerS2: { label: 'Aceleração Y', unit: 'px/s²' },
+  sizeStartPx: { label: 'Tamanho', unit: 'px' },
+  sizeEndPx: { label: 'Tamanho final', unit: 'px' },
+  sizeVariation: { label: 'Variação do tamanho', unit: '0–1' },
+  colorStart: { label: 'Cor' },
+  colorEnd: { label: 'Cor final' },
+  opacityStart: { label: 'Opacidade', unit: '0–1' },
+  opacityEnd: { label: 'Opacidade final', unit: '0–1' },
+};
+
+export const HALO_TEXT: Readonly<Record<keyof HaloProperties, FieldText>> = {
+  color: { label: 'Cor' },
+  opacity: { label: 'Intensidade', unit: '0–1' },
+  radiusStartPx: { label: 'Raio inicial', unit: 'px' },
+  radiusEndPx: { label: 'Raio final', unit: 'px' },
+  fadeInMs: { label: 'Entrada gradual', unit: 'ms' },
+  fadeOutMs: { label: 'Saída gradual', unit: 'ms' },
+  pulseAmount: { label: 'Força do pulso', unit: '0–1' },
+  pulseHz: { label: 'Frequência do pulso', unit: 'Hz' },
+};
