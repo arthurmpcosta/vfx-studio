@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "projectId": "preset-impacto",
   "metadata": {
     "name": "Impacto",
@@ -13,18 +13,26 @@
   "loop": true,
   "seed": 4122026,
   "simulationHz": 120,
+  "assets": [],
   "layers": [
     {
       "id": "poeira",
       "type": "emitter",
       "name": "Poeira",
+      "visible": true,
       "blend": "normal",
       "x": 0,
       "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
       "startMs": 40,
       "durationMs": 10,
       "properties": {
         "shape": "circle",
+        "assetId": null,
+        "frameMode": "life",
+        "framesPerSecond": 12,
         "emissionMode": "burst",
         "ratePerSecond": 60,
         "burstCount": 30,
@@ -38,26 +46,78 @@
         "spreadDeg": 360,
         "accelXPxPerS2": 0,
         "accelYPxPerS2": -40,
-        "sizeStartPx": 22,
-        "sizeEndPx": 62,
+        "orientation": "fixed",
+        "rotationDeg": 0,
+        "rotationVariationDeg": 0,
+        "spinDegPerS": 0,
+        "spinVariation": 0,
+        "sizeOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "value": 22
+            },
+            {
+              "t": 1,
+              "value": 62
+            }
+          ]
+        },
         "sizeVariation": 0.4,
-        "colorStart": "#8a7260",
-        "colorEnd": "#3b332f",
-        "opacityStart": 0.5,
-        "opacityEnd": 0
+        "colorOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#8a7260"
+            },
+            {
+              "t": 1,
+              "color": "#3b332f"
+            }
+          ]
+        },
+        "opacityOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "value": 0.5
+            },
+            {
+              "t": 1,
+              "value": 0
+            }
+          ]
+        },
+        "trailEnabled": false,
+        "trailMs": 250,
+        "trailLengthPx": 160,
+        "trailOpacity": 0.6,
+        "trailWidth": 0.6,
+        "trailTaper": 0.8,
+        "trailFade": 1
       }
     },
     {
       "id": "detritos",
       "type": "emitter",
       "name": "Detritos",
+      "visible": true,
       "blend": "normal",
       "x": 0,
       "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
       "startMs": 0,
       "durationMs": 10,
       "properties": {
         "shape": "square",
+        "assetId": null,
+        "frameMode": "life",
+        "framesPerSecond": 12,
         "emissionMode": "burst",
         "ratePerSecond": 60,
         "burstCount": 26,
@@ -71,26 +131,78 @@
         "spreadDeg": 210,
         "accelXPxPerS2": 0,
         "accelYPxPerS2": 900,
-        "sizeStartPx": 9,
-        "sizeEndPx": 4,
+        "orientation": "fixed",
+        "rotationDeg": 0,
+        "rotationVariationDeg": 0,
+        "spinDegPerS": 0,
+        "spinVariation": 0,
+        "sizeOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "value": 9
+            },
+            {
+              "t": 1,
+              "value": 4
+            }
+          ]
+        },
         "sizeVariation": 0.5,
-        "colorStart": "#e8d2b0",
-        "colorEnd": "#7d5a42",
-        "opacityStart": 1,
-        "opacityEnd": 0.2
+        "colorOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#e8d2b0"
+            },
+            {
+              "t": 1,
+              "color": "#7d5a42"
+            }
+          ]
+        },
+        "opacityOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "value": 1
+            },
+            {
+              "t": 1,
+              "value": 0.2
+            }
+          ]
+        },
+        "trailEnabled": false,
+        "trailMs": 250,
+        "trailLengthPx": 160,
+        "trailOpacity": 0.6,
+        "trailWidth": 0.6,
+        "trailTaper": 0.8,
+        "trailFade": 1
       }
     },
     {
       "id": "onda",
       "type": "emitter",
       "name": "Onda de choque",
+      "visible": true,
       "blend": "add",
       "x": 0,
       "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
       "startMs": 0,
       "durationMs": 10,
       "properties": {
         "shape": "ring",
+        "assetId": null,
+        "frameMode": "life",
+        "framesPerSecond": 12,
         "emissionMode": "burst",
         "ratePerSecond": 60,
         "burstCount": 1,
@@ -104,26 +216,78 @@
         "spreadDeg": 360,
         "accelXPxPerS2": 0,
         "accelYPxPerS2": 0,
-        "sizeStartPx": 30,
-        "sizeEndPx": 340,
+        "orientation": "fixed",
+        "rotationDeg": 0,
+        "rotationVariationDeg": 0,
+        "spinDegPerS": 0,
+        "spinVariation": 0,
+        "sizeOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "value": 30
+            },
+            {
+              "t": 1,
+              "value": 340
+            }
+          ]
+        },
         "sizeVariation": 0,
-        "colorStart": "#fff0c4",
-        "colorEnd": "#ff5a1a",
-        "opacityStart": 0.9,
-        "opacityEnd": 0
+        "colorOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#fff0c4"
+            },
+            {
+              "t": 1,
+              "color": "#ff5a1a"
+            }
+          ]
+        },
+        "opacityOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "value": 0.9
+            },
+            {
+              "t": 1,
+              "value": 0
+            }
+          ]
+        },
+        "trailEnabled": false,
+        "trailMs": 250,
+        "trailLengthPx": 160,
+        "trailOpacity": 0.6,
+        "trailWidth": 0.6,
+        "trailTaper": 0.8,
+        "trailFade": 1
       }
     },
     {
       "id": "fagulhas",
       "type": "emitter",
       "name": "Fagulhas",
+      "visible": true,
       "blend": "add",
       "x": 0,
       "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
       "startMs": 0,
       "durationMs": 10,
       "properties": {
         "shape": "spark",
+        "assetId": null,
+        "frameMode": "life",
+        "framesPerSecond": 12,
         "emissionMode": "burst",
         "ratePerSecond": 60,
         "burstCount": 80,
@@ -137,22 +301,71 @@
         "spreadDeg": 360,
         "accelXPxPerS2": 0,
         "accelYPxPerS2": 500,
-        "sizeStartPx": 34,
-        "sizeEndPx": 6,
+        "orientation": "velocity",
+        "rotationDeg": 0,
+        "rotationVariationDeg": 0,
+        "spinDegPerS": 0,
+        "spinVariation": 0,
+        "sizeOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "value": 34
+            },
+            {
+              "t": 1,
+              "value": 6
+            }
+          ]
+        },
         "sizeVariation": 0.4,
-        "colorStart": "#fff6d2",
-        "colorEnd": "#ff4a12",
-        "opacityStart": 1,
-        "opacityEnd": 0.1
+        "colorOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#fff6d2"
+            },
+            {
+              "t": 1,
+              "color": "#ff4a12"
+            }
+          ]
+        },
+        "opacityOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "value": 1
+            },
+            {
+              "t": 1,
+              "value": 0.1
+            }
+          ]
+        },
+        "trailEnabled": false,
+        "trailMs": 250,
+        "trailLengthPx": 160,
+        "trailOpacity": 0.6,
+        "trailWidth": 0.6,
+        "trailTaper": 0.8,
+        "trailFade": 1
       }
     },
     {
       "id": "clarao",
       "type": "halo",
       "name": "Clarão",
+      "visible": true,
       "blend": "add",
       "x": 0,
       "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
       "startMs": 0,
       "durationMs": 260,
       "properties": {

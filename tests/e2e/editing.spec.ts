@@ -1,22 +1,10 @@
 import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
-import { currentProject, expect, goToStep, openEditor, readEffect, test } from './support';
+import { currentProject, expect, goToStep, openEditor, openText, readEffect, selectLayer, test } from './support';
 
 const dirty = (page: Page) => page.getByTestId('dirty');
 const undo = (page: Page) => page.getByRole('button', { name: 'Desfazer' });
 const redo = (page: Page) => page.getByRole('button', { name: 'Refazer' });
-
-async function selectLayer(page: Page, name: string): Promise<void> {
-  await page.getByRole('list', { name: 'Camadas' }).getByRole('button', { name }).click();
-}
-
-async function openText(page: Page, name: string, text: string): Promise<void> {
-  await page.getByTestId('file-input').setInputFiles({
-    name,
-    mimeType: 'application/json',
-    buffer: Buffer.from(text),
-  });
-}
 
 test('a slider drag changes the effect and undoes as one step', async ({ page }) => {
   await openEditor(page);
@@ -84,7 +72,7 @@ test('edits options, colours and layers independently', async ({ page }) => {
   expect(layers[1]).toMatchObject({
     name: 'Massa',
     blend: 'normal',
-    properties: { emissionMode: 'burst', colorStart: '#ff8800' },
+    properties: { emissionMode: 'burst', colorOverLife: { keys: [{ t: 0, color: '#ff8800' }, {}] } },
   });
   expect(layers[2]).toMatchObject({ name: 'Filamentos', blend: 'add' });
   for (let i = 0; i < 4; i++) await undo(page).click();
@@ -150,7 +138,7 @@ test('saves by download and reopens an equivalent project', async ({ page }) => 
   expect(JSON.parse(text)).toEqual(saved);
   await expect(dirty(page)).toHaveText('Sem alterações pendentes');
 
-  await page.getByRole('button', { name: /^Impacto/ }).click();
+  await page.getByRole('button', { name: 'Impacto', exact: true }).click();
   await expect(page.getByTestId('project-name')).toHaveText('Impacto');
   await openText(page, 'plasma.vfx.json', text);
   await expect(page.getByTestId('project-name')).toHaveText('Plasma');
@@ -217,7 +205,7 @@ test('asks before discarding unsaved changes', async ({ page }) => {
   await openEditor(page);
   await page.getByLabel('Nome da camada').fill('Minha aura');
   await page.keyboard.press('Enter');
-  const preset = page.getByRole('button', { name: /^Impacto/ });
+  const preset = page.getByRole('button', { name: 'Impacto', exact: true });
   await preset.click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toContainText('Descartar alterações não salvas?');

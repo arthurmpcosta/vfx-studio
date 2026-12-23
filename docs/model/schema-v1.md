@@ -1,5 +1,7 @@
 # Schema v1 — contrato implementado na V0.1A
 
+> Substituído pelo [schema v2](schema-v2.md) na V0.1B. Arquivos v1 continuam abrindo, por migração. As convenções abaixo seguem válidas.
+
 Fonte de verdade: [`src/model/project.ts`](../../src/model/project.ts) (campos e limites) e [`src/model/validate.ts`](../../src/model/validate.ts). Arquivos de exemplo: [`examples/`](../../examples/). Substitui, para o subconjunto V0.1A, as notas candidatas de `schema-notes.md`.
 
 ## Convenções

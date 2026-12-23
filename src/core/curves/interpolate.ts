@@ -1,4 +1,4 @@
-/** V0.1A only needs linear start → end interpolation over normalised life. */
+/** Building blocks of the curves over normalised life. */
 export function lerp(from: number, to: number, t: number): number {
   return from + (to - from) * t;
 }

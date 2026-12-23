@@ -1,4 +1,34 @@
-import type { EmitterLayer, EmitterProperties, HaloLayer, Project } from '../../src/model/project';
+import type { ColorRamp, HexColor, ValueCurve } from '../../src/model/fields';
+import type {
+  Asset,
+  EmitterLayer,
+  EmitterProperties,
+  HaloLayer,
+  Project,
+  SpriteLayer,
+  SpriteProperties,
+} from '../../src/model/project';
+import { encodePng, type Rgba } from './png';
+
+/** Straight line between two values, the only shape V0.1A had. */
+export function line(from: number, to: number): ValueCurve {
+  return { interpolation: 'linear', keys: [{ t: 0, value: from }, { t: 1, value: to }] };
+}
+
+export function fade(from: HexColor, to: HexColor): ColorRamp {
+  return { interpolation: 'linear', keys: [{ t: 0, color: from }, { t: 1, color: to }] };
+}
+
+const COMMON = {
+  visible: true,
+  x: 0,
+  y: 0,
+  rotationDeg: 0,
+  scaleX: 1,
+  scaleY: 1,
+  startMs: 0,
+  durationMs: 1000,
+} as const;
 
 /** Synthetic fixtures written for these tests; no external material. */
 export function emitterLayer(
@@ -6,17 +36,17 @@ export function emitterLayer(
   common: Partial<Omit<EmitterLayer, 'type' | 'properties'>> = {},
 ): EmitterLayer {
   return {
+    ...COMMON,
     id: 'emissor',
     type: 'emitter',
     name: 'Emissor',
     blend: 'normal',
-    x: 0,
-    y: 0,
-    startMs: 0,
-    durationMs: 1000,
     ...common,
     properties: {
       shape: 'circle',
+      assetId: null,
+      frameMode: 'life',
+      framesPerSecond: 10,
       emissionMode: 'continuous',
       ratePerSecond: 60,
       burstCount: 10,
@@ -30,13 +60,22 @@ export function emitterLayer(
       spreadDeg: 0,
       accelXPxPerS2: 0,
       accelYPxPerS2: 0,
-      sizeStartPx: 10,
-      sizeEndPx: 0,
+      orientation: 'fixed',
+      rotationDeg: 0,
+      rotationVariationDeg: 0,
+      spinDegPerS: 0,
+      spinVariation: 0,
+      sizeOverLife: line(10, 0),
       sizeVariation: 0,
-      colorStart: '#ff0000',
-      colorEnd: '#0000ff',
-      opacityStart: 1,
-      opacityEnd: 0,
+      colorOverLife: fade('#ff0000', '#0000ff'),
+      opacityOverLife: line(1, 0),
+      trailEnabled: false,
+      trailMs: 200,
+      trailLengthPx: 2000,
+      trailOpacity: 1,
+      trailWidth: 1,
+      trailTaper: 0,
+      trailFade: 1,
       ...properties,
     },
   };
@@ -47,14 +86,11 @@ export function haloLayer(
   common: Partial<Omit<HaloLayer, 'type' | 'properties'>> = {},
 ): HaloLayer {
   return {
+    ...COMMON,
     id: 'halo',
     type: 'halo',
     name: 'Halo',
     blend: 'add',
-    x: 0,
-    y: 0,
-    startMs: 0,
-    durationMs: 1000,
     ...common,
     properties: {
       color: '#336699',
@@ -70,9 +106,65 @@ export function haloLayer(
   };
 }
 
+export function spriteLayer(
+  properties: Partial<SpriteProperties> = {},
+  common: Partial<Omit<SpriteLayer, 'type' | 'properties'>> = {},
+): SpriteLayer {
+  return {
+    ...COMMON,
+    id: 'sprite',
+    type: 'sprite',
+    name: 'Sprite',
+    blend: 'normal',
+    ...common,
+    properties: {
+      assetId: 'folha',
+      tint: '#ffffff',
+      opacity: 1,
+      anchorX: 0.5,
+      anchorY: 0.5,
+      fadeInMs: 0,
+      fadeOutMs: 0,
+      firstFrame: 0,
+      lastFrame: 3,
+      framesPerSecond: 10,
+      playback: 'loop',
+      ...properties,
+    },
+  };
+}
+
+export const SHEET_COLORS: readonly Rgba[] = [
+  [255, 0, 0, 255],
+  [0, 255, 0, 255],
+  [0, 0, 255, 255],
+  [255, 255, 0, 255],
+];
+
+/** Four flat 8×8 frames side by side: red, green, blue, yellow. */
+export function sheetPng(): Buffer {
+  return encodePng(32, 8, (x) => SHEET_COLORS[x >> 3]!);
+}
+
+export function sheetAsset(overrides: Partial<Asset> = {}): Asset {
+  return {
+    id: 'folha',
+    name: 'Folha de teste',
+    author: '',
+    license: '',
+    filter: 'nearest',
+    width: 32,
+    height: 8,
+    mime: 'image/png',
+    frames: [0, 8, 16, 24].map((x) => ({ x, y: 0, width: 8, height: 8 })),
+    data: sheetPng().toString('base64'),
+    ...overrides,
+  };
+}
+
 export function project(overrides: Partial<Project> = {}): Project {
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     projectId: 'teste',
     metadata: { name: 'Teste', author: '' },
     canvas: { width: 128, height: 128 },
@@ -80,6 +172,7 @@ export function project(overrides: Partial<Project> = {}): Project {
     loop: false,
     seed: 7,
     simulationHz: 120,
+    assets: [],
     layers: [emitterLayer()],
     ...overrides,
   };
@@ -101,12 +194,41 @@ export function thousandParticles(): Project {
           speedPxPerS: 110,
           speedVariation: 0.8,
           spreadDeg: 360,
-          sizeStartPx: 8,
-          sizeEndPx: 4,
-          opacityEnd: 0.2,
+          sizeOverLife: line(8, 4),
+          opacityOverLife: line(1, 0.2),
         },
         { durationMs: 30_000 },
       ),
     ],
   });
+}
+
+/** The same 1,000 particles, now with trails, plus 500 animated image particles and three sprites. */
+export function heavyComposition(): Project {
+  const base = thousandParticles();
+  const [trails] = base.layers as readonly [EmitterLayer];
+  const whole = { durationMs: 30_000 };
+  return {
+    ...base,
+    projectId: 'medicao-composicao',
+    metadata: { name: 'Medição composição', author: '' },
+    assets: [sheetAsset()],
+    layers: [
+      { ...trails, blend: 'add', properties: { ...trails.properties, trailEnabled: true, trailMs: 300 } },
+      emitterLayer(
+        {
+          shape: 'image',
+          assetId: 'folha',
+          ratePerSecond: 250,
+          lifeMs: 2000,
+          maxParticles: 1000,
+          spreadDeg: 360,
+          spinDegPerS: 180,
+          sizeOverLife: line(16, 16),
+        },
+        { ...whole, id: 'imagens' },
+      ),
+      ...[-120, 0, 120].map((x) => spriteLayer({}, { ...whole, id: `sprite${x}`, x, scaleX: 6, scaleY: 6 })),
+    ],
+  };
 }

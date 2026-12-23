@@ -1,5 +1,6 @@
 import { LIMITS, type Project } from '../model/project';
-import { validateProject, type ValidationResult } from '../model/validate';
+import { openProject, type OpenResult } from '../model/migrate';
+import { validateProject } from '../model/validate';
 
 /**
  * Human-readable, self-contained JSON. Validation rebuilds the project with a
@@ -15,10 +16,13 @@ export function serializeProject(project: Project): string {
   return `${JSON.stringify(result.project, null, 2)}\n`;
 }
 
-/** Parses and validates untrusted text; never throws and never returns partial data. */
-export function parseProject(text: string): ValidationResult {
+/**
+ * Parses and validates untrusted text, converting older versions. Never throws and
+ * never returns partial data. Images are decoded later, by the caller.
+ */
+export function parseProject(text: string): OpenResult {
   if (text.length > LIMITS.documentLength) {
-    return { ok: false, issues: [{ path: '', message: 'arquivo maior que o limite de 1 MB' }] };
+    return { ok: false, issues: [{ path: '', message: 'arquivo maior que o limite de 20 MB' }] };
   }
   let data: unknown;
   try {
@@ -26,7 +30,7 @@ export function parseProject(text: string): ValidationResult {
   } catch {
     return { ok: false, issues: [{ path: '', message: 'o arquivo não contém JSON válido' }] };
   }
-  return validateProject(data);
+  return openProject(data);
 }
 
 export function projectFileName(project: Project): string {

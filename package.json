@@ -16,9 +16,10 @@
     "test:watch": "node scripts/vitest.mjs",
     "test:e2e": "playwright test",
     "test:e2e:headed": "playwright test --headed --workers=1",
+    "test:build": "playwright test --config playwright.evidence.config.ts smoke",
     "evidence": "npm run build && playwright test --config playwright.evidence.config.ts captures",
     "measure": "npm run build && playwright test --config playwright.evidence.config.ts performance --headed",
-    "validate": "npm test && npm run build && npm run test:e2e"
+    "validate": "npm test && npm run build && npm run test:build && npm run test:e2e"
   },
   "dependencies": {
     "pixi.js": "^8.0.0",

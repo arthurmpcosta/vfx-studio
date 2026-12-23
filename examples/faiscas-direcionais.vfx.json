@@ -1,0 +1,229 @@
+{
+  "schemaVersion": 2,
+  "projectId": "preset-faiscas",
+  "metadata": {
+    "name": "Faíscas direcionais",
+    "author": "VFX Studio"
+  },
+  "canvas": {
+    "width": 512,
+    "height": 512
+  },
+  "durationMs": 2600,
+  "loop": true,
+  "seed": 51515,
+  "simulationHz": 120,
+  "assets": [],
+  "layers": [
+    {
+      "id": "brasas",
+      "type": "emitter",
+      "name": "Brasas",
+      "visible": true,
+      "blend": "add",
+      "x": -150,
+      "y": 70,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 0,
+      "durationMs": 1700,
+      "properties": {
+        "shape": "glow",
+        "assetId": null,
+        "frameMode": "life",
+        "framesPerSecond": 12,
+        "emissionMode": "continuous",
+        "ratePerSecond": 30,
+        "burstCount": 40,
+        "maxParticles": 80,
+        "spawnRadiusPx": 5,
+        "lifeMs": 900,
+        "lifeVariation": 0.4,
+        "speedPxPerS": 150,
+        "speedVariation": 0.7,
+        "directionDeg": -50,
+        "spreadDeg": 70,
+        "accelXPxPerS2": 0,
+        "accelYPxPerS2": 260,
+        "orientation": "fixed",
+        "rotationDeg": 0,
+        "rotationVariationDeg": 0,
+        "spinDegPerS": 0,
+        "spinVariation": 0,
+        "sizeOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "value": 16
+            },
+            {
+              "t": 1,
+              "value": 4
+            }
+          ]
+        },
+        "sizeVariation": 0.5,
+        "colorOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#ffcf5a"
+            },
+            {
+              "t": 0.5,
+              "color": "#ff6a1a"
+            },
+            {
+              "t": 1,
+              "color": "#7a1206"
+            }
+          ]
+        },
+        "opacityOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "value": 0.7
+            },
+            {
+              "t": 1,
+              "value": 0
+            }
+          ]
+        },
+        "trailEnabled": false,
+        "trailMs": 250,
+        "trailLengthPx": 160,
+        "trailOpacity": 0.6,
+        "trailWidth": 0.6,
+        "trailTaper": 0.8,
+        "trailFade": 1
+      }
+    },
+    {
+      "id": "jato",
+      "type": "emitter",
+      "name": "Jato de faíscas",
+      "visible": true,
+      "blend": "add",
+      "x": -150,
+      "y": 70,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 0,
+      "durationMs": 1700,
+      "properties": {
+        "shape": "spark",
+        "assetId": null,
+        "frameMode": "life",
+        "framesPerSecond": 12,
+        "emissionMode": "continuous",
+        "ratePerSecond": 120,
+        "burstCount": 40,
+        "maxParticles": 260,
+        "spawnRadiusPx": 3,
+        "lifeMs": 720,
+        "lifeVariation": 0.45,
+        "speedPxPerS": 520,
+        "speedVariation": 0.4,
+        "directionDeg": -34,
+        "spreadDeg": 30,
+        "accelXPxPerS2": 0,
+        "accelYPxPerS2": 950,
+        "orientation": "velocity",
+        "rotationDeg": 0,
+        "rotationVariationDeg": 0,
+        "spinDegPerS": 0,
+        "spinVariation": 0,
+        "sizeOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "value": 20
+            },
+            {
+              "t": 1,
+              "value": 7
+            }
+          ]
+        },
+        "sizeVariation": 0.4,
+        "colorOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#ffffff"
+            },
+            {
+              "t": 0.25,
+              "color": "#ffe27a"
+            },
+            {
+              "t": 0.65,
+              "color": "#ff8a1f"
+            },
+            {
+              "t": 1,
+              "color": "#c9240a"
+            }
+          ]
+        },
+        "opacityOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "value": 1
+            },
+            {
+              "t": 0.75,
+              "value": 0.85
+            },
+            {
+              "t": 1,
+              "value": 0
+            }
+          ]
+        },
+        "trailEnabled": true,
+        "trailMs": 130,
+        "trailLengthPx": 80,
+        "trailOpacity": 0.7,
+        "trailWidth": 0.8,
+        "trailTaper": 0.8,
+        "trailFade": 1
+      }
+    },
+    {
+      "id": "contato",
+      "type": "halo",
+      "name": "Ponto de contato",
+      "visible": true,
+      "blend": "add",
+      "x": -150,
+      "y": 70,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 0,
+      "durationMs": 1750,
+      "properties": {
+        "color": "#ffd58a",
+        "opacity": 0.95,
+        "radiusStartPx": 46,
+        "radiusEndPx": 46,
+        "fadeInMs": 30,
+        "fadeOutMs": 120,
+        "pulseAmount": 0.55,
+        "pulseHz": 13
+      }
+    }
+  ]
+}

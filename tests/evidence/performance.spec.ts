@@ -1,9 +1,9 @@
 import { writeFile } from 'node:fs/promises';
 import os from 'node:os';
-import { serializeProject } from '../../src/persistence/projectJson';
+import { LIMITS } from '../../src/model/project';
 import type { FrameTiming } from '../../src/editor/playback';
-import { thousandParticles } from '../fixtures/projects';
-import { expect, openEditor, test } from '../e2e/support';
+import { heavyComposition, thousandParticles } from '../fixtures/projects';
+import { expect, openEditor, openProject, test } from '../e2e/support';
 
 const WARM_UP_MS = 3000;
 const MEASURE_MS = 10_000;
@@ -14,15 +14,17 @@ function summary(values: number[]) {
   return { p50: at(0.5), p95: at(0.95), p99: at(0.99), max: at(1) };
 }
 
-test('1,000 particles on a 512×512 canvas', async ({ page, headless }, info) => {
+const SCENARIOS = [
+  // The scenario of V0.1A, to compare both versions.
+  { slug: 'particles', title: '1,000 particles', source: thousandParticles(), alive: 1000 },
+  { slug: 'composition', title: '1,000 trails, 500 images, 3 sprites', source: heavyComposition(), alive: 1500 },
+];
+
+for (const { slug, title, source, alive: expected } of SCENARIOS) test(`${title} on a 512×512 canvas`, async ({ page, headless }, info) => {
   // Frame pacing without a window says nothing about what the user sees.
   test.skip(headless, 'exige janela visível: npm run measure');
   await openEditor(page);
-  await page.getByTestId('file-input').setInputFiles({
-    name: 'medicao.json',
-    mimeType: 'application/json',
-    buffer: Buffer.from(serializeProject(thousandParticles())),
-  });
+  await openProject(page, source);
   await page.waitForTimeout(WARM_UP_MS);
   const measured = await page.evaluate(async (duration) => {
     const { playback, renderer } = window.__VFX_DEBUG__;
@@ -49,13 +51,22 @@ test('1,000 particles on a 512×512 canvas', async ({ page, headless }, info) =>
     };
   }, MEASURE_MS);
 
-  // Worst valid project: replaying all 30 s with 10,000 living particles, as one edit would.
-  const worst = thousandParticles();
+  // Worst valid project: replaying all 30 s at the particle limits, as one edit would.
+  const worst = source;
   const emitter = worst.layers[0]!;
   if (emitter.type !== 'emitter') throw new Error('fixture');
   const heavy = {
     ...worst,
-    layers: [{ ...emitter, properties: { ...emitter.properties, ratePerSecond: 5000, maxParticles: 10_000 } }],
+    layers: [
+      {
+        ...emitter,
+        properties: {
+          ...emitter.properties,
+          ratePerSecond: 5000,
+          maxParticles: emitter.properties.trailEnabled ? LIMITS.trailParticles : LIMITS.totalParticles,
+        },
+      },
+    ],
   };
   const worstReplayMs = await page.evaluate((source) => {
     const { store, playback } = window.__VFX_DEBUG__;
@@ -71,6 +82,7 @@ test('1,000 particles on a 512×512 canvas', async ({ page, headless }, info) =>
   const alive = frames.map((frame) => frame.alive);
   const total = frames.reduce((sum, frame) => sum + frame.frameMs, 0);
   const report = {
+    scenario: title,
     measuredAt: new Date().toISOString(),
     build: 'production (vite preview), visible window',
     machine: {
@@ -95,17 +107,17 @@ test('1,000 particles on a 512×512 canvas', async ({ page, headless }, info) =>
     renderSubmitCpuMs: summary(frames.map((frame) => frame.renderMs)),
     worstCaseReplayMs: Math.round(worstReplayMs),
     notes: [
-      'worstCaseReplayMs: 3,600 steps with 10,000 living particles, the most one edit can replay.',
+      'worstCaseReplayMs: 3,600 steps at the particle limit (10,000, or 4,000 with trails), the most one edit can replay.',
       'frameMs is the interval between animation frames and includes waiting for vsync.',
       'renderSubmitCpuMs is CPU time issuing WebGL calls; GPU time was not measured.',
       'Browser timers are rounded to 0.1 ms.',
     ],
   };
-  await writeFile(`docs/evidence/performance-${info.project.name}.json`, `${JSON.stringify(report, null, 2)}\n`);
+  await writeFile(`docs/evidence/v0.1b/performance-${slug}-${info.project.name}.json`, `${JSON.stringify(report, null, 2)}\n`);
   console.log(JSON.stringify(report, null, 1));
   // Validity of the measurement, not a performance gate: the target is only a candidate.
   expect(measured.visibility).toBe('visible');
-  expect(Math.min(...alive)).toBeGreaterThanOrEqual(1000);
-  expect(Math.max(...alive)).toBeLessThanOrEqual(1010);
+  expect(Math.min(...alive)).toBeGreaterThanOrEqual(expected);
+  expect(Math.max(...alive)).toBeLessThanOrEqual(expected + 15);
   expect(frames.length).toBeGreaterThan(100);
 });

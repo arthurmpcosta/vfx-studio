@@ -1,13 +1,21 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
 import { LIMITS, type Project } from '../model/project';
 import { saveTextFile } from '../persistence/projectFiles';
 import { parseProject, projectFileName, serializeProject } from '../persistence/projectJson';
-import { PRESETS } from '../presets/presets';
+import type { ValidationIssue } from '../model/fields';
+import type { AssetImages } from '../persistence/assetImages';
+import { BLANK, PRESETS } from '../presets/presets';
 import type { PreviewRenderer } from '../renderer/previewRenderer';
+import { AssetsPanel } from './components/AssetsPanel';
+import { CompareBar } from './components/CompareBar';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { Inspector } from './components/Inspector';
+import { LayersPanel } from './components/LayersPanel';
 import { PreviewPanel } from './components/PreviewPanel';
+import { Timeline } from './components/Timeline';
 import { TransportBar } from './components/TransportBar';
+import { createLayer } from './composition';
+import { importImage } from './importImage';
 import type { PlaybackController } from './playback';
 import { shortcutFor } from './shortcuts';
 import type { EditorStore } from './store';
@@ -21,52 +29,152 @@ interface Notice {
   readonly details?: readonly string[];
 }
 
+/** A project ready to be shown, with an optional remark for the user. */
+interface Opened {
+  readonly project: Project;
+  readonly note?: string;
+}
+
+function messageOf(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+function FilePicker(props: {
+  inputRef: RefObject<HTMLInputElement | null>;
+  accept: string;
+  testId: string;
+  onFile: (file: File) => Promise<void>;
+}) {
+  return (
+    <input
+      ref={props.inputRef}
+      type="file"
+      accept={props.accept}
+      hidden
+      data-testid={props.testId}
+      onChange={(event) => {
+        const file = event.target.files?.[0];
+        event.target.value = ''; // allows choosing the same file again
+        if (file) void props.onFile(file);
+      }}
+    />
+  );
+}
+
 export function App(props: {
   store: EditorStore;
   playback: PlaybackController;
+  images: AssetImages;
   reducedMotion: boolean;
   onRenderer?: (renderer: PreviewRenderer | null) => void;
 }) {
-  const { store, playback, reducedMotion } = props;
+  const { store, playback, images, reducedMotion } = props;
   const state = useSyncExternalStore(store.subscribe, store.getState);
   const fileInput = useRef<HTMLInputElement>(null);
+  const referenceInput = useRef<HTMLInputElement>(null);
+  const imageInput = useRef<HTMLInputElement>(null);
+  /** Whether the next imported image also becomes a layer. */
+  const imageAsLayer = useRef(false);
   const [notice, setNotice] = useState<Notice | null>(
     reducedMotion ? { tone: 'info', message: t.reducedMotion } : null,
   );
-  const [replacement, setReplacement] = useState<Project | null>(null);
+  const [replacement, setReplacement] = useState<Opened | null>(null);
 
-  const load = (project: Project) => {
+  const load = ({ project, note }: Opened) => {
     setReplacement(null);
-    setNotice(null);
+    setNotice(note ? { tone: 'info', message: note } : null);
     store.load(project);
+    images.keepOnly([...project.assets, ...(store.getState().reference?.project.assets ?? [])]);
   };
 
   /** Asks first when the current project has unsaved changes. */
-  const requestLoad = (project: Project) => {
-    if (store.getState().dirty) setReplacement(project);
-    else load(project);
+  const requestLoad = (opened: Opened) => {
+    if (store.getState().dirty) setReplacement(opened);
+    else load(opened);
   };
 
-  const openFile = async (file: File) => {
+  const openPreset = async (preset: Project) => {
+    await images.load(preset.assets);
+    requestLoad({ project: { ...preset, projectId: crypto.randomUUID() } });
+  };
+
+  const reject = (name: string, issues: readonly ValidationIssue[]) => {
+    const details = issues
+      .slice(0, SHOWN_ISSUES)
+      .map((issue) => (issue.path ? `${issue.path}: ${issue.message}` : issue.message));
+    const hidden = issues.length - details.length;
+    if (hidden > 0) details.push(t.moreIssues(hidden));
+    setNotice({ tone: 'error', message: t.rejected(name), details });
+  };
+
+  /** All or nothing: the project only leaves here valid and with every image decoded. */
+  const readProject = async (file: File): Promise<Opened | null> => {
     let text: string;
     try {
       // UTF-8 never has fewer bytes than UTF-16 code units: skip reading hopeless files.
       text = file.size > LIMITS.documentLength * 3 ? ' '.repeat(LIMITS.documentLength + 1) : await file.text();
     } catch {
       setNotice({ tone: 'error', message: t.readFailed });
-      return;
+      return null;
     }
     const result = parseProject(text);
-    if (result.ok) {
-      requestLoad(result.project);
-      return;
+    if (!result.ok) {
+      reject(file.name, result.issues);
+      return null;
     }
-    const details = result.issues
-      .slice(0, SHOWN_ISSUES)
-      .map((issue) => (issue.path ? `${issue.path}: ${issue.message}` : issue.message));
-    const hidden = result.issues.length - details.length;
-    if (hidden > 0) details.push(t.moreIssues(hidden));
-    setNotice({ tone: 'error', message: t.rejected(file.name), details });
+    try {
+      await images.load(result.project.assets);
+    } catch (error) {
+      reject(file.name, [{ path: '', message: messageOf(error) }]);
+      return null;
+    }
+    return { project: result.project, note: result.migratedFrom ? t.migrated(file.name) : undefined };
+  };
+
+  const openFile = async (file: File) => {
+    const opened = await readProject(file);
+    if (opened) requestLoad(opened);
+  };
+
+  const openReference = async (file: File) => {
+    const opened = await readProject(file);
+    if (!opened) return;
+    store.setReference(opened.project);
+    store.compare(true);
+    setNotice(null);
+  };
+
+  const importFile = async (file: File) => {
+    const asLayer = imageAsLayer.current;
+    try {
+      const asset = await importImage(file, store.getState().project.assets, images);
+      // One history entry for the image and the layer that shows it.
+      store.beginGesture();
+      const issues = [...run({ type: 'addAsset', asset })];
+      if (asLayer && issues.length === 0) {
+        const { project, selectedLayerId } = store.getState();
+        const layer = createLayer(project, { type: 'sprite', asset });
+        issues.push(...run({ type: 'addLayer', layer, aboveId: selectedLayerId }));
+      }
+      store.endGesture();
+      if (issues.length === 0) setNotice(null);
+    } catch (error) {
+      setNotice({ tone: 'error', message: t.importFailed(file.name), details: [messageOf(error)] });
+    }
+  };
+
+  const chooseImage = (asLayer: boolean) => {
+    imageAsLayer.current = asLayer;
+    imageInput.current?.click();
+  };
+
+  /** For actions without a field of their own to show the problem. */
+  const run: EditorStore['dispatch'] = (command) => {
+    const issues = store.dispatch(command);
+    if (issues.length > 0) {
+      setNotice({ tone: 'error', message: t.refused, details: issues.map((issue) => issue.message) });
+    }
+    return issues;
   };
 
   const save = async () => {
@@ -77,7 +185,7 @@ export function App(props: {
     try {
       const outcome = await saveTextFile(name, text);
       if (outcome === 'cancelled') return;
-      store.markSaved(text);
+      store.markSaved(project);
       setNotice({ tone: 'info', message: outcome === 'written' ? t.saved(name) : t.downloaded(name) });
     } catch (error) {
       console.error('Falha ao salvar', error);
@@ -107,6 +215,8 @@ export function App(props: {
           return void save();
         case 'open':
           return fileInput.current?.click();
+        case 'compare':
+          return store.compare(!store.getState().comparing);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -120,6 +230,11 @@ export function App(props: {
     return () => window.removeEventListener('beforeunload', warn);
   }, [state.dirty]);
 
+  // Informative notices would cover the comparison they announce.
+  useEffect(() => {
+    if (state.comparing) setNotice((shown) => (shown?.tone === 'info' ? null : shown));
+  }, [state.comparing]);
+
   const { project } = state;
   return (
     <div className="app">
@@ -132,18 +247,14 @@ export function App(props: {
           <button type="button" onClick={() => void save()}>
             {t.save}
           </button>
-          <input
-            ref={fileInput}
-            type="file"
+          <FilePicker inputRef={fileInput} accept=".json,application/json" testId="file-input" onFile={openFile} />
+          <FilePicker
+            inputRef={referenceInput}
             accept=".json,application/json"
-            hidden
-            data-testid="file-input"
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              event.target.value = ''; // allows choosing the same file again
-              if (file) void openFile(file);
-            }}
+            testId="reference-input"
+            onFile={openReference}
           />
+          <FilePicker inputRef={imageInput} accept=".png,image/png" testId="image-input" onFile={importFile} />
         </div>
         <div className="group">
           <button type="button" disabled={!state.canUndo} onClick={() => store.undo()} title="Ctrl+Z">
@@ -165,42 +276,42 @@ export function App(props: {
         <details open>
           <summary>{t.presets}</summary>
           <ul className="presets">
-            {PRESETS.map((preset) => (
+            {[...PRESETS, BLANK].map((preset) => (
               <li key={preset.id}>
-                <button
-                  type="button"
-                  onClick={() => requestLoad({ ...preset.project, projectId: crypto.randomUUID() })}
-                >
-                  <strong>{preset.name}</strong>
-                  <span>{preset.description}</span>
+                <button type="button" title={preset.description} onClick={() => void openPreset(preset.project)}>
+                  {preset.name}
                 </button>
               </li>
             ))}
           </ul>
         </details>
-        <details open>
-          <summary>{t.layers}</summary>
-          <p className="hint">{t.layersHint}</p>
-          <ul className="layers" aria-label={t.layers}>
-            {project.layers.toReversed().map((layer) => (
-              <li key={layer.id}>
-                <button
-                  type="button"
-                  aria-pressed={layer.id === state.selectedLayerId}
-                  onClick={() => store.selectLayer(layer.id)}
-                >
-                  <strong>{layer.name}</strong>
-                  <span>{t.layerTypes[layer.type]}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </details>
+        <LayersPanel state={state} store={store} run={run} onAddSprite={() => chooseImage(true)} />
+        <AssetsPanel state={state} store={store} run={run} onImport={() => chooseImage(false)} />
       </aside>
 
-      <PreviewPanel playback={playback} canvas={project.canvas} onRenderer={props.onRenderer} />
+      <PreviewPanel
+        playback={playback}
+        canvas={project.canvas}
+        images={images}
+        compare={
+          <CompareBar
+            state={state}
+            store={store}
+            onPin={() => {
+              store.setReference(project);
+              setNotice({ tone: 'info', message: t.pinned });
+            }}
+            onOpenReference={() => referenceInput.current?.click()}
+          />
+        }
+        comparingWith={state.comparing ? state.shown.metadata.name : null}
+        onRenderer={props.onRenderer}
+      />
       <Inspector state={state} store={store} />
-      <TransportBar playback={playback} />
+      <footer className="panel bottom">
+        <TransportBar playback={playback} />
+        <Timeline state={state} store={store} playback={playback} />
+      </footer>
 
       {notice && (
         <div className={`notice ${notice.tone}`} role={notice.tone === 'error' ? 'alert' : 'status'}>
@@ -221,7 +332,7 @@ export function App(props: {
       )}
       {replacement && (
         <ConfirmDialog
-          projectName={replacement.metadata.name}
+          projectName={replacement.project.metadata.name}
           onConfirm={() => load(replacement)}
           onCancel={() => setReplacement(null)}
         />

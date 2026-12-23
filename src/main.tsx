@@ -4,6 +4,7 @@ import { App } from './editor/App';
 import { PlaybackController } from './editor/playback';
 import { EditorStore } from './editor/store';
 import './editor/styles.css';
+import { AssetImages } from './persistence/assetImages';
 import { PRESETS } from './presets/presets';
 import type { PreviewRenderer } from './renderer/previewRenderer';
 
@@ -12,19 +13,21 @@ if (!root) throw new Error('Elemento root ausente.');
 
 const initial = { ...PRESETS[0]!.project, projectId: crypto.randomUUID() };
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const images = new AssetImages(); // the first preset has none to decode
 const store = new EditorStore(initial);
 const playback = new PlaybackController(initial, {
   request: (callback) => requestAnimationFrame(callback),
   cancel: (handle) => cancelAnimationFrame(handle),
 });
 
-let { project: shownProject, loadCount: shownLoad } = store.getState();
+let { shown: played, loadCount: loaded } = store.getState();
 store.subscribe(() => {
-  const { project, loadCount } = store.getState();
-  if (loadCount !== shownLoad) playback.load(project, !reducedMotion);
-  else if (project !== shownProject) playback.edit(project);
-  shownProject = project;
-  shownLoad = loadCount;
+  const { shown, loadCount } = store.getState();
+  if (loadCount !== loaded) playback.load(shown, !reducedMotion);
+  // Edits and the A/B switch keep the playhead where it is.
+  else if (shown !== played) playback.edit(shown);
+  played = shown;
+  loaded = loadCount;
 });
 
 /** `?debug` exposes read access for the browser tests and performance measurements. */
@@ -39,7 +42,7 @@ if (new URLSearchParams(location.search).has('debug')) {
 
 createRoot(root).render(
   <StrictMode>
-    <App store={store} playback={playback} reducedMotion={reducedMotion} onRenderer={onRenderer} />
+    <App store={store} playback={playback} images={images} reducedMotion={reducedMotion} onRenderer={onRenderer} />
   </StrictMode>,
 );
 if (!reducedMotion) playback.play();

@@ -1,0 +1,439 @@
+{
+  "schemaVersion": 2,
+  "projectId": "preset-reator",
+  "metadata": {
+    "name": "Reator de plasma",
+    "author": "VFX Studio"
+  },
+  "canvas": {
+    "width": 512,
+    "height": 512
+  },
+  "durationMs": 5000,
+  "loop": true,
+  "seed": 77031,
+  "simulationHz": 120,
+  "assets": [],
+  "layers": [
+    {
+      "id": "campo",
+      "type": "halo",
+      "name": "Campo",
+      "visible": true,
+      "blend": "add",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 0,
+      "durationMs": 4600,
+      "properties": {
+        "color": "#5a1fd6",
+        "opacity": 0.55,
+        "radiusStartPx": 190,
+        "radiusEndPx": 220,
+        "fadeInMs": 600,
+        "fadeOutMs": 900,
+        "pulseAmount": 0.35,
+        "pulseHz": 1
+      }
+    },
+    {
+      "id": "ondas",
+      "type": "emitter",
+      "name": "Ondas de contenção",
+      "visible": true,
+      "blend": "add",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 200,
+      "durationMs": 3600,
+      "properties": {
+        "shape": "ring",
+        "assetId": null,
+        "frameMode": "life",
+        "framesPerSecond": 12,
+        "emissionMode": "continuous",
+        "ratePerSecond": 2.5,
+        "burstCount": 40,
+        "maxParticles": 12,
+        "spawnRadiusPx": 0,
+        "lifeMs": 1100,
+        "lifeVariation": 0,
+        "speedPxPerS": 0,
+        "speedVariation": 0.3,
+        "directionDeg": 0,
+        "spreadDeg": 360,
+        "accelXPxPerS2": 0,
+        "accelYPxPerS2": 0,
+        "orientation": "fixed",
+        "rotationDeg": 0,
+        "rotationVariationDeg": 0,
+        "spinDegPerS": 0,
+        "spinVariation": 0,
+        "sizeOverLife": {
+          "interpolation": "smooth",
+          "keys": [
+            {
+              "t": 0,
+              "value": 40
+            },
+            {
+              "t": 1,
+              "value": 330
+            }
+          ]
+        },
+        "sizeVariation": 0,
+        "colorOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#8ff4ff"
+            },
+            {
+              "t": 0.5,
+              "color": "#4a7dff"
+            },
+            {
+              "t": 1,
+              "color": "#a02bff"
+            }
+          ]
+        },
+        "opacityOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "value": 0
+            },
+            {
+              "t": 0.2,
+              "value": 0.6
+            },
+            {
+              "t": 1,
+              "value": 0
+            }
+          ]
+        },
+        "trailEnabled": false,
+        "trailMs": 250,
+        "trailLengthPx": 160,
+        "trailOpacity": 0.6,
+        "trailWidth": 0.6,
+        "trailTaper": 0.8,
+        "trailFade": 1
+      }
+    },
+    {
+      "id": "massa",
+      "type": "emitter",
+      "name": "Massa de plasma",
+      "visible": true,
+      "blend": "add",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 0,
+      "durationMs": 4100,
+      "properties": {
+        "shape": "glow",
+        "assetId": null,
+        "frameMode": "life",
+        "framesPerSecond": 12,
+        "emissionMode": "continuous",
+        "ratePerSecond": 75,
+        "burstCount": 40,
+        "maxParticles": 200,
+        "spawnRadiusPx": 42,
+        "lifeMs": 900,
+        "lifeVariation": 0.25,
+        "speedPxPerS": 34,
+        "speedVariation": 0.7,
+        "directionDeg": 0,
+        "spreadDeg": 360,
+        "accelXPxPerS2": 0,
+        "accelYPxPerS2": 0,
+        "orientation": "fixed",
+        "rotationDeg": 0,
+        "rotationVariationDeg": 0,
+        "spinDegPerS": 0,
+        "spinVariation": 0,
+        "sizeOverLife": {
+          "interpolation": "smooth",
+          "keys": [
+            {
+              "t": 0,
+              "value": 12
+            },
+            {
+              "t": 0.35,
+              "value": 92
+            },
+            {
+              "t": 1,
+              "value": 20
+            }
+          ]
+        },
+        "sizeVariation": 0.35,
+        "colorOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#7df3ff"
+            },
+            {
+              "t": 0.4,
+              "color": "#2b7bff"
+            },
+            {
+              "t": 1,
+              "color": "#c01fff"
+            }
+          ]
+        },
+        "opacityOverLife": {
+          "interpolation": "smooth",
+          "keys": [
+            {
+              "t": 0,
+              "value": 0
+            },
+            {
+              "t": 0.25,
+              "value": 0.3
+            },
+            {
+              "t": 1,
+              "value": 0
+            }
+          ]
+        },
+        "trailEnabled": false,
+        "trailMs": 250,
+        "trailLengthPx": 160,
+        "trailOpacity": 0.6,
+        "trailWidth": 0.6,
+        "trailTaper": 0.8,
+        "trailFade": 1
+      }
+    },
+    {
+      "id": "arcos",
+      "type": "emitter",
+      "name": "Arcos",
+      "visible": true,
+      "blend": "add",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 250,
+      "durationMs": 3900,
+      "properties": {
+        "shape": "glow",
+        "assetId": null,
+        "frameMode": "life",
+        "framesPerSecond": 12,
+        "emissionMode": "continuous",
+        "ratePerSecond": 34,
+        "burstCount": 40,
+        "maxParticles": 90,
+        "spawnRadiusPx": 26,
+        "lifeMs": 620,
+        "lifeVariation": 0.35,
+        "speedPxPerS": 260,
+        "speedVariation": 0.4,
+        "directionDeg": 0,
+        "spreadDeg": 360,
+        "accelXPxPerS2": 0,
+        "accelYPxPerS2": 0,
+        "orientation": "fixed",
+        "rotationDeg": 0,
+        "rotationVariationDeg": 0,
+        "spinDegPerS": 0,
+        "spinVariation": 0,
+        "sizeOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "value": 14
+            },
+            {
+              "t": 1,
+              "value": 5
+            }
+          ]
+        },
+        "sizeVariation": 0.4,
+        "colorOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#e4fdff"
+            },
+            {
+              "t": 0.5,
+              "color": "#6fb7ff"
+            },
+            {
+              "t": 1,
+              "color": "#b04bff"
+            }
+          ]
+        },
+        "opacityOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "value": 1
+            },
+            {
+              "t": 0.7,
+              "value": 0.8
+            },
+            {
+              "t": 1,
+              "value": 0
+            }
+          ]
+        },
+        "trailEnabled": true,
+        "trailMs": 260,
+        "trailLengthPx": 90,
+        "trailOpacity": 0.75,
+        "trailWidth": 0.55,
+        "trailTaper": 0.8,
+        "trailFade": 1
+      }
+    },
+    {
+      "id": "cristais",
+      "type": "emitter",
+      "name": "Cristais",
+      "visible": true,
+      "blend": "add",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 400,
+      "durationMs": 3600,
+      "properties": {
+        "shape": "diamond",
+        "assetId": null,
+        "frameMode": "life",
+        "framesPerSecond": 12,
+        "emissionMode": "continuous",
+        "ratePerSecond": 26,
+        "burstCount": 40,
+        "maxParticles": 80,
+        "spawnRadiusPx": 110,
+        "lifeMs": 1000,
+        "lifeVariation": 0.25,
+        "speedPxPerS": 24,
+        "speedVariation": 0.3,
+        "directionDeg": 0,
+        "spreadDeg": 360,
+        "accelXPxPerS2": 0,
+        "accelYPxPerS2": -70,
+        "orientation": "fixed",
+        "rotationDeg": 0,
+        "rotationVariationDeg": 360,
+        "spinDegPerS": 160,
+        "spinVariation": 2,
+        "sizeOverLife": {
+          "interpolation": "smooth",
+          "keys": [
+            {
+              "t": 0,
+              "value": 0
+            },
+            {
+              "t": 0.3,
+              "value": 9
+            },
+            {
+              "t": 1,
+              "value": 0
+            }
+          ]
+        },
+        "sizeVariation": 0.5,
+        "colorOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#b9fbff"
+            },
+            {
+              "t": 1,
+              "color": "#d88bff"
+            }
+          ]
+        },
+        "opacityOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "value": 0.9
+            },
+            {
+              "t": 1,
+              "value": 0.4
+            }
+          ]
+        },
+        "trailEnabled": false,
+        "trailMs": 250,
+        "trailLengthPx": 160,
+        "trailOpacity": 0.6,
+        "trailWidth": 0.6,
+        "trailTaper": 0.8,
+        "trailFade": 1
+      }
+    },
+    {
+      "id": "nucleo",
+      "type": "halo",
+      "name": "Núcleo",
+      "visible": true,
+      "blend": "add",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 0,
+      "durationMs": 4400,
+      "properties": {
+        "color": "#e6fbff",
+        "opacity": 0.95,
+        "radiusStartPx": 30,
+        "radiusEndPx": 44,
+        "fadeInMs": 400,
+        "fadeOutMs": 700,
+        "pulseAmount": 0.25,
+        "pulseHz": 5
+      }
+    }
+  ]
+}

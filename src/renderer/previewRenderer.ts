@@ -9,6 +9,8 @@ import {
   WebGLRenderer,
 } from 'pixi.js';
 import type { Snapshot } from '../core/simulation/snapshot';
+import type { Project } from '../model/project';
+import { AssetTextures, type DecodedImages } from './assetTextures';
 import { createLayerView, type LayerView } from './layerViews';
 import { ShapeTextures } from './shapeTextures';
 
@@ -29,6 +31,7 @@ export interface RendererStats {
   readonly layerViews: number;
   readonly particles: number;
   readonly shapeTextures: number;
+  readonly assetTextures: number;
   readonly managedTextures: number;
 }
 
@@ -79,10 +82,15 @@ export class PreviewRenderer {
   private readonly origin = new Graphics();
   private readonly stage = new Container({ children: [this.output, this.origin] });
   private target: RenderTexture | null = null;
-  private views: LayerView[] = [];
+  private views = new Map<string, LayerView>();
+  private readonly assets: AssetTextures;
   private view: PreviewView = { zoom: 1, smoothing: false, background: 'checker', showOrigin: false };
 
-  private constructor(private readonly renderer: WebGLRenderer) {
+  private constructor(
+    private readonly renderer: WebGLRenderer,
+    images: DecodedImages,
+  ) {
+    this.assets = new AssetTextures(images);
     this.output.anchor.set(0.5);
     this.origin
       .moveTo(-12, 0.5)
@@ -93,7 +101,7 @@ export class PreviewRenderer {
   }
 
   /** Rejects when WebGL is unavailable. */
-  static async create(background: number): Promise<PreviewRenderer> {
+  static async create(background: number, images: DecodedImages): Promise<PreviewRenderer> {
     const renderer = new WebGLRenderer();
     await renderer.init({
       width: 1,
@@ -104,7 +112,7 @@ export class PreviewRenderer {
       resolution: 1,
       powerPreference: 'high-performance',
     });
-    return new PreviewRenderer(renderer);
+    return new PreviewRenderer(renderer, images);
   }
 
   get canvas(): HTMLCanvasElement {
@@ -117,8 +125,14 @@ export class PreviewRenderer {
     this.layoutStage();
   }
 
-  /** Logical canvas of the project; reallocates the target only when it changes. */
-  setLogicalSize(width: number, height: number): void {
+  /** Prepares for snapshots of this project; does nothing if its canvas and images are the same. */
+  setProject({ canvas, assets }: Pick<Project, 'canvas' | 'assets'>): void {
+    if (this.assets.isStale(assets)) this.clearViews();
+    this.assets.sync(assets);
+    this.setLogicalSize(canvas.width, canvas.height);
+  }
+
+  private setLogicalSize(width: number, height: number): void {
     if (this.target?.width === width && this.target.height === height) return;
     const previous = this.target;
     this.target = RenderTexture.create({ width, height, resolution: 1, antialias: false });
@@ -171,22 +185,28 @@ export class PreviewRenderer {
     this.renderer.render({ container: this.stage });
   }
 
-  private syncViews(snapshot: Snapshot): void {
-    const { layers } = snapshot;
-    const reusable =
-      layers.length === this.views.length && layers.every((layer, i) => this.views[i]!.accepts(layer));
-    if (!reusable) {
-      this.clearViews();
-      this.views = layers.map((layer) => createLayerView(layer, this.shapes));
-      for (const view of this.views) this.effect.addChild(view.node);
-    }
-    layers.forEach((layer, i) => this.views[i]!.update(layer));
+  /** Keeps the views of unchanged layers, also when layers are reordered. */
+  private syncViews({ layers }: Snapshot): void {
+    const textures = { shapes: this.shapes, assets: this.assets };
+    const previous = this.views;
+    this.views = new Map();
+    layers.forEach((layer, index) => {
+      let view = previous.get(layer.layerId);
+      if (view?.accepts(layer)) previous.delete(layer.layerId);
+      else {
+        view = createLayerView(layer, textures);
+        this.effect.addChild(view.node);
+      }
+      view.update(layer);
+      if (this.effect.children[index] !== view.node) this.effect.setChildIndex(view.node, index);
+      this.views.set(layer.layerId, view);
+    });
+    for (const view of previous.values()) view.destroy();
   }
 
   private clearViews(): void {
-    this.effect.removeChildren();
-    for (const view of this.views) view.destroy();
-    this.views = [];
+    for (const view of this.views.values()) view.destroy();
+    this.views.clear();
   }
 
   /** RGBA pixels of the logical composition, for diagnostics and tests. */
@@ -202,9 +222,10 @@ export class PreviewRenderer {
     return {
       backend: this.renderer.context.webGLVersion === 2 ? 'WebGL 2' : 'WebGL 1',
       gpu: String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)),
-      layerViews: this.views.length,
-      particles: this.views.reduce((total, view) => total + view.particleCount, 0),
+      layerViews: this.views.size,
+      particles: [...this.views.values()].reduce((total, view) => total + view.particleCount, 0),
       shapeTextures: this.shapes.size,
+      assetTextures: this.assets.size,
       managedTextures: this.renderer.texture.managedTextures.filter(Boolean).length,
     };
   }
@@ -218,6 +239,7 @@ export class PreviewRenderer {
     this.target = null;
     this.checkerTexture.destroy(true);
     this.shapes.destroy();
+    this.assets.destroy();
     this.renderer.destroy({ removeView: true });
   }
 }

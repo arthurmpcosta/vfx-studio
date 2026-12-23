@@ -4,8 +4,8 @@ import { defineConfig } from '@playwright/test';
 const viewport = { width: 1440, height: 900 };
 
 /**
- * Captures and performance measurements for docs/evidence, against the production
- * build. One worker: nothing may compete with the timing. Headless by default; the
+ * Smoke test, captures and performance measurements for docs/evidence, against the
+ * production build. One worker: nothing may compete with the timing. Headless by default; the
  * measurement needs a visible window and only runs through `npm run measure`.
  */
 export default defineConfig({

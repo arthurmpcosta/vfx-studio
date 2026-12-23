@@ -1,0 +1,43 @@
+# Testes
+
+## Comandos
+
+| Comando | Função | Abre janelas |
+|---|---|---|
+| `npm run typecheck` | Tipos do projeto e do core sem DOM | não |
+| `npm test` | Testes unitários (Vitest, em Node) | não |
+| `npm run build` | Typecheck e build de produção | não |
+| `npm run test:e2e` | Testes no Chrome e no Edge instalados | não |
+| `npm run test:build` | Abre a build de produção e confere que ela desenha | não |
+| `npm run validate` | Unitários, build, teste da build e E2E | não |
+| `npm run evidence` | Refaz as capturas da versão atual em `docs/evidence/v0.1b/` | não |
+| `npm run test:e2e:headed` | Os mesmos E2E, um por vez, para depurar ou homologar | **sim** |
+| `npm run measure` | Mede desempenho; deixe o computador ocioso | **sim** |
+
+Um só navegador: `npm run test:e2e -- --project=chrome`. Menos carga: `-- --workers=1`. Investigar uma falha: `-- --trace retain-on-failure`.
+
+## Testes de navegador: OP-BROWSER-01
+
+Durante a V0.1A, janelas de teste abrindo e fechando atrapalharam quem usava o computador. Desde então:
+
+1. **Sem janelas por padrão.** Vale também para scripts temporários de diagnóstico.
+2. **Janelas só por comando explícito**, com aviso prévio da duração. Medição de ritmo de quadros exige janela; em headless ela é pulada.
+3. **No máximo dois navegadores ao mesmo tempo**; um nos comandos com janela e nas capturas.
+4. **Contextos isolados.** Cada teste recebe um contexto novo, em perfil temporário do Playwright. Nunca o perfil ou a sessão de alguém.
+5. **Portas próprias.** E2E na 5177; capturas e medição na 4176. A 5176 fica livre para `npm run dev`.
+6. **Encerrar só o que o teste iniciou.** O Playwright fecha os próprios processos. Se algo restar, encerrar por PID após conferir a linha de comando, nunca pelo nome do programa.
+7. **Sem repetir benchmarks** sem uma mudança que os justifique.
+
+## WebGL
+
+Os testes rodam na GPU real, também em headless. O teste "draws two different, animated presets with WebGL" registra o backend e a GPU no relatório e **falha** se encontrar renderização por software (SwiftShader, llvmpipe, Microsoft Basic Render). Nesse caso, o ambiente não serve para validar o preview: registre o bloqueio em vez de contornar a verificação.
+
+Qualquer erro ou aviso inesperado no console também reprova o teste. As exceções são falhas provocadas de propósito, como a perda simulada do contexto gráfico.
+
+As imagens são comparadas por hash dos pixels lidos da GPU, sempre dentro da mesma execução e navegador. Não há comparação entre máquinas: GPUs diferentes podem arredondar cores de outro modo.
+
+## O que só uma pessoa verifica
+
+- A janela nativa de "salvar como" do navegador.
+- A qualidade artística dos presets.
+- Fluidez percebida em outros computadores.
