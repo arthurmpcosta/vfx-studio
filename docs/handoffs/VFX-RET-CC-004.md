@@ -76,8 +76,8 @@ O modelo, a simulação, o renderer e os formatos de arquivo não foram alterado
 | `npm run test:e2e` | 124 de 124: 62 cenários em cada navegador |
 | `npm run evidence` | 6 de 6; 2 capturas feitas só no Chrome foram puladas no Edge, por definição |
 | `npm run gallery` | 3 de 3, só no Chrome |
-| `npm audit` | Em execução |
-| Clone limpo da branch, com `npm ci` | Em execução |
+| `npm audit` | 0 vulnerabilidades |
+| Clone limpo da branch, com `npm ci` | 418 de 418, build, 2 de 2 e 124 de 124 |
 
 Ambiente: Windows 11, i5-12400, RTX 3060 Ti, Chrome e Edge 159. Nenhuma janela foi aberta. O desempenho não foi medido nesta etapa.
 

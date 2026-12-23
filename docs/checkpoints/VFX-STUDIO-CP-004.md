@@ -20,7 +20,7 @@ Implementação: branch `feat/v0.2a-starter-library`, até o commit `bd925d3`. R
 | Documentação pública, sem anunciar presets que não existem | [x] | READMEs, galeria, especificação, UI/UX, testes e [backlog](../backlog.md) |
 | WebGL real, console limpo, sem janelas | [x] | 124 de 124 em Chrome e Edge |
 | Build de produção | [x] | `npm run test:build`, 2 de 2 |
-| Instalação a partir de clone limpo | [ ] | Em execução |
+| Instalação a partir de clone limpo | [x] | Clone da branch publicada (`10fa6fe`): 418 unitários, build, 2 de 2 e 124 de 124 |
 | **Avaliação artística pelo Diretor** | [ ] | Pendente |
 | **Homologação humana pelo Diretor** | [ ] | Pendente |
 
