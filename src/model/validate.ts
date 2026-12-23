@@ -1,7 +1,21 @@
-import { checkKeys, isPlainObject, joinPath, readFields, type ValidationIssue } from './fields';
 import {
+  checkId,
+  checkKeys,
+  firstPerPath,
+  isPlainObject,
+  joinPath,
+  readFields,
+  readSection,
+  type FieldTable,
+  type InferFields,
+  type ValidationIssue,
+} from './fields';
+import { readPng } from './png';
+import {
+  ASSET_FIELDS,
   CANVAS_FIELDS,
   EMITTER_FIELDS,
+  FRAME_FIELDS,
   HALO_FIELDS,
   LAYER_FIELDS,
   LIMITS,
@@ -9,6 +23,10 @@ import {
   PROJECT_FIELDS,
   SCHEMA_VERSION,
   SIMULATION_HZ,
+  SPRITE_FIELDS,
+  layerAssetId,
+  type Asset,
+  type AssetFrame,
   type Layer,
   type Project,
 } from './project';
@@ -17,25 +35,21 @@ export type ValidationResult =
   | { readonly ok: true; readonly project: Project }
   | { readonly ok: false; readonly issues: readonly ValidationIssue[] };
 
-const ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 const PROJECT_KEYS = [
   'schemaVersion',
   'projectId',
   'simulationHz',
   'metadata',
   'canvas',
+  'assets',
   'layers',
   ...Object.keys(PROJECT_FIELDS),
 ];
-const LAYER_KEYS = ['id', 'type', 'properties', ...Object.keys(LAYER_FIELDS)];
-
-function fail(path: string, message: string): ValidationResult {
-  return { ok: false, issues: [{ path, message }] };
-}
+const ASSET_KEYS = ['id', 'mime', 'frames', 'data', ...Object.keys(ASSET_FIELDS)];
 
 /**
- * Validates untrusted data. All or nothing: the result is either a freshly built
- * project containing only known fields, or the list of problems.
+ * Validates untrusted data in the current schema version. All or nothing: the result
+ * is either a freshly built project containing only known fields, or the problems.
  */
 export function validateProject(input: unknown): ValidationResult {
   if (!isPlainObject(input)) return fail('', 'o documento deve ser um objeto de projeto');
@@ -46,99 +60,201 @@ export function validateProject(input: unknown): ValidationResult {
 
   const issues: ValidationIssue[] = [];
   checkKeys(input, PROJECT_KEYS, '', issues);
+  const head = readProjectHead(input, issues);
+  const assets = readAssets(input.assets, issues);
+  const layers = readLayers(input.layers, LAYER_FIELDS, readLayerProperties, issues) as Layer[];
+  if (issues.length === 0) checkReferences(layers, assets, issues);
+
+  if (issues.length > 0 || !head) return { ok: false, issues: firstPerPath(issues) };
+  return { ok: true, project: { schemaVersion: SCHEMA_VERSION, ...head, assets, layers } };
+}
+
+function fail(path: string, message: string): ValidationResult {
+  return { ok: false, issues: [{ path, message }] };
+}
+
+/** Everything but the version, assets and layers: the same in schemas 1 and 2. */
+export function readProjectHead(input: Record<string, unknown>, issues: ValidationIssue[]) {
   readId(input.projectId, 'projectId', issues);
   if (input.simulationHz !== SIMULATION_HZ) {
     issues.push({ path: 'simulationHz', message: `deve ser ${SIMULATION_HZ}` });
   }
-  const base = readFields(input, PROJECT_FIELDS, '', issues);
+  const { durationMs, loop, seed } = readFields(input, PROJECT_FIELDS, '', issues);
   const metadata = readSection(input.metadata, METADATA_FIELDS, 'metadata', issues);
   const canvas = readSection(input.canvas, CANVAS_FIELDS, 'canvas', issues);
-  const layers = readLayers(input.layers, issues);
-
-  if (issues.length > 0 || !metadata || !canvas) return { ok: false, issues: firstPerPath(issues) };
+  if (!metadata || !canvas) return null;
   return {
-    ok: true,
-    project: {
-      schemaVersion: SCHEMA_VERSION,
-      projectId: input.projectId as string,
-      metadata,
-      canvas,
-      durationMs: base.durationMs,
-      loop: base.loop,
-      seed: base.seed,
-      simulationHz: SIMULATION_HZ,
-      layers,
-    },
-  };
-}
-
-/** A missing field also fails its value check; one message per field is enough. */
-function firstPerPath(issues: readonly ValidationIssue[]): ValidationIssue[] {
-  const seen = new Set<string>();
-  return issues.filter(({ path }) => !seen.has(path) && seen.add(path));
+    projectId: input.projectId as string,
+    metadata,
+    canvas,
+    durationMs,
+    loop,
+    seed,
+    simulationHz: SIMULATION_HZ,
+  } as const;
 }
 
 function readId(value: unknown, path: string, issues: ValidationIssue[]): void {
-  if (typeof value !== 'string' || !ID_PATTERN.test(value)) {
-    issues.push({ path, message: 'deve ter de 1 a 64 letras, dígitos, "-" ou "_"' });
-  }
+  const message = checkId(value);
+  if (message) issues.push({ path, message });
 }
 
-function readSection<T extends Parameters<typeof readFields>[1]>(
+/** Checks a list's length, then reads each item. */
+function readList<T>(
   value: unknown,
-  table: T,
   path: string,
+  size: { readonly min: number; readonly max: number; readonly noun: string },
   issues: ValidationIssue[],
-) {
-  if (!isPlainObject(value)) {
-    issues.push({ path, message: 'deve ser um objeto' });
-    return null;
-  }
-  checkKeys(value, Object.keys(table), path, issues);
-  return readFields(value, table, path, issues);
-}
-
-function readLayers(value: unknown, issues: ValidationIssue[]): Layer[] {
+  read: (item: Record<string, unknown>, path: string) => T | null,
+): T[] {
   if (!Array.isArray(value)) {
-    issues.push({ path: 'layers', message: 'deve ser uma lista' });
+    issues.push({ path, message: 'deve ser uma lista' });
     return [];
   }
-  if (value.length < 1 || value.length > LIMITS.layers) {
-    issues.push({ path: 'layers', message: `deve ter de 1 a ${LIMITS.layers} camadas` });
+  if (value.length < size.min || value.length > size.max) {
+    issues.push({ path, message: `deve ter de ${size.min} a ${size.max} ${size.noun}` });
     return [];
   }
-
-  const layers: Layer[] = [];
-  const seen = new Set<unknown>();
-  let particles = 0;
+  const result: T[] = [];
   value.forEach((item: unknown, index) => {
-    const path = `layers[${index}]`;
+    const itemPath = `${path}[${index}]`;
     if (!isPlainObject(item)) {
-      issues.push({ path, message: 'deve ser um objeto' });
+      issues.push({ path: itemPath, message: 'deve ser um objeto' });
       return;
     }
-    checkKeys(item, LAYER_KEYS, path, issues);
-    readId(item.id, joinPath(path, 'id'), issues);
-    if (seen.has(item.id)) issues.push({ path: joinPath(path, 'id'), message: 'identificador repetido' });
-    seen.add(item.id);
+    const parsed = read(item, itemPath);
+    if (parsed) result.push(parsed);
+  });
+  return result;
+}
 
-    const id = item.id as string;
-    const common = readFields(item, LAYER_FIELDS, path, issues);
-    const propertiesPath = joinPath(path, 'properties');
-    if (item.type === 'emitter') {
-      const properties = readSection(item.properties, EMITTER_FIELDS, propertiesPath, issues);
-      if (!properties) return;
-      particles += properties.maxParticles;
-      layers.push({ id, type: 'emitter', ...common, properties });
-    } else if (item.type === 'halo') {
-      const properties = readSection(item.properties, HALO_FIELDS, propertiesPath, issues);
-      if (properties) layers.push({ id, type: 'halo', ...common, properties });
-    } else {
+function uniqueIds(issues: ValidationIssue[]) {
+  const seen = new Set<unknown>();
+  return (id: unknown, path: string) => {
+    readId(id, joinPath(path, 'id'), issues);
+    if (seen.has(id)) issues.push({ path: joinPath(path, 'id'), message: 'identificador repetido' });
+    seen.add(id);
+  };
+}
+
+/** Shared with the v1 reader, which has other layer types and fields. */
+export function readLayers<C extends FieldTable, P extends object>(
+  value: unknown,
+  commonFields: C,
+  readProperties: (type: unknown, value: unknown, path: string, issues: ValidationIssue[]) => P | null | undefined,
+  issues: ValidationIssue[],
+): (InferFields<C> & { id: string; type: string; properties: P })[] {
+  const checkUnique = uniqueIds(issues);
+  const size = { min: 1, max: LIMITS.layers, noun: 'camadas' };
+  const layers = readList(value, 'layers', size, issues, (item, path) => {
+    checkKeys(item, ['id', 'type', 'properties', ...Object.keys(commonFields)], path, issues);
+    checkUnique(item.id, path);
+    const common = readFields(item, commonFields, path, issues);
+    const properties = readProperties(item.type, item.properties, joinPath(path, 'properties'), issues);
+    if (properties === undefined) {
       issues.push({ path: joinPath(path, 'type'), message: 'tipo de camada desconhecido' });
     }
+    if (!properties) return null;
+    return { id: item.id as string, type: item.type as string, ...common, properties };
   });
+  const particles = layers.reduce((total, { properties }) => {
+    return 'maxParticles' in properties ? total + (properties.maxParticles as number) : total;
+  }, 0);
   if (particles > LIMITS.totalParticles) {
     issues.push({ path: 'layers', message: `a soma dos limites de partículas passa de ${LIMITS.totalParticles}` });
   }
   return layers;
+}
+
+function readLayerProperties(type: unknown, value: unknown, path: string, issues: ValidationIssue[]) {
+  switch (type) {
+    case 'emitter':
+      return readSection(value, EMITTER_FIELDS, path, issues);
+    case 'halo':
+      return readSection(value, HALO_FIELDS, path, issues);
+    case 'sprite':
+      return readSection(value, SPRITE_FIELDS, path, issues);
+    default:
+      return undefined;
+  }
+}
+
+/**
+ * Assets returned by this module. They are frozen, so an edit that keeps one does not
+ * have to scan megabytes of image data again.
+ */
+const knownAssets = new WeakSet<object>();
+
+function readAssets(value: unknown, issues: ValidationIssue[]): Asset[] {
+  const checkUnique = uniqueIds(issues);
+  const size = { min: 0, max: LIMITS.assets, noun: 'recursos' };
+  const assets = readList(value, 'assets', size, issues, (item, path) => {
+    checkUnique(item.id, path);
+    return knownAssets.has(item) ? (item as unknown as Asset) : readAsset(item, path, issues);
+  });
+  const bytes = assets.reduce((total, asset) => total + (asset.data.length / 4) * 3, 0);
+  if (bytes > LIMITS.totalAssetBytes) {
+    issues.push({ path: 'assets', message: `as imagens somam mais de ${LIMITS.totalAssetBytes / 2 ** 20} MB` });
+  }
+  const pixels = assets.reduce((total, asset) => total + asset.width * asset.height, 0);
+  if (pixels > LIMITS.totalAssetPixels) {
+    issues.push({ path: 'assets', message: 'as imagens somam mais de 4096 × 4096 pixels' });
+  }
+  return assets;
+}
+
+function readAsset(item: Record<string, unknown>, path: string, issues: ValidationIssue[]): Asset | null {
+  const known = issues.length;
+  checkKeys(item, ASSET_KEYS, path, issues);
+  const fields = readFields(item, ASSET_FIELDS, path, issues);
+  if (item.mime !== 'image/png') issues.push({ path: joinPath(path, 'mime'), message: 'deve ser image/png' });
+  const size = { min: 1, max: LIMITS.framesPerAsset, noun: 'frames' };
+  const frames = readList(item.frames, joinPath(path, 'frames'), size, issues, (frame, framePath) => {
+    const read = readSection(frame, FRAME_FIELDS, framePath, issues);
+    if (read && (read.x + read.width > fields.width || read.y + read.height > fields.height)) {
+      issues.push({ path: framePath, message: 'o frame passa da borda da imagem' });
+    }
+    return read as AssetFrame | null;
+  });
+  const dataPath = joinPath(path, 'data');
+  const { data } = item;
+  const png = typeof data === 'string' ? readPng(data) : null;
+  if (!png) issues.push({ path: dataPath, message: 'deve ser um arquivo PNG em base64' });
+  else if (png.byteLength > LIMITS.assetBytes) {
+    issues.push({ path: dataPath, message: `o PNG passa de ${LIMITS.assetBytes / 2 ** 20} MB` });
+  } else if (png.width !== fields.width || png.height !== fields.height) {
+    issues.push({ path: dataPath, message: 'as dimensões informadas não são as do PNG' });
+  }
+  if (issues.length > known) return null;
+  const asset: Asset = Object.freeze({
+    id: item.id as string,
+    ...fields,
+    mime: 'image/png',
+    frames: Object.freeze(frames.map((frame) => Object.freeze(frame))),
+    data: data as string,
+  });
+  knownAssets.add(asset);
+  return asset;
+}
+
+function checkReferences(layers: readonly Layer[], assets: readonly Asset[], issues: ValidationIssue[]): void {
+  const ids = new Set(assets.map((asset) => asset.id));
+  let trailParticles = 0;
+  layers.forEach((layer, index) => {
+    if (layer.type === 'halo') return;
+    const path = `layers[${index}].properties.assetId`;
+    const { assetId } = layer.properties;
+    if (assetId !== null && !ids.has(assetId)) issues.push({ path, message: 'indica um recurso que não existe' });
+    if (layer.type !== 'emitter') return;
+    if (layer.properties.shape === 'image' && layerAssetId(layer) === null) {
+      issues.push({ path, message: 'a forma Imagem precisa de um recurso' });
+    }
+    if (layer.properties.trailEnabled) trailParticles += layer.properties.maxParticles;
+  });
+  if (trailParticles > LIMITS.trailParticles) {
+    issues.push({
+      path: 'layers',
+      message: `a soma dos limites de partículas em camadas com rastro passa de ${LIMITS.trailParticles}`,
+    });
+  }
 }
