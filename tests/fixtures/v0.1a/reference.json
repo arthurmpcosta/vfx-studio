@@ -1,0 +1,152 @@
+{
+  "plasma": {
+    "0": [
+      "aura:1:2b142d6f",
+      "corpo:0:811c9dc5",
+      "filamentos:0:811c9dc5",
+      "nucleo:1:7f978064"
+    ],
+    "1": [
+      "aura:1:a7332a6a",
+      "corpo:0:811c9dc5",
+      "filamentos:0:811c9dc5",
+      "nucleo:1:4c2ab9d8"
+    ],
+    "14": [
+      "aura:1:37bbc1b4",
+      "corpo:9:136d66cf",
+      "filamentos:0:811c9dc5",
+      "nucleo:1:b27aa3e9"
+    ],
+    "50": [
+      "aura:1:ae3b7d82",
+      "corpo:33:700ed516",
+      "filamentos:32:74f6f6",
+      "nucleo:1:3ed7aec1"
+    ],
+    "90": [
+      "aura:1:ce6efbb",
+      "corpo:57:bfcb0495",
+      "filamentos:64:1c4bcb5b",
+      "nucleo:1:150b9d9"
+    ],
+    "150": [
+      "aura:1:dde5f62e",
+      "corpo:59:6ea80c9d",
+      "filamentos:72:722709de",
+      "nucleo:1:9d242d59"
+    ],
+    "240": [
+      "aura:1:37ececc",
+      "corpo:62:2e51e2ec",
+      "filamentos:76:3a7de279",
+      "nucleo:1:f7bc4265"
+    ],
+    "600": [
+      "aura:1:52751c31",
+      "corpo:51:8d99d55a",
+      "filamentos:59:5ee4bb24",
+      "nucleo:1:1e051b36"
+    ]
+  },
+  "impacto": {
+    "0": [
+      "poeira:0:811c9dc5",
+      "detritos:0:811c9dc5",
+      "onda:0:811c9dc5",
+      "fagulhas:0:811c9dc5",
+      "clarao:1:a3891937"
+    ],
+    "1": [
+      "poeira:0:811c9dc5",
+      "detritos:26:2ea15275",
+      "onda:1:eaa9f1df",
+      "fagulhas:80:af728b3d",
+      "clarao:1:e6edc08"
+    ],
+    "14": [
+      "poeira:30:4fb27cdb",
+      "detritos:26:8e8e30da",
+      "onda:1:58c1c1b9",
+      "fagulhas:80:53de050c",
+      "clarao:1:9ebdb6cd"
+    ],
+    "50": [
+      "poeira:30:1884da4",
+      "detritos:26:ff44c7cf",
+      "onda:1:16daa83e",
+      "fagulhas:55:b51d22da",
+      "clarao:1:a3891937"
+    ],
+    "90": [
+      "poeira:27:dec53fc1",
+      "detritos:20:9c27f21c",
+      "onda:0:811c9dc5",
+      "fagulhas:10:1bb51cab",
+      "clarao:1:a3891937"
+    ],
+    "150": [
+      "poeira:0:811c9dc5",
+      "detritos:0:811c9dc5",
+      "onda:0:811c9dc5",
+      "fagulhas:0:811c9dc5",
+      "clarao:1:a3891937"
+    ],
+    "240": [
+      "poeira:0:811c9dc5",
+      "detritos:0:811c9dc5",
+      "onda:0:811c9dc5",
+      "fagulhas:0:811c9dc5",
+      "clarao:1:a3891937"
+    ],
+    "600": [
+      "poeira:0:811c9dc5",
+      "detritos:0:811c9dc5",
+      "onda:0:811c9dc5",
+      "fagulhas:0:811c9dc5",
+      "clarao:1:a3891937"
+    ]
+  },
+  "legado": {
+    "0": [
+      "a:0:811c9dc5",
+      "h:1:2a57a3a8",
+      "b:0:811c9dc5"
+    ],
+    "1": [
+      "a:0:811c9dc5",
+      "h:1:afb39b77",
+      "b:0:811c9dc5"
+    ],
+    "14": [
+      "a:7:40562d2b",
+      "h:1:c2fefde4",
+      "b:0:811c9dc5"
+    ],
+    "50": [
+      "a:20:da9f6e9b",
+      "h:1:8be767b4",
+      "b:30:b7785be0"
+    ],
+    "90": [
+      "a:20:f134f28c",
+      "h:1:b3c8db8e",
+      "b:30:8297b896"
+    ],
+    "150": [
+      "a:10:f83f81f0",
+      "h:1:2a57a3a8",
+      "b:0:811c9dc5"
+    ],
+    "240": [
+      "a:0:811c9dc5",
+      "h:1:2a57a3a8",
+      "b:0:811c9dc5"
+    ],
+    "600": [
+      "a:0:811c9dc5",
+      "h:1:2a57a3a8",
+      "b:0:811c9dc5"
+    ]
+  }
+}

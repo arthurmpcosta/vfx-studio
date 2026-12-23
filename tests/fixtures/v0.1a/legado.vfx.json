@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "projectId": "legado",
+  "metadata": {
+    "name": "Legado",
+    "author": ""
+  },
+  "canvas": {
+    "width": 128,
+    "height": 128
+  },
+  "durationMs": 2000,
+  "loop": false,
+  "seed": 7,
+  "simulationHz": 120,
+  "layers": [
+    {
+      "id": "a",
+      "type": "emitter",
+      "name": "Emissor",
+      "blend": "add",
+      "x": 20,
+      "y": -12.5,
+      "startMs": 0,
+      "durationMs": 1000,
+      "properties": {
+        "shape": "spark",
+        "emissionMode": "continuous",
+        "ratePerSecond": 60,
+        "burstCount": 10,
+        "maxParticles": 20,
+        "spawnRadiusPx": 9,
+        "lifeMs": 500,
+        "lifeVariation": 0.4,
+        "speedPxPerS": 100,
+        "speedVariation": 0.5,
+        "directionDeg": 0,
+        "spreadDeg": 300,
+        "accelXPxPerS2": 50,
+        "accelYPxPerS2": -80,
+        "sizeStartPx": 10,
+        "sizeEndPx": 0,
+        "sizeVariation": 0.5,
+        "colorStart": "#ff0000",
+        "colorEnd": "#0000ff",
+        "opacityStart": 1,
+        "opacityEnd": 0
+      }
+    },
+    {
+      "id": "h",
+      "type": "halo",
+      "name": "Halo",
+      "blend": "add",
+      "x": -7,
+      "y": 3,
+      "startMs": 0,
+      "durationMs": 1000,
+      "properties": {
+        "color": "#336699",
+        "opacity": 1,
+        "radiusStartPx": 10,
+        "radiusEndPx": 20,
+        "fadeInMs": 200,
+        "fadeOutMs": 0,
+        "pulseAmount": 0.5,
+        "pulseHz": 3
+      }
+    },
+    {
+      "id": "b",
+      "type": "emitter",
+      "name": "Emissor",
+      "blend": "normal",
+      "x": 0,
+      "y": 30,
+      "startMs": 300,
+      "durationMs": 1000,
+      "properties": {
+        "shape": "square",
+        "emissionMode": "burst",
+        "ratePerSecond": 60,
+        "burstCount": 30,
+        "maxParticles": 500,
+        "spawnRadiusPx": 0,
+        "lifeMs": 500,
+        "lifeVariation": 0,
+        "speedPxPerS": 100,
+        "speedVariation": 0,
+        "directionDeg": 0,
+        "spreadDeg": 90,
+        "accelXPxPerS2": 0,
+        "accelYPxPerS2": 0,
+        "sizeStartPx": 10,
+        "sizeEndPx": 22,
+        "sizeVariation": 0,
+        "colorStart": "#ff0000",
+        "colorEnd": "#0000ff",
+        "opacityStart": 1,
+        "opacityEnd": 0.4
+      }
+    }
+  ]
+}

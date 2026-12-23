@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "projectId": "preset-plasma",
+  "metadata": {
+    "name": "Plasma",
+    "author": "VFX Studio"
+  },
+  "canvas": {
+    "width": 512,
+    "height": 512
+  },
+  "durationMs": 6000,
+  "loop": true,
+  "seed": 20261222,
+  "simulationHz": 120,
+  "layers": [
+    {
+      "id": "aura",
+      "type": "halo",
+      "name": "Aura",
+      "blend": "add",
+      "x": 0,
+      "y": 0,
+      "startMs": 0,
+      "durationMs": 5400,
+      "properties": {
+        "color": "#2456ff",
+        "opacity": 0.55,
+        "radiusStartPx": 170,
+        "radiusEndPx": 190,
+        "fadeInMs": 500,
+        "fadeOutMs": 900,
+        "pulseAmount": 0.3,
+        "pulseHz": 1.5
+      }
+    },
+    {
+      "id": "corpo",
+      "type": "emitter",
+      "name": "Corpo de plasma",
+      "blend": "add",
+      "x": 0,
+      "y": 0,
+      "startMs": 0,
+      "durationMs": 4900,
+      "properties": {
+        "shape": "glow",
+        "emissionMode": "continuous",
+        "ratePerSecond": 80,
+        "burstCount": 40,
+        "maxParticles": 400,
+        "spawnRadiusPx": 34,
+        "lifeMs": 750,
+        "lifeVariation": 0.25,
+        "speedPxPerS": 48,
+        "speedVariation": 0.6,
+        "directionDeg": 0,
+        "spreadDeg": 360,
+        "accelXPxPerS2": 0,
+        "accelYPxPerS2": 0,
+        "sizeStartPx": 74,
+        "sizeEndPx": 14,
+        "sizeVariation": 0.35,
+        "colorStart": "#27b4ff",
+        "colorEnd": "#7a24ff",
+        "opacityStart": 0.24,
+        "opacityEnd": 0
+      }
+    },
+    {
+      "id": "filamentos",
+      "type": "emitter",
+      "name": "Filamentos",
+      "blend": "add",
+      "x": 0,
+      "y": 0,
+      "startMs": 150,
+      "durationMs": 4700,
+      "properties": {
+        "shape": "spark",
+        "emissionMode": "continuous",
+        "ratePerSecond": 120,
+        "burstCount": 40,
+        "maxParticles": 400,
+        "spawnRadiusPx": 18,
+        "lifeMs": 620,
+        "lifeVariation": 0.4,
+        "speedPxPerS": 190,
+        "speedVariation": 0.5,
+        "directionDeg": 0,
+        "spreadDeg": 360,
+        "accelXPxPerS2": 0,
+        "accelYPxPerS2": 0,
+        "sizeStartPx": 30,
+        "sizeEndPx": 8,
+        "sizeVariation": 0.4,
+        "colorStart": "#b8f6ff",
+        "colorEnd": "#5a3bff",
+        "opacityStart": 0.9,
+        "opacityEnd": 0
+      }
+    },
+    {
+      "id": "nucleo",
+      "type": "halo",
+      "name": "Núcleo",
+      "blend": "add",
+      "x": 0,
+      "y": 0,
+      "startMs": 0,
+      "durationMs": 5200,
+      "properties": {
+        "color": "#d6fbff",
+        "opacity": 0.95,
+        "radiusStartPx": 34,
+        "radiusEndPx": 38,
+        "fadeInMs": 350,
+        "fadeOutMs": 700,
+        "pulseAmount": 0.18,
+        "pulseHz": 6
+      }
+    }
+  ]
+}
