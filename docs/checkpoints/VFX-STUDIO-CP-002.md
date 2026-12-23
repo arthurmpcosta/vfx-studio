@@ -1,6 +1,6 @@
 # VFX-STUDIO-CP-002 — Composição modular V0.1B
 
-Estado em 23/12/2026: **AGUARDANDO HOMOLOGAÇÃO DO DIRETOR.**
+Estado em 23/12/2026: **HOMOLOGADO PELO DIRETOR.**
 
 Implementação: branch `feat/v0.1b-composition`, até o commit `c80b5ec`. Relatório completo: [`VFX-RET-CC-002`](../handoffs/VFX-RET-CC-002.md).
 
@@ -19,6 +19,6 @@ Implementação: branch `feat/v0.1b-composition`, até o commit `c80b5ec`. Relat
 | WebGL real, console limpo, sem janelas | [x] | 64 de 64 em Chrome e Edge |
 | Build de produção | [x] | `npm run test:build`, 2 de 2 |
 | Documentação pública | [x] | `README.md`, `README.pt-BR.md` |
-| **Homologação humana pelo Diretor** | [ ] | Roteiro no VFX-RET-CC-002 |
+| **Homologação humana pelo Diretor** | [x] | 14 de 14 critérios aprovados em 23/12/2026, comunicados no handoff VFX-HND-CC-003 |
 
-Não houve merge em `main`, pull request ou release. A V0.1C não foi iniciada.
+Com a homologação, o Diretor autorizou o merge da V0.1B em `main`, a licença MIT e o início da V0.1C, que termina no VFX-STUDIO-CP-003.
