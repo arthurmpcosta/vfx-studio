@@ -126,3 +126,52 @@ Decisões pendentes do Diretor: homologar ou apontar ajustes, confirmar o nome `
 **Isolamento:** nenhum outro projeto foi alterado. Sem integração com jogos, assets externos, publicação ou merge.
 
 **Solicita-se a homologação humana do VFX-STUDIO-CP-001.**
+
+---
+
+## Adendo 1 — testes de navegador sem janelas (23/12/2026)
+
+Motivo: a abertura repetida de janelas durante a V0.1A atrapalhou o uso do computador pelo Diretor. Nada em `src/`, nos presets ou na simulação mudou. A V0.1B não foi iniciada.
+
+### Causa
+
+A suíte `npm run test:e2e` já rodava em headless. As janelas vieram de:
+
+1. `npm run evidence`, configurado com `headless: false` e executado várias vezes;
+2. sondas de diagnóstico temporárias de desempenho, que abriam janelas seguidas (até três simultâneas).
+
+### O que mudou
+
+| Item | Antes | Agora |
+|---|---|---|
+| `test:e2e` | headless por omissão, 6 navegadores | headless declarado, 2 navegadores |
+| Modo visível dos testes | sem comando | `npm run test:e2e:headed`, um por vez |
+| `evidence` | capturas e medição, com janelas | só capturas, sem janelas |
+| Medição de desempenho | dentro de `evidence` | `npm run measure`, com janelas; é pulada em headless |
+| WebGL por software | passaria despercebido | o teste de WebGL falha e registra backend e GPU |
+
+Diretrizes de operação em `CLAUDE.md`; comandos no `README.md`.
+
+### Verificação
+
+| Verificação | Resultado |
+|---|---|
+| `npm run typecheck` | Sem erros |
+| `npm run test:e2e` | 38 de 38, cerca de 23 s |
+| Navegadores simultâneos observados | 2 |
+| Janelas visíveis em headless | Nenhuma, em 100 amostras durante a suíte completa |
+| Perfis | Só temporários do Playwright (`Temp\playwright_*`) |
+| Capturas em headless | 2 de 2; medição pulada como previsto. As imagens regeneradas foram descartadas. |
+| `npm run measure` | Só a seleção foi conferida (`--list`); benchmarks não repetidos |
+
+### Headless e visível
+
+Comparação no mesmo passo do Plasma, em Chrome e Edge: nos dois modos, WebGL 2 sobre ANGLE/Direct3D 11 na RTX 3060 Ti, com o mesmo hash dos pixels lidos da GPU. Nesta máquina não há diferença de backend nem de imagem. Em outra máquina, ou sem GPU disponível, isso precisa ser conferido de novo. A comparação não cobre o ritmo de quadros, por isso a medição continua exigindo janela.
+
+### Processos
+
+Restava um renderer do Edge da V0.1A, deixado por uma sonda interrompida por tempo limite (perfil temporário do Playwright). Ele foi encerrado por PID. O Windows ainda lista a entrada, já marcada como finalizada, sem janela nem atividade; deve sumir ao reiniciar. Os demais processos de teste são abertos e encerrados pelo próprio Playwright.
+
+Isso também esclarece a ocorrência "Target crashed" do relatório: a sonda foi de fato interrompida pelo meu limite de tempo.
+
+**VFX-STUDIO-CP-001 permanece aguardando homologação humana.**

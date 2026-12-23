@@ -5,13 +5,14 @@ const viewport = { width: 1440, height: 900 };
 
 /**
  * Captures and performance measurements for docs/evidence, against the production
- * build in visible browser windows. One worker: nothing may compete with the timing.
+ * build. One worker: nothing may compete with the timing. Headless by default; the
+ * measurement needs a visible window and only runs through `npm run measure`.
  */
 export default defineConfig({
   testDir: './tests/evidence',
   workers: 1,
   timeout: 60_000,
-  use: { baseURL: 'http://127.0.0.1:4176', headless: false },
+  use: { baseURL: 'http://127.0.0.1:4176', headless: true },
   projects: [
     { name: 'chrome', use: { channel: 'chrome', viewport } },
     { name: 'edge', use: { channel: 'msedge', viewport } },

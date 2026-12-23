@@ -14,7 +14,9 @@ function summary(values: number[]) {
   return { p50: at(0.5), p95: at(0.95), p99: at(0.99), max: at(1) };
 }
 
-test('1,000 particles on a 512×512 canvas', async ({ page }, info) => {
+test('1,000 particles on a 512×512 canvas', async ({ page, headless }, info) => {
+  // Frame pacing without a window says nothing about what the user sees.
+  test.skip(headless, 'exige janela visível: npm run measure');
   await openEditor(page);
   await page.getByTestId('file-input').setInputFiles({
     name: 'medicao.json',

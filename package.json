@@ -15,7 +15,9 @@
     "test": "node scripts/vitest.mjs run",
     "test:watch": "node scripts/vitest.mjs",
     "test:e2e": "playwright test",
-    "evidence": "npm run build && playwright test --config playwright.evidence.config.ts",
+    "test:e2e:headed": "playwright test --headed --workers=1",
+    "evidence": "npm run build && playwright test --config playwright.evidence.config.ts captures",
+    "measure": "npm run build && playwright test --config playwright.evidence.config.ts performance --headed",
     "validate": "npm test && npm run build && npm run test:e2e"
   },
   "dependencies": {

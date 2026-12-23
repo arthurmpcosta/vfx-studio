@@ -22,4 +22,6 @@ Implementação: commit `eda9d79`, branch `feat/v0.1a-foundation`, sem remoto. R
 
 Principais limitações: uma única máquina testada; tempo de GPU não medido; janela nativa de salvar depende de conferência manual (passo 10 do roteiro).
 
+Adendo de 23/12/2026: testes de navegador passaram a rodar sem janelas por padrão, com 38 de 38 aprovados (Adendo 1 do VFX-RET-CC-001). Aplicação inalterada.
+
 V0.1B não foi iniciada.

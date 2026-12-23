@@ -20,3 +20,14 @@
 ## Comandos
 
 `npm install` inicialmente (gera lockfile); depois `npm ci`, `npm run dev`, `npm run typecheck`, `npm run build`, `npm test`, `npm run test:e2e`, `npm run validate`. Ajuste scripts/configurações quando necessário e registre. Não assuma que os testes do scaffold são evidência da funcionalidade final.
+
+## Testes de navegador
+
+O Diretor usa o computador durante o trabalho.
+
+- Headless é o padrão: `npm run test:e2e` e `npm run evidence`. Isso vale também para scripts temporários de diagnóstico (`launch()` sem `headless: false`).
+- Abrir janelas (`npm run test:e2e:headed`, `npm run measure`) só quando a depuração, a homologação ou a medição exigir; avise antes e não repita sem motivo.
+- Mantenha no máximo 2 navegadores simultâneos.
+- Use apenas perfis temporários do Playwright; nunca o perfil ou a sessão pessoal (`launchPersistentContext` sobre perfil do usuário, `connectOverCDP`).
+- Encerre somente processos iniciados pelos testes, por PID e após conferir a linha de comando. Nunca por nome (`taskkill /IM chrome.exe`, `Stop-Process -Name msedge`).
+- WebGL por software (SwiftShader) não valida o preview; não contorne essa falha.

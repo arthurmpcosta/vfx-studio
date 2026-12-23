@@ -13,9 +13,13 @@ async function openProject(page: Page, source: Project): Promise<void> {
   await expect(page.getByTestId('project-name')).toHaveText(source.metadata.name);
 }
 
-test('draws two different, animated presets with WebGL', async ({ page }) => {
+test('draws two different, animated presets with WebGL', async ({ page }, info) => {
   await openEditor(page);
-  expect((await rendererStats(page)).backend).toMatch(/^WebGL/);
+  const { backend, gpu } = await rendererStats(page);
+  info.annotations.push({ type: 'webgl', description: `${backend} · ${gpu}` });
+  expect(backend).toMatch(/^WebGL/);
+  // A software fallback would still draw: fail instead of validating the wrong backend.
+  expect(gpu).not.toMatch(/SwiftShader|llvmpipe|Basic Render/i);
 
   await goToStep(page, 0);
   expect((await readEffect(page)).lit).toBe(0);

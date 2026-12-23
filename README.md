@@ -44,9 +44,13 @@ Ainda não há adicionar, duplicar, ocultar ou reordenar camadas, importar image
 | `npm test` | Testes unitários |
 | `npm run build` | Typecheck e build de produção |
 | `npm run preview` | Serve o build, porta 4176 |
-| `npm run test:e2e` | Testes no Chrome e no Edge instalados |
+| `npm run test:e2e` | Testes no Chrome e no Edge instalados, **sem janelas** (headless), 2 navegadores por vez |
+| `npm run test:e2e:headed` | Os mesmos testes **com janelas**, um por vez, para depurar ou homologar |
 | `npm run validate` | Unitários, build e E2E |
-| `npm run evidence` | Refaz capturas e medições em `docs/evidence/`; abre janelas do navegador e deve rodar sozinho |
+| `npm run evidence` | Refaz as capturas em `docs/evidence/`, sem janelas |
+| `npm run measure` | Mede o desempenho **com janelas visíveis**; deixe o computador ocioso durante a medição |
+
+Para reduzir ainda mais a carga: `npm run test:e2e -- --workers=1`. Para um só navegador: `-- --project=chrome`. Os navegadores de teste usam perfis temporários próprios, nunca o seu.
 
 ## Organização do código
 
