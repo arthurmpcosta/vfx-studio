@@ -47,7 +47,7 @@ export async function openProject(page: Page, source: Project): Promise<void> {
 }
 
 export async function selectLayer(page: Page, name: string): Promise<void> {
-  await page.getByRole('list', { name: 'Camadas' }).getByText(name, { exact: true }).click();
+  await page.getByRole('list', { name: 'Camadas' }).locator('strong').getByText(name, { exact: true }).click();
 }
 
 /** Opens a collapsed group of the advanced inspector. */
