@@ -10,7 +10,8 @@
 | `npm run test:e2e` | Testes no Chrome e no Edge instalados | não |
 | `npm run test:build` | Abre a build de produção e confere que ela desenha | não |
 | `npm run validate` | Unitários, build, teste da build e E2E | não |
-| `npm run evidence` | Refaz as capturas da versão atual em `docs/evidence/v0.1b/` | não |
+| `npm run evidence` | Refaz as capturas da versão atual em `docs/evidence/v0.1c/` e os arquivos de `examples/v0.1c/` | não |
+| `npm run notices` | Refaz os avisos de licença das dependências, após mudar uma delas | não |
 | `npm run test:e2e:headed` | Os mesmos E2E, um por vez, para depurar ou homologar | **sim** |
 | `npm run measure` | Mede desempenho; deixe o computador ocioso | **sim** |
 
@@ -39,5 +40,6 @@ As imagens são comparadas por hash dos pixels lidos da GPU, sempre dentro da me
 ## O que só uma pessoa verifica
 
 - A janela nativa de "salvar como" do navegador.
+- O uso dos arquivos exportados em outros programas e engines.
 - A qualidade artística dos presets.
 - Fluidez percebida em outros computadores.
