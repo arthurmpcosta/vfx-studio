@@ -4,5 +4,5 @@
     "lib": ["ES2022"],
     "types": []
   },
-  "include": ["src/core", "src/model", "src/presets", "src/persistence/projectJson.ts"]
+  "include": ["src/core", "src/model", "src/presets", "src/persistence/projectJson.ts", "src/export/plan.ts", "src/export/metadata.ts", "src/export/recipe.ts"]
 }

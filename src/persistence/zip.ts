@@ -35,7 +35,7 @@ function record(size: number, fields: readonly (readonly [offset: number, bytes:
 
 /** Builds an archive piece by piece, so finished files do not have to be copied again. */
 export class ZipWriter {
-  private readonly parts: Bytes[] = [];
+  private readonly parts: Blob[] = [];
   private readonly directory: Bytes[] = [];
   private offset = 0;
 
@@ -55,7 +55,8 @@ export class ZipWriter {
       [0, 4, CENTRAL], [4, 2, 20], [6, 2, 20], [8, 2, UTF8_NAMES], [10, 2, method], [14, 2, FIXED_DATE],
       [16, 4, crc], [20, 4, body.length], [24, 4, data.length], [28, 2, encodedName.length], [42, 4, this.offset],
     ]);
-    this.parts.push(local, encodedName, body);
+    // A blob may leave the memory of the page, unlike an array.
+    this.parts.push(new Blob([local, encodedName, body]));
     this.directory.push(concatBytes([central, encodedName]));
     this.offset += local.length + encodedName.length + body.length;
   }
