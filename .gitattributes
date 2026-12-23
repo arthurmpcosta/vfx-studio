@@ -3,6 +3,9 @@
 *.tsx text eol=lf
 *.json text eol=lf
 *.md text eol=lf
+*.mjs text eol=lf
+*.txt text eol=lf
+LICENSE text eol=lf
 *.png binary
 *.zip binary
 *.vfxproj binary

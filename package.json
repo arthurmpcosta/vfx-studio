@@ -2,6 +2,7 @@
   "name": "vfx-studio",
   "version": "0.1.0-alpha.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Independent 2D VFX authoring tool",
   "engines": {
@@ -19,6 +20,7 @@
     "test:build": "playwright test --config playwright.evidence.config.ts smoke",
     "evidence": "npm run build && playwright test --config playwright.evidence.config.ts captures",
     "measure": "npm run build && playwright test --config playwright.evidence.config.ts performance --headed",
+    "notices": "node scripts/make-notices.mjs",
     "validate": "npm test && npm run build && npm run test:build && npm run test:e2e"
   },
   "dependencies": {
