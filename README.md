@@ -1,77 +1,109 @@
 # VFX Studio
 
-Editor independente de efeitos visuais 2D para jogos. **Simples para começar. Profundo para dominar.**
+**Simple to start. Deep enough to master.**
+Democratizing visual effects creation for games.
 
-V0.1A
+**English** · [Português (Brasil)](README.pt-BR.md)
 
-**Estado:** V0.1A implementada e testada, aguardando homologação humana no VFX-STUDIO-CP-001. V0.1B e seguintes não foram iniciadas.
+![VFX Studio playing the Plasma preset](docs/evidence/chrome-plasma.png)
 
-## Começar
+VFX Studio is an independent editor for 2D particles and visual effects. It runs locally in your browser, needs no account or server, and is not tied to any game engine.
 
-Requer Node 22.12 ou superior e Chrome ou Edge com aceleração gráfica.
+> **Early development (V0.1A).** The foundation works and has been reviewed. The editor cannot export images or spritesheets yet, and its interface is currently in Brazilian Portuguese only.
+
+## Why
+
+Good game effects usually demand either an engine-specific tool or years of practice. We want a beginner to get a meaningful effect in minutes, without putting a ceiling on what an experienced artist can build. Simple controls come first, and the deeper ones stay one step away.
+
+It is meant for:
+
+- solo developers and small teams who need effects without a dedicated VFX artist;
+- pixel artists and 2D artists who want to add motion and energy to their work;
+- students and hobbyists learning how effects are put together;
+- experienced VFX artists who want a light, engine-independent sketchpad.
+
+## What works today
+
+- Two original presets, Plasma and Impact, with every layer editable.
+- Particle emitters (continuous or burst), six procedural shapes and glowing halos.
+- Normal and additive blending.
+- Play, pause, restart and frame-by-frame stepping. The same seed always gives the same result.
+- Basic, Advanced and Project settings, with undo, redo and unsaved-changes warnings.
+- Save and open projects as JSON. Invalid files are refused without touching your open project.
+- Preview zoom from 25% to 800%, with crisp or smoothed pixels.
+
+| Impact preset | 300% zoom, crisp pixels |
+|---|---|
+| ![Impact preset](docs/evidence/chrome-impacto-117ms.png) | ![Plasma at 300% zoom](docs/evidence/chrome-plasma-zoom-300-nearest.png) |
+
+## Install and run
+
+You need [Node.js](https://nodejs.org) 22.12 or later, and Chrome or Edge with graphics acceleration.
 
 ```sh
+git clone https://github.com/arthurmpcosta/vfx-studio.git
+cd vfx-studio
 npm ci
 npm run dev
 ```
 
-Abra http://127.0.0.1:5176. A porta é fixa: se estiver ocupada, o servidor avisa em vez de trocar de porta.
+Then open http://127.0.0.1:5176.
 
-## O que já funciona
+## Basic workflow
 
-- Presets originais Plasma e Impacto, com todas as camadas editáveis.
-- Emissão contínua e burst, seis formas de partícula, halo, mistura normal e aditiva.
-- Reproduzir, pausar, reiniciar e avançar 1 ou 10 passos, sempre com o mesmo resultado para a mesma seed.
-- Inspector Básico, Avançado e Projeto; desfazer e refazer; aviso de alterações não salvas.
-- Salvar e abrir JSON. Arquivos inválidos são recusados sem afetar o projeto aberto.
-- Zoom de 25% a 800%, fundo, suavização e marca de origem no preview.
+1. Pick a preset on the left.
+2. Select a layer (**Camadas**) to see its settings on the right.
+3. Change colour, speed, lifetime or size and watch the effect update as it plays.
+4. Open **Avançado** (Advanced) for direction, acceleration and variation.
+5. Save with **Salvar JSON** and reopen the file any time with **Abrir JSON…**.
 
-Ainda não há adicionar, duplicar, ocultar ou reordenar camadas, importar imagens, curvas, scrubbing nem exportação de imagens.
+Space plays and pauses, Ctrl+Z undoes, Ctrl+S saves.
 
-| Atalho | Ação |
-|---|---|
-| Espaço | Reproduzir ou pausar |
-| Ctrl+Z / Ctrl+Shift+Z ou Ctrl+Y | Desfazer / refazer |
-| Ctrl+S / Ctrl+O | Salvar / abrir JSON |
-| Enter / Esc em um campo | Aplicar / descartar o valor digitado |
+## How it is built
 
-## Comandos
-
-| Comando | Função |
-|---|---|
-| `npm run dev` | Servidor de desenvolvimento, porta 5176 |
-| `npm run typecheck` | Tipos do projeto e do core sem DOM |
-| `npm test` | Testes unitários |
-| `npm run build` | Typecheck e build de produção |
-| `npm run preview` | Serve o build, porta 4176 |
-| `npm run test:e2e` | Testes no Chrome e no Edge instalados, **sem janelas** (headless), 2 navegadores por vez |
-| `npm run test:e2e:headed` | Os mesmos testes **com janelas**, um por vez, para depurar ou homologar |
-| `npm run validate` | Unitários, build e E2E |
-| `npm run evidence` | Refaz as capturas em `docs/evidence/`, sem janelas |
-| `npm run measure` | Mede o desempenho **com janelas visíveis**; deixe o computador ocioso durante a medição |
-
-Para reduzir ainda mais a carga: `npm run test:e2e -- --workers=1`. Para um só navegador: `-- --project=chrome`. Os navegadores de teste usam perfis temporários próprios, nunca o seu.
-
-## Organização do código
+TypeScript, React, [PixiJS 8](https://pixijs.com) on WebGL, and Vite. Tests use Vitest and Playwright.
 
 ```text
-src/model        projeto, limites e validação (puro)
-src/core         simulação determinística (puro)
-src/presets      Plasma e Impacto (puro)
-src/persistence  JSON e acesso a arquivos
-src/renderer     PixiJS/WebGL: desenha snapshots
-src/editor       comandos, histórico, reprodução e interface React
+Editor (React) → commands and undo → validated project → deterministic simulation (120 Hz)
+                                                                   ↓ snapshots
+                                                          PixiJS / WebGL preview
 ```
 
-## Documentação
+The project model and the simulation are plain TypeScript, with no dependency on React, PixiJS or the browser. The renderer only draws what the simulation reports.
 
-- `docs/01-especificacao.md`, `docs/02-ui-ux.md`, `docs/03-criterios-aceitacao.md`: requisitos.
-- `docs/model/schema-v1.md`: formato do projeto e regras da simulação.
-- `docs/adr/ADR-001-stack.md`: stack, versões e licenças.
-- `docs/checkpoints/VFX-STUDIO-CP-001.md`: situação do checkpoint.
-- `docs/handoffs/VFX-RET-CC-001.md`: relatório de retorno e roteiro de teste humano.
-- `docs/evidence/`: capturas e medições reais.
+| Folder | Contents |
+|---|---|
+| `src/model` | Project format, limits and validation |
+| `src/core` | Deterministic simulation |
+| `src/presets` | Original presets |
+| `src/persistence` | JSON and file access |
+| `src/renderer` | PixiJS / WebGL drawing |
+| `src/editor` | Commands, history, playback and interface |
 
-## Isolamento
+Detailed documents are in [`docs/`](docs/), in Portuguese.
 
-Nenhuma integração com jogos autorizada nesta missão. Nenhum asset comercial incluído. Nenhum remoto Git, licença pública ou publicação presumida. O nome `vfx-studio` é provisório até confirmação do Diretor.
+## Roadmap
+
+| Version | Goal | Status |
+|---|---|---|
+| V0.1A | Deterministic simulation, WebGL preview, editable presets, JSON projects | Done |
+| V0.1B | Layer composition, sprites, curves, trails, timeline, A/B comparison | In development |
+| V0.1C | Project packages, PNG and spritesheet export, effect recipes | Planned |
+| V0.2+ | General keyframes, masks, sub-emitters, shaders, engine adapters | Being explored |
+
+## Current limitations
+
+- Layers can be edited but not added, removed, duplicated, reordered or hidden.
+- No image import, curves, timeline scrubbing or image export.
+- Tested only on Windows, in Chrome and Edge, on one machine with a dedicated GPU. Firefox, Safari and integrated GPUs are untested.
+- The interface needs a window at least 960 px wide.
+
+## Contributing
+
+Bug reports, ideas and feedback from artists are welcome in [Issues](https://github.com/arthurmpcosta/vfx-studio/issues), in English or Portuguese. Please open an issue before writing code: the project moves in small reviewed stages, and there is no licence yet (see below).
+
+Before proposing a change, run `npm run validate`. Browser tests run without opening windows, using temporary profiles. Never include assets taken from commercial games.
+
+## License
+
+**No licence has been chosen yet.** The code is public to read, but until a licence is published no permission to reuse, modify or redistribute it is granted. Third-party packages keep their own licences.
