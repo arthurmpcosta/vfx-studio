@@ -1,0 +1,40 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "VFX: Dev server",
+      "type": "shell",
+      "command": "npm run dev",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "VFX: Typecheck",
+      "type": "shell",
+      "command": "npm run typecheck",
+      "problemMatcher": [
+        "$tsc"
+      ]
+    },
+    {
+      "label": "VFX: Unit tests",
+      "type": "shell",
+      "command": "npm test",
+      "problemMatcher": []
+    },
+    {
+      "label": "VFX: Build",
+      "type": "shell",
+      "command": "npm run build",
+      "problemMatcher": [
+        "$tsc"
+      ]
+    },
+    {
+      "label": "VFX: Validate",
+      "type": "shell",
+      "command": "npm run validate",
+      "problemMatcher": []
+    }
+  ]
+}

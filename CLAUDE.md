@@ -1,0 +1,22 @@
+# VFX Studio — instruções permanentes para Claude Code
+
+## Missão e autoridade
+
+- Produto independente de autoria de VFX 2D. O Diretor aprova; Claude Code é o executor principal.
+- Leia `docs/01-especificacao.md`, `docs/02-ui-ux.md`, `docs/03-criterios-aceitacao.md`, `docs/model/schema-notes.md`, `docs/adr/ADR-001-stack.md` e o checkpoint.
+- Escopo ativo exclusivo: V0.1A, até VFX-STUDIO-CP-001. V0.1B/C e V0.2+ são planejamento, não autorização para antecipar implementação.
+
+## Regras de trabalho
+
+1. Pre-flight: confirme raiz e diretório independente, Git, Node/npm, navegador/WebGL, porta livre e estado do scaffold. Se houver arquivos existentes, preserve trabalho alheio. Inicialize Git local se ausente. Não configure remoto sem autorização. Verifique versões compatíveis e licenças; ajuste as faixas candidatas com justificativa e gere lockfile.
+2. TypeScript estrito. Core/model não importam React, PixiJS, APIs DOM ou módulos de jogo. Renderer consome snapshots; UI opera por comandos; estado de simulação não causa render React por partícula. Persistência serializa dados, não objetos GPU. Código simples, fronteiras explícitas, sem abstrações prematuras.
+3. Projetos inválidos devem ser rejeitados atomicamente. Sem execução de código vindo de arquivos. Valores finitos, limites explícitos, IDs estáveis, PRNG isolado, unidades documentadas. Assets de teste originais; sem copiar assets de jogos.
+4. Edição não destrutiva, undo/redo, dirty e foco/scroll estáveis; preview real, não mockup. Não mascarar falhas com dados de demonstração inventados. Recursos gráficos e listeners liberados no ciclo de vida.
+5. Testes proporcionais e reproduzíveis. Não marcar verificação como aprovada se não executada. Registre comandos, resultados, ambiente, limitações e capturas reais. Se WebGL/browser não funcionar, documente bloqueio e alternativa; não declare validação concluída.
+6. Sem escrita concorrente de agentes. Não mobilize outros repositórios ou agentes sem necessidade.
+7. Commits ordinários locais permitidos no repositório independente após testes. Push apenas em remoto/branch já autorizados; não criar remoto, publicar, fazer release, merge/main ou force push. Não alterar outros projetos.
+8. Pare na entrega V0.1A. Preencha o retorno VFX-RET-CC-001 e checkpoint com fatos. Aguarde homologação humana; não avance automaticamente.
+
+## Comandos
+
+`npm install` inicialmente (gera lockfile); depois `npm ci`, `npm run dev`, `npm run typecheck`, `npm run build`, `npm test`, `npm run test:e2e`, `npm run validate`. Ajuste scripts/configurações quando necessário e registre. Não assuma que os testes do scaffold são evidência da funcionalidade final.
