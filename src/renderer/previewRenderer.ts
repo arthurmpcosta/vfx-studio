@@ -2,17 +2,15 @@ import {
   BufferImageSource,
   Container,
   Graphics,
-  RenderTexture,
   Sprite,
   Texture,
   TilingSprite,
-  WebGLRenderer,
+  type WebGLRenderer,
 } from 'pixi.js';
 import type { Snapshot } from '../core/simulation/snapshot';
 import type { Project } from '../model/project';
-import { AssetTextures, type DecodedImages } from './assetTextures';
-import { createLayerView, type LayerView } from './layerViews';
-import { ShapeTextures } from './shapeTextures';
+import type { DecodedImages } from './assetTextures';
+import { createWebGLRenderer, EffectScene } from './effectScene';
 
 export type PreviewBackground = 'checker' | 'dark' | 'light';
 
@@ -69,28 +67,22 @@ function createCheckerTexture(): Texture {
  * Draws snapshots with PixiJS/WebGL in two passes: the effect at logical
  * resolution into a texture, then that texture on screen at the chosen zoom.
  * Zoom therefore never changes the logical resolution, and nearest neighbour
- * applies to the finished composition. The backdrop is part of the first pass so
- * additive layers blend with it exactly as they would over a game scene.
+ * applies to the finished composition. The first pass is the one exports use.
  */
 export class PreviewRenderer {
-  private readonly shapes = new ShapeTextures();
   private readonly checkerTexture = createCheckerTexture();
   private readonly checker = new TilingSprite({ texture: this.checkerTexture });
-  private readonly effect = new Container();
-  private readonly scene = new Container({ children: [this.checker, this.effect] });
+  private readonly scene: EffectScene;
   private readonly output = new Sprite();
   private readonly origin = new Graphics();
   private readonly stage = new Container({ children: [this.output, this.origin] });
-  private target: RenderTexture | null = null;
-  private views = new Map<string, LayerView>();
-  private readonly assets: AssetTextures;
   private view: PreviewView = { zoom: 1, smoothing: false, background: 'checker', showOrigin: false };
 
   private constructor(
     private readonly renderer: WebGLRenderer,
     images: DecodedImages,
   ) {
-    this.assets = new AssetTextures(images);
+    this.scene = new EffectScene(renderer, images, [this.checker]);
     this.output.anchor.set(0.5);
     this.origin
       .moveTo(-12, 0.5)
@@ -102,17 +94,7 @@ export class PreviewRenderer {
 
   /** Rejects when WebGL is unavailable. */
   static async create(background: number, images: DecodedImages): Promise<PreviewRenderer> {
-    const renderer = new WebGLRenderer();
-    await renderer.init({
-      width: 1,
-      height: 1,
-      background,
-      antialias: false,
-      autoDensity: true,
-      resolution: 1,
-      powerPreference: 'high-performance',
-    });
-    return new PreviewRenderer(renderer, images);
+    return new PreviewRenderer(await createWebGLRenderer(background), images);
   }
 
   get canvas(): HTMLCanvasElement {
@@ -126,21 +108,12 @@ export class PreviewRenderer {
   }
 
   /** Prepares for snapshots of this project; does nothing if its canvas and images are the same. */
-  setProject({ canvas, assets }: Pick<Project, 'canvas' | 'assets'>): void {
-    if (this.assets.isStale(assets)) this.clearViews();
-    this.assets.sync(assets);
-    this.setLogicalSize(canvas.width, canvas.height);
-  }
-
-  private setLogicalSize(width: number, height: number): void {
-    if (this.target?.width === width && this.target.height === height) return;
-    const previous = this.target;
-    this.target = RenderTexture.create({ width, height, resolution: 1, antialias: false });
-    this.output.texture = this.target;
-    previous?.destroy(true);
-    this.checker.setSize(width, height);
-    this.effect.position.set(width / 2, height / 2);
-    this.applyView();
+  setProject(project: Pick<Project, 'canvas' | 'assets'>): void {
+    this.scene.setProject(project, (target) => {
+      this.output.texture = target;
+      this.checker.setSize(target.width, target.height);
+      this.applyView();
+    });
   }
 
   setView(view: PreviewView): void {
@@ -152,8 +125,9 @@ export class PreviewRenderer {
     const { background, showOrigin, smoothing } = this.view;
     this.checker.visible = background === 'checker';
     this.origin.visible = showOrigin;
-    if (this.target) {
-      const style = this.target.source.style;
+    const { target } = this.scene;
+    if (target) {
+      const { style } = target.source;
       style.scaleMode = smoothing ? 'linear' : 'nearest';
       style.update();
     }
@@ -165,54 +139,26 @@ export class PreviewRenderer {
     this.output.scale.set(this.view.zoom);
     // Whole-pixel corner: keeps nearest neighbour cells uniform.
     const corner = (screen: number, logical: number) => Math.round((screen - logical * this.view.zoom) / 2);
-    if (!this.target) return;
+    const { target } = this.scene;
+    if (!target) return;
     this.output.position.set(
-      corner(width, this.target.width) + (this.target.width * this.view.zoom) / 2,
-      corner(height, this.target.height) + (this.target.height * this.view.zoom) / 2,
+      corner(width, target.width) + (target.width * this.view.zoom) / 2,
+      corner(height, target.height) + (target.height * this.view.zoom) / 2,
     );
     this.origin.position.copyFrom(this.output.position);
   }
 
   render(snapshot: Snapshot): void {
-    if (!this.target) return;
-    this.syncViews(snapshot);
-    this.renderer.render({
-      container: this.scene,
-      target: this.target,
-      clear: true,
-      clearColor: SOLID_BACKGROUND[this.view.background],
-    });
+    if (!this.scene.target) return;
+    this.scene.render(snapshot, SOLID_BACKGROUND[this.view.background]);
     this.renderer.render({ container: this.stage });
-  }
-
-  /** Keeps the views of unchanged layers, also when layers are reordered. */
-  private syncViews({ layers }: Snapshot): void {
-    const textures = { shapes: this.shapes, assets: this.assets };
-    const previous = this.views;
-    this.views = new Map();
-    layers.forEach((layer, index) => {
-      let view = previous.get(layer.layerId);
-      if (view?.accepts(layer)) previous.delete(layer.layerId);
-      else {
-        view = createLayerView(layer, textures);
-        this.effect.addChild(view.node);
-      }
-      view.update(layer);
-      if (this.effect.children[index] !== view.node) this.effect.setChildIndex(view.node, index);
-      this.views.set(layer.layerId, view);
-    });
-    for (const view of previous.values()) view.destroy();
-  }
-
-  private clearViews(): void {
-    for (const view of this.views.values()) view.destroy();
-    this.views.clear();
   }
 
   /** RGBA pixels of the logical composition, for diagnostics and tests. */
   readPixels(): { width: number; height: number; pixels: Uint8ClampedArray } | null {
-    if (!this.target) return null;
-    const { pixels, width, height } = this.renderer.extract.pixels(this.target);
+    const { target } = this.scene;
+    if (!target) return null;
+    const { pixels, width, height } = this.renderer.extract.pixels(target);
     return { width, height, pixels };
   }
 
@@ -222,24 +168,16 @@ export class PreviewRenderer {
     return {
       backend: this.renderer.context.webGLVersion === 2 ? 'WebGL 2' : 'WebGL 1',
       gpu: String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)),
-      layerViews: this.views.size,
-      particles: [...this.views.values()].reduce((total, view) => total + view.particleCount, 0),
-      shapeTextures: this.shapes.size,
-      assetTextures: this.assets.size,
+      ...this.scene.stats(),
       managedTextures: this.renderer.texture.managedTextures.filter(Boolean).length,
     };
   }
 
   /** Releases every GPU object and the WebGL context itself. */
   destroy(): void {
-    this.clearViews();
     this.stage.destroy({ children: true });
-    this.scene.destroy({ children: true });
-    this.target?.destroy(true);
-    this.target = null;
+    this.scene.destroy();
     this.checkerTexture.destroy(true);
-    this.shapes.destroy();
-    this.assets.destroy();
     this.renderer.destroy({ removeView: true });
   }
 }

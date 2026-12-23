@@ -5,13 +5,15 @@ Democratizando a criação de efeitos visuais para jogos.
 
 [English](README.md) · **Português (Brasil)**
 
-![VFX Studio com o preset Reator de plasma, de seis camadas](docs/evidence/v0.1b/chrome-reator-de-plasma.png)
+![VFX Studio com o preset Reator de plasma, de seis camadas](docs/evidence/v0.1c/chrome-reator-de-plasma.png)
 
 O VFX Studio é um editor independente de partículas e efeitos visuais 2D. Roda localmente no navegador, sem conta nem servidor, e não depende de nenhuma engine.
 
-> **Em desenvolvimento inicial (V0.1B, em avaliação).** Já é possível compor, animar, salvar e reabrir efeitos. O editor ainda não exporta imagens nem spritesheets, e a interface está disponível somente em português.
+> **Em desenvolvimento inicial. A primeira versão utilizável (V0.1C) está concluída.** Já é possível compor, animar, salvar e exportar efeitos como imagens PNG, sequências de quadros e spritesheets. Não há exportação direta para engines, e a interface está disponível somente em português.
 
 ## Por que existe
+
+Criar efeitos visuais não deveria depender de orçamento, de uma engine específica ou de anos de formação. O VFX Studio é gratuito e de código aberto, e os efeitos que você cria com ele são seus.
 
 Bons efeitos para jogos costumam exigir uma ferramenta presa a uma engine ou anos de prática. Queremos que uma pessoa iniciante consiga um efeito significativo em minutos, sem limitar o que um artista experiente pode construir. Os controles simples vêm primeiro, e os mais profundos ficam a um passo.
 
@@ -31,15 +33,22 @@ Foi pensado para:
 - **Timeline:** arraste as camadas para mudar início e duração, navegue pelo tempo ou avance passo a passo. A mesma seed sempre dá o mesmo resultado.
 - **Comparação A/B:** fixe uma versão, ou abra outro arquivo, e alterne entre as duas no mesmo instante.
 - **Seis presets originais**, totalmente editáveis, e a opção de começar em branco.
-- **Edição segura:** desfazer e refazer, aviso de alterações não salvas e recusa de arquivos inválidos sem afetar o projeto aberto. Projetos da V0.1A continuam abrindo.
+- **Projetos portáteis:** salve tudo, com as imagens, em um único arquivo `.vfxproj`, ou em JSON puro.
+- **Exportação:** quadro atual, sequência de PNGs ou spritesheet, com transparência, de 1 a 120 quadros por segundo, e um JSON com posições, tempos e âncoras. Uma prévia real mostra o resultado sobre fundos escuros e claros.
+- **Receitas de efeito:** uma descrição documentada em JSON, com camadas, curvas e seed, para quem programa e quer recriar as partículas em tempo real. Exige um adaptador; nenhum está incluído.
+- **Edição segura:** desfazer e refazer, aviso de alterações não salvas e recusa de arquivos inválidos sem afetar o projeto aberto. Projetos de versões anteriores continuam abrindo.
 
 | Pixel art animada e seus frames | Rastros |
 |---|---|
-| ![Preset Chama arcana com a folha cortada em oito frames](docs/evidence/v0.1b/chrome-chama-arcana-frames.png) | ![Preset Faíscas direcionais com os ajustes de rastro](docs/evidence/v0.1b/chrome-faiscas-direcionais-rastro.png) |
+| ![Preset Chama arcana com a folha cortada em oito frames](docs/evidence/v0.1c/chrome-chama-arcana-frames.png) | ![Preset Faíscas direcionais com os ajustes de rastro](docs/evidence/v0.1c/chrome-faiscas-direcionais-rastro.png) |
 
 | Curvas ao longo da vida da partícula | Comparação A/B |
 |---|---|
-| ![Preset Explosão energética com curvas de tamanho e opacidade](docs/evidence/v0.1b/chrome-explosao-energetica.png) | ![Preview mostrando a referência B fixada](docs/evidence/v0.1b/chrome-comparacao-b.png) |
+| ![Preset Explosão energética com curvas de tamanho e opacidade](docs/evidence/v0.1c/chrome-explosao-energetica.png) | ![Preview mostrando a referência B fixada](docs/evidence/v0.1c/chrome-comparacao-b.png) |
+
+| Exportação de spritesheet |
+|---|
+| ![Diálogo de exportação com prévia do quadro, ajustes da folha e estimativas de tamanho](docs/evidence/v0.1c/chrome-exportar-spritesheet.png) |
 
 ## Instalar e executar
 
@@ -62,9 +71,12 @@ Depois abra http://127.0.0.1:5176.
 4. Arraste as barras da timeline para decidir quando cada camada começa e termina.
 5. Abra **Avançado** para curvas, rastros, rotação e transformações.
 6. Guarde o estado atual com **Fixar atual como B**, continue editando e compare as duas versões.
-7. Salve com **Salvar JSON** e reabra quando quiser com **Abrir JSON…**.
+7. Guarde o projeto editável com **Salvar** e reabra quando quiser com **Abrir…**.
+8. Clique em **Exportar…**, escolha quadro atual, sequência, spritesheet ou receita, confira a prévia e exporte.
 
 Espaço reproduz e pausa, B alterna A/B, Ctrl+Z desfaz, Ctrl+S salva.
+
+Imagens com brilho aditivo pedem cuidado sobre fundos claros. O [guia de exportação](docs/guia-exportacao.md) explica como desenhá-las, com medições, e [`examples/`](examples/) traz um arquivo real de cada tipo.
 
 ## Como é construído
 
@@ -73,34 +85,40 @@ TypeScript, React, [PixiJS 8](https://pixijs.com) sobre WebGL e Vite. Os testes 
 ```text
 Editor (React) → comandos e histórico → projeto validado → simulação determinística (120 Hz)
                                                                    ↓ snapshots
-                                                          preview PixiJS / WebGL
+                                                      cena PixiJS / WebGL → preview
+                                                                          → PNG, sequência, spritesheet
 ```
 
-O modelo do projeto e a simulação são TypeScript puro, sem depender de React, PixiJS ou do navegador. O renderer só desenha o que a simulação informa.
+O modelo do projeto e a simulação são TypeScript puro, sem depender de React, PixiJS ou do navegador. O renderer só desenha o que a simulação informa, e o preview e a exportação usam a mesma cena.
 
 | Pasta | Conteúdo |
 |---|---|
 | `src/model` | Formato do projeto, limites e validação |
 | `src/core` | Simulação determinística |
 | `src/presets` | Presets originais |
-| `src/persistence` | JSON e acesso a arquivos |
+| `src/persistence` | Pacotes de projeto, JSON e acesso a arquivos |
 | `src/renderer` | Desenho com PixiJS / WebGL |
+| `src/export` | Quadros, folhas, metadados, receitas e codificação de PNG |
 | `src/editor` | Comandos, histórico, reprodução e interface |
 
-Os documentos detalhados estão em [`docs/`](docs/).
+Os documentos detalhados estão em [`docs/`](docs/), inclusive os [formatos de arquivo](docs/formats/).
 
 ## Roadmap
 
 | Versão | Objetivo | Estado |
 |---|---|---|
 | V0.1A | Simulação determinística, preview WebGL, presets editáveis, projetos JSON | Concluída |
-| V0.1B | Composição por camadas, sprites, curvas, rastros, timeline, comparação A/B | Implementada, em avaliação |
-| V0.1C | Pacotes de projeto, exportação de PNG e spritesheet, receitas de efeito | Planejada |
+| V0.1B | Composição por camadas, sprites, curvas, rastros, timeline, comparação A/B | Concluída |
+| V0.1C | Pacotes de projeto, exportação de PNG e spritesheet, receitas de efeito | Concluída |
 | V0.2+ | Keyframes gerais, máscaras, subemissores, shaders, adaptadores para engines | Em estudo |
 
 ## Limitações atuais
 
-- Ainda não há exportação de imagem, spritesheet ou para engines: os efeitos só podem ser salvos como projetos editáveis.
+- Não há exportação direta para engines, GIF ou vídeo. Os spritesheets não foram testados dentro de engines específicas.
+- Um PNG não representa por completo efeitos que combinam camadas normais e aditivas: sobre fundos claros, eles ficam diferentes do preview.
+- Efeitos contínuos começam vazios, e a repetição do material exportado pode mostrar a emenda.
+- Exportações ampliadas aumentam a imagem pronta, sem criar detalhes.
+- Arquivos `.vfxproj` não abrem na V0.1B nem em versões anteriores. O JSON puro abre na V0.1B.
 - Uma animação vem de uma única folha PNG com grade regular. Arquivos separados não são reunidos em sequência.
 - A comparação A/B mostra uma versão por vez, não lado a lado, e a referência se perde ao recarregar a página.
 - As camadas são reordenadas por botões, e o preview não tem deslocamento.
@@ -110,10 +128,14 @@ Os documentos detalhados estão em [`docs/`](docs/).
 
 ## Contribuir
 
-Relatos de erros, ideias e opiniões de artistas são bem-vindos em [Issues](https://github.com/arthurmpcosta/vfx-studio/issues), em português ou inglês. Abra uma issue antes de escrever código: o projeto avança em etapas pequenas e avaliadas, e ainda não há licença (veja abaixo).
+Relatos de erros, ideias e opiniões de artistas são bem-vindos em [Issues](https://github.com/arthurmpcosta/vfx-studio/issues), em português ou inglês. Abra uma issue antes de escrever código: o projeto avança em etapas pequenas e avaliadas.
 
-Antes de propor uma mudança, execute `npm run validate`. Os testes de navegador rodam sem abrir janelas, com perfis temporários. Nunca inclua recursos retirados de jogos comerciais.
+As contribuições são aceitas sob a licença MIT, e tudo o que você enviar deve ser criação sua. Os detalhes estão em [CONTRIBUTING.md](CONTRIBUTING.md#português).
 
 ## Licença
 
-**Ainda não há licença definida.** O código é público para leitura, mas, até a publicação de uma licença, não há permissão para reutilizar, modificar ou redistribuir. Os pacotes de terceiros mantêm as próprias licenças.
+O software é distribuído sob a [licença MIT](LICENSE).
+
+**Os efeitos que você cria são seus.** O projeto não reivindica direitos sobre o que você cria ou exporta e não pede crédito, mesmo quando você parte dos presets incluídos e das imagens deles.
+
+Material de terceiros mantém a própria licença: imagens importadas continuam sujeitas aos termos de quem as criou, e os pacotes usados pelo editor estão em [THIRD-PARTY-NOTICES.txt](public/THIRD-PARTY-NOTICES.txt).

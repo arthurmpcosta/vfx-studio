@@ -27,6 +27,15 @@
 
 Core: PRNG, emissão, tempo, pause/reset/step, vida e limite, seed independente, validação de dados. UI: presets, edição, histórico, round-trip, arquivo inválido, foco/scroll, console. Renderer: ciclo de vida e composição com captura. Não exigir pixel-exact entre GPUs. Separar smoke do scaffold de testes reais. Use fixtures originais e sintéticas.
 
-## MVP V0.1C (futuro)
+## VFX-STUDIO-CP-003 (V0.1C, MVP)
 
-Criar efeito híbrido ≥3 camadas, sprite e curva; salvar/reabrir sem perda de recursos; export raster e receita, metadados/alpha/frame/âncora conferidos, reimportar pacote editável, comparar reprodução. Validar ZIP/path/limites, versões, erros atômicos, export não modifica fonte ou dirty. Avaliação humana antes de expansão.
+- Criar um efeito com três ou mais camadas, sprite e curva; salvar e reabrir `.vfxproj` sem perda de recursos, com a mesma reprodução.
+- Abrir projetos da V0.1A e da V0.1B com o mesmo resultado.
+- Pacote inválido, alterado, malicioso ou acima dos limites é recusado sem tocar no projeto aberto.
+- Exportar quadro, sequência e spritesheet com dimensões, transparência, ordem temporal, âncora e metadados conferidos no arquivo gerado; pixels iguais aos do preview.
+- Exportar receita versionada, distinta do projeto editável e sem alegar compatibilidade com engines.
+- Diferenças entre mistura normal e aditiva, sobre fundos claros e escuros, medidas e documentadas.
+- Exportação com estimativas, prévia, progresso e cancelamento; não modifica projeto, histórico ou dirty.
+- Licença MIT aplicada, com direitos sobre as criações e material de terceiros distinguidos.
+- Testes em headless, WebGL real, console limpo, build de produção e instalação a partir de clone limpo.
+- Avaliação humana do Diretor antes de qualquer merge ou expansão.

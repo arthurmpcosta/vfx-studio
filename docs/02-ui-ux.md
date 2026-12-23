@@ -33,3 +33,12 @@ Requisitos: sliders e campos numéricos sincronizados, foco e seleção preserva
 - **Timeline** abaixo do transporte: uma faixa por camada, com arraste para mover e bordas para mudar início e duração. A linha fina depois da barra indica até quando partículas podem viver.
 - **A/B** na barra do preview: B é uma referência fixa, somente leitura, só desta sessão. Editar volta sempre para A.
 - **Teclado:** Espaço reproduz e pausa, B alterna A/B, setas no cursor da timeline avançam ou voltam passos (Shift: dez), setas em uma faixa a movem (Shift: mudam a duração).
+
+## Implementado na V0.1C
+
+- **Barra superior:** Abrir…, Salvar (`.vfxproj`), Salvar JSON e Exportar…. O restante do layout não mudou.
+- **Exportar** é um diálogo com quatro tipos: quadro atual, sequência, spritesheet e receita. Escala, tamanho, fundo e quadros por segundo ficam à vista; nomes, intervalo e grade ficam em Avançado.
+- **Prévia real** dos quadros que serão gravados, com seletor de quadro e de fundo. Efeitos só aditivos podem ser vistos com as duas misturas.
+- **Antes de exportar:** resumo com quadros, dimensões, folhas e memória, e avisos sobre divisão em folhas, escala não inteira e mistura. Uma opção impossível explica o motivo e bloqueia o botão.
+- **Durante:** progresso e cancelamento; nada é gravado se cancelar ou falhar. Resumo e botões ficam sempre visíveis.
+- Abrir o diálogo pausa a reprodução; fechar a retoma. Exporta sempre A, nunca a referência B. As opções valem só para a sessão.

@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
 import { currentProject, expect, goToStep, openEditor, openText, readEffect, selectLayer, test } from './support';
+import { packProject, unpackProject } from '../../src/persistence/projectPackage';
 
 const dirty = (page: Page) => page.getByTestId('dirty');
 const undo = (page: Page) => page.getByRole('button', { name: 'Desfazer' });
@@ -147,6 +148,60 @@ test('saves by download and reopens an equivalent project', async ({ page }) => 
   expect((await readEffect(page)).hash).toBe(image.hash);
 });
 
+test('saves a package by download and reopens it, for the project and for B', async ({ page }) => {
+  await page.addInitScript(() => Reflect.deleteProperty(window, 'showSaveFilePicker'));
+  await openEditor(page);
+  await page.getByRole('button', { name: 'Chama arcana', exact: true }).click();
+  await selectLayer(page, 'Chama');
+  await page.getByLabel('Nome da camada').fill('Chama alterada');
+  await page.keyboard.press('Enter');
+  const saved = await currentProject(page);
+  await goToStep(page, 100);
+  const image = await readEffect(page);
+
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Salvar', exact: true }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe('chama-arcana.vfxproj');
+  const bytes = await readFile(await download.path());
+  await expect(dirty(page)).toHaveText('Sem alterações pendentes');
+
+  await page.getByRole('button', { name: 'Impacto', exact: true }).click();
+  await expect(page.getByTestId('project-name')).toHaveText('Impacto');
+  // The content decides the format, not the name.
+  const file = { name: 'renomeado.zip', mimeType: 'application/zip', buffer: bytes };
+  await page.getByTestId('reference-input').setInputFiles(file);
+  await expect(page.getByText('B · Chama arcana')).toBeVisible();
+  await page.getByTestId('file-input').setInputFiles(file);
+  await expect(page.getByTestId('project-name')).toHaveText('Chama arcana');
+  expect(await currentProject(page)).toEqual(saved);
+  await goToStep(page, 100);
+  expect((await readEffect(page)).hash).toBe(image.hash);
+});
+
+test('refuses a damaged package without touching the open project', async ({ page }) => {
+  await openEditor(page);
+  await page.getByLabel('Nome da camada').fill('Minha aura');
+  await page.keyboard.press('Enter');
+  const before = await currentProject(page);
+  const good = Buffer.from(await (await packProject(before)).arrayBuffer());
+  const open = (name: string, buffer: Buffer) =>
+    page.getByTestId('file-input').setInputFiles({ name, mimeType: 'application/zip', buffer });
+
+  await open('cortado.vfxproj', good.subarray(0, good.length - 30));
+  await expect(page.getByRole('alert')).toContainText('incompleto ou danificado');
+  const changed = Buffer.from(good);
+  changed[good.indexOf('project.json') + 60]! ^= 0xff;
+  await open('alterado.vfxproj', changed);
+  await expect(page.getByRole('alert')).toContainText('alterado.vfxproj não foi aberto');
+
+  expect(await currentProject(page)).toEqual(before);
+  await expect(dirty(page)).toContainText('Alterações não salvas');
+  await undo(page).click();
+  await expect(page.getByLabel('Nome da camada')).toHaveValue('Aura');
+});
+
 test('saves through the file system API and honours cancel and failure', async ({ page, problems }) => {
   // The native dialog cannot be automated; the handle below is a real one, from the
   // browser's private file system.
@@ -174,9 +229,11 @@ test('saves through the file system API and honours cancel and failure', async (
   await expect(dirty(page)).toHaveText('Sem alterações pendentes');
   const written = await page.evaluate(async () => {
     const root = await navigator.storage.getDirectory();
-    return (await (await root.getFileHandle('plasma.vfx.json')).getFile()).text();
+    const file = await (await root.getFileHandle('plasma.vfxproj')).getFile();
+    return Array.from(new Uint8Array(await file.arrayBuffer()));
   });
-  expect(JSON.parse(written)).toEqual(await currentProject(page));
+  const reopened = await unpackProject(new Uint8Array(written));
+  expect(reopened).toEqual({ ok: true, project: await currentProject(page) });
   expect(problems).toHaveLength(1);
   problems.length = 0; // the simulated failure is logged on purpose
 });

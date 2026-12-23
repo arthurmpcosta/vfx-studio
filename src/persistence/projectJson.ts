@@ -3,17 +3,21 @@ import { openProject, type OpenResult } from '../model/migrate';
 import { validateProject } from '../model/validate';
 
 /**
- * Human-readable, self-contained JSON. Validation rebuilds the project with a
- * canonical key order, so equal projects always produce equal text, and an invalid
- * project can never be written.
+ * Validation rebuilds the project with a canonical key order, so equal projects always
+ * produce equal files, and an invalid project can never be written.
  */
-export function serializeProject(project: Project): string {
+export function canonicalProject(project: Project): Project {
   const result = validateProject(project);
   if (!result.ok) {
     const { path, message } = result.issues[0]!;
     throw new Error(`Projeto inválido em "${path}": ${message}`);
   }
-  return `${JSON.stringify(result.project, null, 2)}\n`;
+  return result.project;
+}
+
+/** Human-readable, self-contained JSON. */
+export function serializeProject(project: Project): string {
+  return `${JSON.stringify(canonicalProject(project), null, 2)}\n`;
 }
 
 /**
@@ -33,12 +37,17 @@ export function parseProject(text: string): OpenResult {
   return openProject(data);
 }
 
-export function projectFileName(project: Project): string {
-  const slug = project.metadata.name
+/** Safe on every system: only a–z, 0–9 and "-". */
+export function fileSlug(name: string): string {
+  const slug = name
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
-  return `${slug || 'efeito'}.vfx.json`;
+  return slug || 'efeito';
+}
+
+export function projectFileName(project: Project, extension: 'vfx.json' | 'vfxproj' = 'vfx.json'): string {
+  return `${fileSlug(project.metadata.name)}.${extension}`;
 }

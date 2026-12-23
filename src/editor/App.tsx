@@ -1,14 +1,20 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
 import { LIMITS, type Project } from '../model/project';
-import { saveTextFile } from '../persistence/projectFiles';
+import { saveFile } from '../persistence/projectFiles';
 import { parseProject, projectFileName, serializeProject } from '../persistence/projectJson';
+import { packProject, PACKAGE_FILE_BYTES, unpackProject } from '../persistence/projectPackage';
+import { looksLikeZip } from '../persistence/zip';
 import type { ValidationIssue } from '../model/fields';
+import type { OpenResult } from '../model/migrate';
 import type { AssetImages } from '../persistence/assetImages';
 import { BLANK, PRESETS } from '../presets/presets';
+import type { ExportSettings } from '../export/plan';
 import type { PreviewRenderer } from '../renderer/previewRenderer';
 import { AssetsPanel } from './components/AssetsPanel';
 import { CompareBar } from './components/CompareBar';
 import { ConfirmDialog } from './components/ConfirmDialog';
+import { defaultSettings, ExportDialog } from './components/ExportDialog';
+import { applyPendingText } from './components/fields';
 import { Inspector } from './components/Inspector';
 import { LayersPanel } from './components/LayersPanel';
 import { PreviewPanel } from './components/PreviewPanel';
@@ -29,10 +35,33 @@ interface Notice {
   readonly details?: readonly string[];
 }
 
+/** An open export dialog, about the project and instant it was opened with. */
+interface Exporting {
+  readonly project: Project;
+  readonly step: number;
+  readonly resume: boolean;
+  readonly settings: ExportSettings;
+}
+
 /** A project ready to be shown, with an optional remark for the user. */
 interface Opened {
   readonly project: Project;
   readonly note?: string;
+}
+
+type ProjectFormat = 'vfxproj' | 'vfx.json';
+
+const PROJECT_TYPES = '.vfxproj,.json,application/json';
+
+/** Tells packages from JSON by their content: the extension may be wrong. */
+async function parseFile(file: File): Promise<OpenResult> {
+  if (looksLikeZip(new Uint8Array(await file.slice(0, 2).arrayBuffer()))) {
+    if (file.size > PACKAGE_FILE_BYTES) return { ok: false, issues: [{ path: '', message: t.packageTooLarge }] };
+    return unpackProject(new Uint8Array(await file.arrayBuffer()));
+  }
+  // UTF-8 never has fewer bytes than UTF-16 code units: skip reading hopeless files.
+  const hopeless = file.size > LIMITS.documentLength * 3;
+  return parseProject(hopeless ? ' '.repeat(LIMITS.documentLength + 1) : await file.text());
 }
 
 function messageOf(error: unknown): string {
@@ -79,6 +108,9 @@ export function App(props: {
     reducedMotion ? { tone: 'info', message: t.reducedMotion } : null,
   );
   const [replacement, setReplacement] = useState<Opened | null>(null);
+  const [exporting, setExporting] = useState<Exporting | null>(null);
+  /** Settings of the last export, offered again for the same project. */
+  const lastExport = useRef<Exporting | null>(null);
 
   const load = ({ project, note }: Opened) => {
     setReplacement(null);
@@ -109,15 +141,13 @@ export function App(props: {
 
   /** All or nothing: the project only leaves here valid and with every image decoded. */
   const readProject = async (file: File): Promise<Opened | null> => {
-    let text: string;
+    let result: OpenResult;
     try {
-      // UTF-8 never has fewer bytes than UTF-16 code units: skip reading hopeless files.
-      text = file.size > LIMITS.documentLength * 3 ? ' '.repeat(LIMITS.documentLength + 1) : await file.text();
+      result = await parseFile(file);
     } catch {
       setNotice({ tone: 'error', message: t.readFailed });
       return null;
     }
-    const result = parseProject(text);
     if (!result.ok) {
       reject(file.name, result.issues);
       return null;
@@ -177,13 +207,16 @@ export function App(props: {
     return issues;
   };
 
-  const save = async () => {
+  const save = async (format: ProjectFormat) => {
     store.endGesture();
     const { project } = store.getState();
-    const text = serializeProject(project);
-    const name = projectFileName(project);
+    const name = projectFileName(project, format);
     try {
-      const outcome = await saveTextFile(name, text);
+      const data =
+        format === 'vfxproj'
+          ? await packProject(project)
+          : new Blob([serializeProject(project)], { type: 'application/json' });
+      const outcome = await saveFile({ name, data, description: t.projectFile });
       if (outcome === 'cancelled') return;
       store.markSaved(project);
       setNotice({ tone: 'info', message: outcome === 'written' ? t.saved(name) : t.downloaded(name) });
@@ -193,9 +226,32 @@ export function App(props: {
     }
   };
 
+  /** Always exports the project (A), at the instant on screen, never the reference. */
+  const openExport = () => {
+    applyPendingText();
+    store.compare(false);
+    const resume = playback.getState().playing;
+    playback.pause();
+    const { project } = store.getState();
+    const last = lastExport.current;
+    const defaults = defaultSettings(project);
+    let settings = defaults;
+    if (last?.project.projectId === project.projectId) {
+      const { startMs, endMs } = last.project.durationMs === project.durationMs ? last.settings : defaults;
+      settings = { ...last.settings, startMs, endMs };
+    }
+    setExporting({ project, step: playback.getState().step, resume, settings });
+  };
+
+  const closeExport = () => {
+    if (exporting?.resume) playback.play();
+    lastExport.current = exporting;
+    setExporting(null);
+  };
+
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      const shortcut = replacement ? null : shortcutFor(event);
+      const shortcut = replacement || exporting ? null : shortcutFor(event);
       if (!shortcut) return;
       event.preventDefault();
       switch (shortcut) {
@@ -212,7 +268,7 @@ export function App(props: {
             focused.blur();
             focused.focus();
           }
-          return void save();
+          return void save('vfxproj');
         case 'open':
           return fileInput.current?.click();
         case 'compare':
@@ -244,13 +300,19 @@ export function App(props: {
           <button type="button" onClick={() => fileInput.current?.click()}>
             {t.open}
           </button>
-          <button type="button" onClick={() => void save()}>
+          <button type="button" onClick={() => void save('vfxproj')} title={t.saveHint}>
             {t.save}
           </button>
-          <FilePicker inputRef={fileInput} accept=".json,application/json" testId="file-input" onFile={openFile} />
+          <button type="button" onClick={() => void save('vfx.json')} title={t.saveJsonHint}>
+            {t.saveJson}
+          </button>
+          <button type="button" onClick={openExport}>
+            {t.exportOpen}
+          </button>
+          <FilePicker inputRef={fileInput} accept={PROJECT_TYPES} testId="file-input" onFile={openFile} />
           <FilePicker
             inputRef={referenceInput}
-            accept=".json,application/json"
+            accept={PROJECT_TYPES}
             testId="reference-input"
             onFile={openReference}
           />
@@ -329,6 +391,16 @@ export function App(props: {
             ×
           </button>
         </div>
+      )}
+      {exporting && (
+        <ExportDialog
+          project={exporting.project}
+          images={images}
+          currentStep={exporting.step}
+          settings={exporting.settings}
+          onSettings={(settings) => setExporting({ ...exporting, settings })}
+          onClose={closeExport}
+        />
       )}
       {replacement && (
         <ConfirmDialog

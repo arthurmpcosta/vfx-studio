@@ -23,6 +23,13 @@ describe('architecture boundaries', () => {
     expect(forbidden).toEqual([]);
   });
 
+  it.each(['plan', 'metadata', 'recipe'])('export/%s only depends on the model and the core', (name) => {
+    const forbidden = imports('src/export')
+      .filter(({ file }) => file.endsWith(`${name}.ts`))
+      .filter(({ from }) => !/^\.\.\/(core|model)\/|^\.\/(plan|metadata)$/.test(from));
+    expect(forbidden).toEqual([]);
+  });
+
   it('the renderer does not know React or the editor', () => {
     const forbidden = imports('src/renderer').filter(({ from }) => /react|\/editor\//.test(from));
     expect(forbidden).toEqual([]);

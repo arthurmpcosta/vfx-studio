@@ -1,0 +1,444 @@
+{
+  "format": "vfx-studio-recipe",
+  "formatVersion": 1,
+  "generator": "VFX Studio",
+  "effect": {
+    "id": "f00befa8-ae2a-4890-9798-387652f97697",
+    "name": "Chama arcana",
+    "author": "VFX Studio"
+  },
+  "canvas": {
+    "width": 512,
+    "height": 512
+  },
+  "conventions": {
+    "origin": "canvas-centre",
+    "xAxis": "right",
+    "yAxis": "down",
+    "angles": "degrees-clockwise",
+    "time": "ms"
+  },
+  "timeline": {
+    "durationMs": 4000,
+    "loop": true
+  },
+  "simulation": {
+    "stepsPerSecond": 120,
+    "seed": 1313,
+    "random": "sfc32-splitmix32-fnv1a/1",
+    "integration": "semi-implicit-euler/1",
+    "colorInterpolation": "srgb-gamma"
+  },
+  "images": [
+    {
+      "id": "chama",
+      "file": "images/chama.png",
+      "name": "Chama em 8 frames",
+      "author": "VFX Studio",
+      "license": "Original do projeto",
+      "filter": "nearest",
+      "width": 192,
+      "height": 128,
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 48,
+          "height": 64
+        },
+        {
+          "x": 48,
+          "y": 0,
+          "width": 48,
+          "height": 64
+        },
+        {
+          "x": 96,
+          "y": 0,
+          "width": 48,
+          "height": 64
+        },
+        {
+          "x": 144,
+          "y": 0,
+          "width": 48,
+          "height": 64
+        },
+        {
+          "x": 0,
+          "y": 64,
+          "width": 48,
+          "height": 64
+        },
+        {
+          "x": 48,
+          "y": 64,
+          "width": 48,
+          "height": 64
+        },
+        {
+          "x": 96,
+          "y": 64,
+          "width": 48,
+          "height": 64
+        },
+        {
+          "x": 144,
+          "y": 64,
+          "width": 48,
+          "height": 64
+        }
+      ]
+    },
+    {
+      "id": "runa",
+      "file": "images/runa.png",
+      "name": "Círculo rúnico",
+      "author": "VFX Studio",
+      "license": "Original do projeto",
+      "filter": "linear",
+      "width": 128,
+      "height": 128,
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 128,
+          "height": 128
+        }
+      ]
+    }
+  ],
+  "layers": [
+    {
+      "id": "luz",
+      "name": "Luz ambiente",
+      "type": "halo",
+      "blend": "add",
+      "startMs": 0,
+      "durationMs": 3900,
+      "transform": {
+        "x": 0,
+        "y": 20,
+        "rotationDeg": 0,
+        "scaleX": 1,
+        "scaleY": 1
+      },
+      "halo": {
+        "color": "#5b2be0",
+        "opacity": 0.5,
+        "radiusPx": {
+          "start": 180,
+          "end": 200
+        },
+        "fadeMs": {
+          "in": 500,
+          "out": 700
+        },
+        "pulse": {
+          "amount": 0.25,
+          "frequencyHz": 2
+        }
+      }
+    },
+    {
+      "id": "runa",
+      "name": "Círculo rúnico",
+      "type": "emitter",
+      "blend": "add",
+      "startMs": 0,
+      "durationMs": 10,
+      "transform": {
+        "x": 0,
+        "y": 104,
+        "rotationDeg": 0,
+        "scaleX": 1,
+        "scaleY": 0.34
+      },
+      "emitter": {
+        "emission": {
+          "mode": "burst",
+          "count": 1,
+          "maxParticles": 1,
+          "area": {
+            "shape": "disc",
+            "radiusPx": 0
+          }
+        },
+        "motion": {
+          "directionDeg": 0,
+          "spreadDeg": 360,
+          "speedPxPerS": 0,
+          "speedVariation": 0.3,
+          "accelerationPxPerS2": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "life": {
+          "durationMs": 3950,
+          "variation": 0
+        },
+        "appearance": {
+          "visual": {
+            "type": "image",
+            "image": "runa",
+            "frames": {
+              "mode": "life"
+            }
+          },
+          "sizePx": {
+            "interpolation": "smooth",
+            "keys": [
+              {
+                "t": 0,
+                "value": 60
+              },
+              {
+                "t": 0.12,
+                "value": 270
+              },
+              {
+                "t": 0.88,
+                "value": 270
+              },
+              {
+                "t": 1,
+                "value": 330
+              }
+            ]
+          },
+          "sizeVariation": 0,
+          "color": {
+            "interpolation": "linear",
+            "keys": [
+              {
+                "t": 0,
+                "color": "#ffffff"
+              },
+              {
+                "t": 0.2,
+                "color": "#8f7bff"
+              },
+              {
+                "t": 0.8,
+                "color": "#5fd8ff"
+              },
+              {
+                "t": 1,
+                "color": "#7a2ce8"
+              }
+            ]
+          },
+          "opacity": {
+            "interpolation": "linear",
+            "keys": [
+              {
+                "t": 0,
+                "value": 0
+              },
+              {
+                "t": 0.12,
+                "value": 0.9
+              },
+              {
+                "t": 0.85,
+                "value": 0.75
+              },
+              {
+                "t": 1,
+                "value": 0
+              }
+            ]
+          }
+        },
+        "rotation": {
+          "orientation": "fixed",
+          "initialDeg": 0,
+          "initialVariationDeg": 0,
+          "spinDegPerS": 45,
+          "spinVariation": 0
+        },
+        "trail": null
+      }
+    },
+    {
+      "id": "chama",
+      "name": "Chama",
+      "type": "sprite",
+      "blend": "normal",
+      "startMs": 250,
+      "durationMs": 3500,
+      "transform": {
+        "x": 0,
+        "y": 106,
+        "rotationDeg": 0,
+        "scaleX": 3,
+        "scaleY": 3
+      },
+      "sprite": {
+        "image": "chama",
+        "tint": "#ffffff",
+        "opacity": 1,
+        "anchor": {
+          "x": 0.5,
+          "y": 1
+        },
+        "fadeMs": {
+          "in": 250,
+          "out": 350
+        },
+        "animation": {
+          "firstFrame": 0,
+          "lastFrame": 7,
+          "framesPerSecond": 12,
+          "playback": "loop"
+        }
+      }
+    },
+    {
+      "id": "miolo",
+      "name": "Brilho da chama",
+      "type": "halo",
+      "blend": "add",
+      "startMs": 250,
+      "durationMs": 3500,
+      "transform": {
+        "x": 0,
+        "y": 56,
+        "rotationDeg": 0,
+        "scaleX": 1,
+        "scaleY": 1.4
+      },
+      "halo": {
+        "color": "#4aa8ff",
+        "opacity": 0.45,
+        "radiusPx": {
+          "start": 70,
+          "end": 70
+        },
+        "fadeMs": {
+          "in": 300,
+          "out": 400
+        },
+        "pulse": {
+          "amount": 0.4,
+          "frequencyHz": 6
+        }
+      }
+    },
+    {
+      "id": "centelhas",
+      "name": "Centelhas",
+      "type": "emitter",
+      "blend": "add",
+      "startMs": 400,
+      "durationMs": 2700,
+      "transform": {
+        "x": 0,
+        "y": 70,
+        "rotationDeg": 0,
+        "scaleX": 1,
+        "scaleY": 1
+      },
+      "emitter": {
+        "emission": {
+          "mode": "continuous",
+          "ratePerSecond": 22,
+          "maxParticles": 60,
+          "area": {
+            "shape": "disc",
+            "radiusPx": 46
+          }
+        },
+        "motion": {
+          "directionDeg": -90,
+          "spreadDeg": 70,
+          "speedPxPerS": 70,
+          "speedVariation": 0.5,
+          "accelerationPxPerS2": {
+            "x": 0,
+            "y": -130
+          }
+        },
+        "life": {
+          "durationMs": 1100,
+          "variation": 0.25
+        },
+        "appearance": {
+          "visual": {
+            "type": "shape",
+            "shape": "diamond"
+          },
+          "sizePx": {
+            "interpolation": "smooth",
+            "keys": [
+              {
+                "t": 0,
+                "value": 0
+              },
+              {
+                "t": 0.2,
+                "value": 9
+              },
+              {
+                "t": 1,
+                "value": 0
+              }
+            ]
+          },
+          "sizeVariation": 0.4,
+          "color": {
+            "interpolation": "linear",
+            "keys": [
+              {
+                "t": 0,
+                "color": "#f0ffff"
+              },
+              {
+                "t": 0.4,
+                "color": "#6fe2ff"
+              },
+              {
+                "t": 1,
+                "color": "#8a3bff"
+              }
+            ]
+          },
+          "opacity": {
+            "interpolation": "linear",
+            "keys": [
+              {
+                "t": 0,
+                "value": 1
+              },
+              {
+                "t": 0.8,
+                "value": 0.9
+              },
+              {
+                "t": 1,
+                "value": 0
+              }
+            ]
+          }
+        },
+        "rotation": {
+          "orientation": "fixed",
+          "initialDeg": 0,
+          "initialVariationDeg": 90,
+          "spinDegPerS": 120,
+          "spinVariation": 2
+        },
+        "trail": {
+          "persistenceMs": 300,
+          "maxLengthPx": 60,
+          "opacity": 0.5,
+          "width": 0.5,
+          "taper": 0.8,
+          "fade": 1
+        }
+      }
+    }
+  ]
+}
