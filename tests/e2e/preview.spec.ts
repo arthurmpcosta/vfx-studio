@@ -1,17 +1,5 @@
-import { emitterLayer, haloLayer, project } from '../fixtures/projects';
-import { serializeProject } from '../../src/persistence/projectJson';
-import type { Project } from '../../src/model/project';
-import type { Page } from '@playwright/test';
-import { expect, goToStep, openEditor, readEffect, rendererStats, test } from './support';
-
-async function openProject(page: Page, source: Project): Promise<void> {
-  await page.getByTestId('file-input').setInputFiles({
-    name: 'fixture.json',
-    mimeType: 'application/json',
-    buffer: Buffer.from(serializeProject(source)),
-  });
-  await expect(page.getByTestId('project-name')).toHaveText(source.metadata.name);
-}
+import { emitterLayer, fade, haloLayer, line, project } from '../fixtures/projects';
+import { expect, goToStep, openEditor, openProject, readEffect, rendererStats, test } from './support';
 
 test('draws two different, animated presets with WebGL', async ({ page }, info) => {
   await openEditor(page);
@@ -30,7 +18,7 @@ test('draws two different, animated presets with WebGL', async ({ page }, info) 
   expect(plasma.lit).toBeGreaterThan(5000);
   expect(later.hash).not.toBe(plasma.hash);
 
-  await page.getByRole('button', { name: /^Impacto/ }).click();
+  await page.getByRole('button', { name: 'Impacto', exact: true }).click();
   await goToStep(page, 14);
   const impact = await readEffect(page);
   expect(impact.lit).toBeGreaterThan(5000);
@@ -80,7 +68,7 @@ test('normal and additive blending give the expected colours', async ({ page }) 
   const square = (id: string, color: '#800000' | '#008000', blend: 'normal' | 'add') =>
     emitterLayer(
       { shape: 'square', emissionMode: 'burst', burstCount: 1, speedPxPerS: 0, lifeMs: 2000,
-        sizeStartPx: 40, sizeEndPx: 40, colorStart: color, colorEnd: color, opacityEnd: 1 },
+        sizeOverLife: line(40, 40), colorOverLife: fade(color, color), opacityOverLife: line(1, 1) },
       { id, blend },
     );
   const centre = async (blend: 'normal' | 'add') => {
@@ -118,7 +106,7 @@ test('zoom keeps the logical resolution; nearest neighbour keeps hard pixels', a
     metadata: { name: 'Pixels', author: '' },
     canvas: { width: 32, height: 32 },
     layers: [emitterLayer({ shape: 'square', emissionMode: 'burst', burstCount: 1, speedPxPerS: 0, lifeMs: 2000,
-      sizeStartPx: 8, sizeEndPx: 8, colorStart: '#ffffff', colorEnd: '#ffffff', opacityEnd: 1 })],
+      sizeOverLife: line(8, 8), colorOverLife: fade('#ffffff', '#ffffff'), opacityOverLife: line(1, 1) })],
   }));
   await goToStep(page, 10);
   const before = await readEffect(page);
@@ -152,8 +140,8 @@ test('zoom keeps the logical resolution; nearest neighbour keeps hard pixels', a
 
 test('replacing projects does not accumulate GPU resources', async ({ page }) => {
   await openEditor(page);
-  const plasma = page.getByRole('button', { name: /^Plasma/ });
-  const impact = page.getByRole('button', { name: /^Impacto/ });
+  const plasma = page.getByRole('button', { name: 'Plasma', exact: true });
+  const impact = page.getByRole('button', { name: 'Impacto', exact: true });
   const visit = async () => {
     await impact.click();
     await goToStep(page, 20);

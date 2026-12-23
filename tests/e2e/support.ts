@@ -1,6 +1,8 @@
 import { expect, test as base, type Page } from '@playwright/test';
 import type { PlaybackController } from '../../src/editor/playback';
 import type { EditorStore } from '../../src/editor/store';
+import type { Project } from '../../src/model/project';
+import { serializeProject } from '../../src/persistence/projectJson';
 import type { PreviewRenderer } from '../../src/renderer/previewRenderer';
 
 declare global {
@@ -29,6 +31,29 @@ export { expect };
 export async function openEditor(page: Page): Promise<void> {
   await page.goto('/?debug');
   await page.waitForFunction(() => window.__VFX_DEBUG__?.renderer);
+}
+
+export async function openText(page: Page, name: string, text: string): Promise<void> {
+  await page.getByTestId('file-input').setInputFiles({
+    name,
+    mimeType: 'application/json',
+    buffer: Buffer.from(text),
+  });
+}
+
+export async function openProject(page: Page, source: Project): Promise<void> {
+  await openText(page, 'fixture.json', serializeProject(source));
+  await expect(page.getByTestId('project-name')).toHaveText(source.metadata.name);
+}
+
+export async function selectLayer(page: Page, name: string): Promise<void> {
+  await page.getByRole('list', { name: 'Camadas' }).getByRole('button', { name }).first().click();
+}
+
+/** Opens a collapsed group of the advanced inspector. */
+export async function openGroup(page: Page, title: string): Promise<void> {
+  const group = page.locator('details.field-group').filter({ has: page.getByText(title, { exact: true }) });
+  if ((await group.getAttribute('open')) === null) await group.locator('summary').click();
 }
 
 /** Pauses at an exact step through the same controller the buttons use. */

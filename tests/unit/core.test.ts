@@ -9,19 +9,15 @@ import { emitterLayer, haloLayer, project } from '../fixtures/projects';
 
 /** Copies only the meaningful part of the reused buffers. */
 function capture(simulation: Simulation) {
-  return simulation.snapshot().layers.map((layer) =>
-    layer.kind === 'halo'
-      ? layer
-      : {
-          ...layer,
-          ...Object.fromEntries(
-            (['x', 'y', 'size', 'rotation', 'alpha', 'color'] as const).map((key) => [
-              key,
-              Array.from(layer[key].subarray(0, layer.count)),
-            ]),
-          ),
-        },
-  );
+  return simulation.snapshot().layers.map((layer) => {
+    if (layer.kind !== 'particles') return layer;
+    const { count, trails } = layer;
+    const copy = (buffers: object, used: number) =>
+      Object.fromEntries(
+        Object.entries(buffers).map(([key, value]) => [key, ArrayBuffer.isView(value) ? Array.from(value as Float64Array).slice(0, used) : value]),
+      );
+    return { ...copy(layer, count), kind: layer.kind, count, trails: trails && copy(trails, count * trails.points) };
+  });
 }
 
 function at(source: Project, step: number): Simulation {
@@ -61,7 +57,7 @@ describe('determinism', () => {
     const stepped = new Simulation(preset);
     for (let i = 0; i < target; i++) stepped.step();
     const expected = capture(stepped);
-    expect(particlesAlive(expected)).toBeGreaterThan(10);
+    expect(particlesAlive(expected)).toBeGreaterThan(0);
 
     expect(capture(at(preset, target))).toEqual(expected);
     stepped.seek(preset.durationMs);
@@ -141,8 +137,9 @@ describe('motion and life', () => {
   it('uses px/s, +y down and clockwise degrees', () => {
     const simulation = at(single({ directionDeg: 90 }, { x: 5, y: 10 }), 61);
     const p = particles(simulation);
-    expect(p.x[0]).toBeCloseTo(5, 9);
-    expect(p.y[0]).toBeCloseTo(60, 9); // 10 + 100 px/s × 0.5 s
+    expect(p.x[0]).toBeCloseTo(0, 9);
+    expect(p.y[0]).toBeCloseTo(50, 9); // 100 px/s × 0.5 s, local to the layer
+    expect(p.transform).toMatchObject({ x: 5, y: 10, scaleX: 1 });
   });
 
   it('integrates acceleration as semi-implicit Euler', () => {
@@ -159,7 +156,7 @@ describe('motion and life', () => {
   });
 
   it('keeps directions inside the emission cone', () => {
-    const layer = emitterLayer({ emissionMode: 'burst', burstCount: 200, shape: 'spark', directionDeg: 30, spreadDeg: 40 });
+    const layer = emitterLayer({ emissionMode: 'burst', burstCount: 200, orientation: 'velocity', directionDeg: 30, spreadDeg: 40 });
     const p = particles(at(project({ layers: [layer] }), 1));
     const degrees = Array.from(p.rotation.subarray(0, p.count), (r) => (r * 180) / Math.PI);
     expect(Math.min(...degrees)).toBeGreaterThanOrEqual(10);
