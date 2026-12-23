@@ -1,6 +1,6 @@
 # VFX-STUDIO-CP-001 — Fundação funcional V0.1A
 
-Estado em 23/12/2026: **EXECUTADO / AGUARDANDO HOMOLOGAÇÃO HUMANA.**
+Estado em 23/12/2026: **HOMOLOGADO PELO DIRETOR.**
 
 Implementação: commit `eda9d79`, branch `feat/v0.1a-foundation`, sem remoto. Relatório completo: `docs/handoffs/VFX-RET-CC-001.md`.
 
@@ -18,10 +18,21 @@ Implementação: commit `eda9d79`, branch `feat/v0.1a-foundation`, sem remoto. R
 | Browser real e evidências | [x] | 38 de 38 em Chrome e Edge 159; `docs/evidence/` |
 | Medições de desempenho | [x] | 60 fps; p95 de 16,7 ms (Chrome) e 16,8 ms (Edge), para alvo candidato de 16,7 ms |
 | Retorno VFX-RET-CC-001 e commit local | [x] | `docs/handoffs/VFX-RET-CC-001.md` |
-| **Homologação humana pelo Diretor** | [ ] | Pendente; não marcada pelo agente |
+| **Homologação humana pelo Diretor** | [x] | Aprovada em 23/12/2026, comunicada no handoff VFX-HND-CC-002 |
 
 Principais limitações: uma única máquina testada; tempo de GPU não medido; janela nativa de salvar depende de conferência manual (passo 10 do roteiro).
 
 Adendo de 23/12/2026: testes de navegador passaram a rodar sem janelas por padrão, com 38 de 38 aprovados (Adendo 1 do VFX-RET-CC-001). Aplicação inalterada.
 
-V0.1B não foi iniciada.
+A V0.1B foi autorizada na mesma data e termina no VFX-STUDIO-CP-002.
+
+## Histórico publicado
+
+O histórico público foi recriado a partir dos commits homologados para retirar dados privados (e-mail do autor, links internos, caminho local e referências a outros projetos) antes da primeira publicação. Código, testes, exemplos, mensagens, datas e ordem são idênticos; só documentos mudaram. Os commits originais permanecem em backup local.
+
+| Commit homologado | Commit publicado |
+|---|---|
+| `8813acc` | `b281a06` |
+| `8effcf1` | `eda9d79` |
+| `985cb98` | `7853163` |
+| `5b74160` | `906b8d2` |
