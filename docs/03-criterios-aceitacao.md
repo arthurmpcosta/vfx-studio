@@ -39,3 +39,16 @@ Core: PRNG, emissão, tempo, pause/reset/step, vida e limite, seed independente,
 - Licença MIT aplicada, com direitos sobre as criações e material de terceiros distinguidos.
 - Testes em headless, WebGL real, console limpo, build de produção e instalação a partir de clone limpo.
 - Avaliação humana do Diretor antes de qualquer merge ou expansão.
+
+## VFX-STUDIO-CP-004 (V0.2A, Starter Library)
+
+- 24 presets novos e originais, em 12 famílias com duas variações que diferem em pelo menos duas dimensões além de cor e seed.
+- Cada preset abre, desenha, termina, fica dentro do canvas, pode ser editado, salvo, reaberto e exportado. Camadas com nomes claros e notas de construção.
+- Biblioteca com categorias, pesquisa, famílias, miniaturas reais, descrição e preview sob demanda, sem dezenas de animações simultâneas.
+- Abrir protege o trabalho não salvo e cria uma cópia independente. Adicionar ao projeto é uma só alteração, que pode ser desfeita.
+- Os seis presets do MVP e os projetos de versões anteriores continuam com o mesmo resultado.
+- Avisos sobre mistura aditiva e exportação preservados. Nenhuma alegação de fidelidade em engines.
+- Galeria comparativa gerada pelo próprio editor.
+- Documentação pública atualizada, sem anunciar presets que não existem.
+- Testes em headless, WebGL real, console limpo, build de produção e instalação a partir de clone limpo.
+- Avaliação artística e homologação humana do Diretor antes de qualquer merge ou expansão.

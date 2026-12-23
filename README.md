@@ -5,11 +5,11 @@ Democratizing visual effects creation for games.
 
 **English** · [Português (Brasil)](README.pt-BR.md)
 
-![VFX Studio with the six-layer Plasma Reactor preset](docs/evidence/v0.1c/chrome-reator-de-plasma.png)
+![The preset library, with an animated preview of the Awakening Aura preset](docs/evidence/v0.2a/chrome-biblioteca.png)
 
 VFX Studio is an independent editor for 2D particles and visual effects. It runs locally in your browser, needs no account or server, and is not tied to any game engine.
 
-> **Early development. The first usable version (V0.1C) is complete.** You can compose, animate, save and export effects as PNG images, frame sequences and spritesheets. There is no direct export to game engines, and the interface is currently in Brazilian Portuguese only.
+> **Early development.** The MVP (V0.1C) is complete: you can compose, animate, save and export effects as PNG images, frame sequences and spritesheets. The starter library (V0.2A) is under review. There is no direct export to game engines, and the interface is currently in Brazilian Portuguese only.
 
 ## Why
 
@@ -32,7 +32,7 @@ It is meant for:
 - **Trails:** length, persistence, opacity, thickness, taper and fade.
 - **Timeline:** drag layers to change when they start and how long they last, scrub, or step frame by frame. The same seed always gives the same result.
 - **A/B comparison:** pin a version, or open another file, and switch between both at the same instant.
-- **Six original presets**, all fully editable, plus a blank start.
+- **A library of 30 original presets**, searchable, all fully editable. See the [starter library](#starter-library) below.
 - **Portable projects:** save everything, images included, in one `.vfxproj` file, or as plain JSON.
 - **Export:** the current frame, a PNG sequence or a spritesheet, with transparency, any frame rate from 1 to 120 fps and a JSON file with positions, timing and anchors. A live preview shows the result over dark and light backgrounds.
 - **Effect recipes:** a documented JSON description of layers, curves and seed, for programmers who want to rebuild the particles in real time. It needs an adapter; none is included.
@@ -50,6 +50,32 @@ It is meant for:
 |---|
 | ![Export dialog with the frame preview, sheet settings and size estimates](docs/evidence/v0.1c/chrome-exportar-spritesheet.png) |
 
+## Starter library
+
+24 presets in 12 families, added to the six that came with the MVP. Each family has two variations that behave differently, not one effect in two colours.
+
+| Heavy Slash | Crushing Impact | Lightning Strike | Ice Shards |
+|---|---|---|---|
+| ![Heavy Slash](docs/evidence/v0.2a/animacoes/corte-pesado.webp) | ![Crushing Impact](docs/evidence/v0.2a/animacoes/impacto-esmagador.webp) | ![Lightning Strike](docs/evidence/v0.2a/animacoes/queda-de-raio.webp) | ![Ice Shards](docs/evidence/v0.2a/animacoes/estacas-de-gelo.webp) |
+
+| Inferno Pillar | Cyclone | Ultimate Beam | Power Aura |
+|---|---|---|---|
+| ![Inferno Pillar](docs/evidence/v0.2a/animacoes/pilar-infernal.webp) | ![Cyclone](docs/evidence/v0.2a/animacoes/ciclone.webp) | ![Ultimate Beam](docs/evidence/v0.2a/animacoes/feixe-supremo.webp) | ![Power Aura](docs/evidence/v0.2a/animacoes/aura-de-poder.webp) |
+
+| Category | Families |
+|---|---|
+| Strikes (**Golpes**) | Slashes, hits, sparks, shatters |
+| Elements (**Elementos**) | Fire, pillars, ice, wind, electricity |
+| Energy (**Energia**) | Energy waves, beams, auras |
+| **Base** | The six MVP presets |
+
+These animations were exported by the editor itself. The [full gallery](docs/galeria-v0.2a.md) (in Portuguese, with English names) shows all 24 side by side.
+
+- Search by name in English or Portuguese, by kind of effect or by keyword.
+- **Abrir preset** opens an independent copy. **Adicionar ao projeto** adds the preset to the effect you already have open.
+- Every preset explains how it was built and has named layers, so you can take it apart and learn from it.
+- The images are original, drawn by formulas in [`scripts/library-drawings.mjs`](scripts/library-drawings.mjs).
+
 ## Install and run
 
 You need [Node.js](https://nodejs.org) 22.12 or later, and Chrome or Edge with graphics acceleration.
@@ -65,7 +91,7 @@ Then open http://127.0.0.1:5176.
 
 ## Basic workflow
 
-1. Pick a preset on the left, or start blank with **Em branco**.
+1. Open **Biblioteca…** (Library), choose a preset and click **Abrir preset**, or start blank with **Em branco**.
 2. Select a layer (**Camadas**) to see its settings on the right, or add one with **+ Emissor**, **+ Halo** or **+ Sprite…** (choose a PNG).
 3. In **Básico** (Basic), change colour, speed, lifetime or size and watch the effect update as it plays.
 4. Drag the bars on the timeline to decide when each layer starts and ends.
@@ -110,6 +136,7 @@ Detailed documents are in [`docs/`](docs/), in Portuguese, including the [file f
 | V0.1A | Deterministic simulation, WebGL preview, editable presets, JSON projects | Done |
 | V0.1B | Layer composition, sprites, curves, trails, timeline, A/B comparison | Done |
 | V0.1C | Project packages, PNG and spritesheet export, effect recipes | Done |
+| V0.2A | Starter library: 24 presets, search and gallery | Under review |
 | V0.2+ | General keyframes, masks, sub-emitters, shaders, engine adapters | Being explored |
 
 ## Current limitations
@@ -124,6 +151,8 @@ Detailed documents are in [`docs/`](docs/), in Portuguese, including the [file f
 - Layers are reordered with buttons, and the preview cannot be panned.
 - With smooth scaling, neighbouring frames may bleed into each other at the edges.
 - Tested only on Windows, in Chrome and Edge, on one machine with a dedicated GPU. Firefox, Safari and integrated GPUs are untested.
+- Most presets glow with additive blending and lose contrast over light backgrounds.
+- Preset names, descriptions and construction notes are in Portuguese; the English name appears next to it.
 - The interface needs a window at least 960 px wide.
 
 ## Contributing

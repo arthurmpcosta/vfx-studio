@@ -2,7 +2,7 @@
 
 22/12/2026
 
-**Estado em 23/12/2026:** V0.1A homologada (VFX-STUDIO-CP-001). V0.1B homologada (VFX-STUDIO-CP-002). V0.1C homologada (VFX-STUDIO-CP-003), o que conclui o MVP.
+**Estado em 23/12/2026:** V0.1A homologada (VFX-STUDIO-CP-001). V0.1B homologada (VFX-STUDIO-CP-002). V0.1C homologada (VFX-STUDIO-CP-003), o que conclui o MVP. V0.2A implementada, aguardando homologação (VFX-STUDIO-CP-004).
 
 ## Produto
 
@@ -34,6 +34,7 @@ Composição: camadas independentes (emissor, sprite/flipbook, forma, halo aditi
 | V0.1A | Repo, schema v1 mínimo, core determinístico, renderer WebGL, preview play/pause/reset/step, emissor burst/contínuo, formas simples, normal/add, halo, inspector, camada editável, dois presets originais, undo/redo, JSON autossuficiente e testes | Homologada |
 | V0.1B | Composição múltipla, adicionar/duplicar/reordenar/ocultar camadas, PNG/flipbook/atlas explícito, âncoras, rampas, curvas por vida, rastro limitado, timeline início/duração e scrubbing, A/B simples | Homologada |
 | V0.1C | MVP utilizável: pacote editável .vfxproj, PNG frames/spritesheet/metadados, receita JSON com recursos, importação atômica e validação de export | Homologada |
+| V0.2A | Starter Library: 24 presets em 12 famílias, biblioteca com pesquisa e preview, adicionar um preset ao projeto aberto, galeria | Aguarda homologação |
 | V0.2+ | Keyframes gerais, curvas avançadas, máscaras, afterimages contextuais, ondas especializadas, grupos/subemissores, shaders, adaptadores, GPU, desktop, 3D em pesquisa | Fora da primeira missão |
 
 ### Persistência
@@ -45,6 +46,14 @@ Composição: camadas independentes (emissor, sprite/flipbook, forma, halo aditi
 - **Imagens:** PNG transparente, sequência e spritesheet sem rotação, com metadados de retângulo, ordem, duração, âncora, dimensões e FPS ([`formats/frames.md`](formats/frames.md)). Preview e exportação usam o mesmo core e a mesma cena. Efeitos que combinam mistura normal e aditiva não têm PNG exato; medições e orientação no [guia](guia-exportacao.md).
 - **Receita:** descrição procedural versionada ([`formats/recipe.md`](formats/recipe.md)). Requer adaptador e não equivale a um runtime universal.
 - Exportar não altera o projeto nem limpa o dirty. Não há integração automática com jogos. Adaptadores estão no [backlog](backlog.md), só como pesquisa.
+
+### Biblioteca de presets
+
+- **Catálogo** em `src/presets/`: cada entrada tem ID estável, nomes em português e inglês, categoria, família, variação, descrição, notas de construção, tags, instante da miniatura, procedência e versão. Duração, canvas, camadas e recursos são lidos do projeto do preset, para não divergirem dele.
+- **Um preset é um projeto comum.** Não há formato, simulação ou desenho especial: tudo o que ele mostra pode ser feito e alterado no editor. Abrir cria uma cópia com identificador próprio.
+- **Adicionar ao projeto** é um só comando: copia camadas e imagens com IDs novos, reaproveita imagens iguais e aumenta a duração se preciso. Se passar de um limite, nada muda.
+- **Imagens** desenhadas por fórmulas em `scripts/library-drawings.mjs`, em tons de cinza, e coloridas por cada camada.
+- A biblioteca é carregada sob demanda e não pesa na abertura do editor.
 
 ## MVP final
 

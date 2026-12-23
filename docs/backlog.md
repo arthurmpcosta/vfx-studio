@@ -33,3 +33,19 @@ Itens registrados para o futuro. **Nada aqui está implementado, prometido ou au
 **Perguntas em aberto:** que parte de cada efeito a engine consegue reproduzir; se vale igualar a aparência ou o resultado exato; como tratar rastros e mistura por camada; quem mantém cada adaptador.
 
 **Condição:** o núcleo do VFX Studio não recebe dependências de engines. Adaptadores consomem os formatos exportados.
+
+## Recursos que os presets pediram
+
+**Estado:** registrado durante a V0.2A. São limites reais, encontrados ao compor os 24 presets. Cada linha mostra o contorno usado hoje.
+
+| Limite atual | Onde apareceu | Contorno na V0.2A | Evolução possível |
+|---|---|---|---|
+| Camadas não mudam de posição, escala ou rotação ao longo do tempo | Projéteis, ondas, estacas | Uma partícula única, cujas curvas de vida fazem o papel de keyframes | Keyframes de camada |
+| Partículas nascem só em um ponto ou disco | Estacas, brasas de pilares, poeira do Impacto esmagador | Várias camadas com posições diferentes | Origem em linha, anel e retângulo |
+| A direção não depende do lugar de nascimento | Cargas da Onda carregada, do Feixe supremo e do Despertar | Uma imagem de linhas que encolhe | Emissão para dentro ou para fora do centro |
+| Partículas não giram em torno de um ponto | Folhas do Vórtice, pedras do Ciclone | Anéis que giram no lugar; folhas e pedras só sobem | Movimento orbital |
+| Sem resistência do ar | Explosões, poeira, neve | Velocidade menor desde o início | Amortecimento da velocidade |
+| Uma partícula não cria outras | Ricochete, Bola de fogo explosiva | Camadas atrasadas na timeline, com o ponto calculado à mão | Subemissores |
+| O rastro termina em corte reto | Feixes | Brilhos por cima das pontas | Pontas arredondadas |
+
+Se só um puder avançar, os keyframes de camada atendem a mais famílias. A escolha é do Diretor.

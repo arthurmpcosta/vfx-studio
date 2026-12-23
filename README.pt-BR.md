@@ -5,11 +5,11 @@ Democratizando a criação de efeitos visuais para jogos.
 
 [English](README.md) · **Português (Brasil)**
 
-![VFX Studio com o preset Reator de plasma, de seis camadas](docs/evidence/v0.1c/chrome-reator-de-plasma.png)
+![A biblioteca de presets, com o preview animado da Aura do despertar](docs/evidence/v0.2a/chrome-biblioteca.png)
 
 O VFX Studio é um editor independente de partículas e efeitos visuais 2D. Roda localmente no navegador, sem conta nem servidor, e não depende de nenhuma engine.
 
-> **Em desenvolvimento inicial. A primeira versão utilizável (V0.1C) está concluída.** Já é possível compor, animar, salvar e exportar efeitos como imagens PNG, sequências de quadros e spritesheets. Não há exportação direta para engines, e a interface está disponível somente em português.
+> **Em desenvolvimento inicial.** O MVP (V0.1C) está concluído: já é possível compor, animar, salvar e exportar efeitos como imagens PNG, sequências de quadros e spritesheets. A biblioteca inicial de presets (V0.2A) está em avaliação. Não há exportação direta para engines, e a interface está disponível somente em português.
 
 ## Por que existe
 
@@ -32,7 +32,7 @@ Foi pensado para:
 - **Rastros:** comprimento, persistência, opacidade, espessura, afinamento e dissipação.
 - **Timeline:** arraste as camadas para mudar início e duração, navegue pelo tempo ou avance passo a passo. A mesma seed sempre dá o mesmo resultado.
 - **Comparação A/B:** fixe uma versão, ou abra outro arquivo, e alterne entre as duas no mesmo instante.
-- **Seis presets originais**, totalmente editáveis, e a opção de começar em branco.
+- **Uma biblioteca de 30 presets originais**, com pesquisa, todos editáveis. Veja a [Starter Library](#starter-library) abaixo.
 - **Projetos portáteis:** salve tudo, com as imagens, em um único arquivo `.vfxproj`, ou em JSON puro.
 - **Exportação:** quadro atual, sequência de PNGs ou spritesheet, com transparência, de 1 a 120 quadros por segundo, e um JSON com posições, tempos e âncoras. Uma prévia real mostra o resultado sobre fundos escuros e claros.
 - **Receitas de efeito:** uma descrição documentada em JSON, com camadas, curvas e seed, para quem programa e quer recriar as partículas em tempo real. Exige um adaptador; nenhum está incluído.
@@ -50,6 +50,32 @@ Foi pensado para:
 |---|
 | ![Diálogo de exportação com prévia do quadro, ajustes da folha e estimativas de tamanho](docs/evidence/v0.1c/chrome-exportar-spritesheet.png) |
 
+## Starter Library
+
+São 24 presets em 12 famílias, somados aos seis do MVP. Cada família tem duas variações com comportamentos diferentes, e não o mesmo efeito em duas cores.
+
+| Corte pesado | Impacto esmagador | Queda de raio | Estacas de gelo |
+|---|---|---|---|
+| ![Corte pesado](docs/evidence/v0.2a/animacoes/corte-pesado.webp) | ![Impacto esmagador](docs/evidence/v0.2a/animacoes/impacto-esmagador.webp) | ![Queda de raio](docs/evidence/v0.2a/animacoes/queda-de-raio.webp) | ![Estacas de gelo](docs/evidence/v0.2a/animacoes/estacas-de-gelo.webp) |
+
+| Pilar infernal | Ciclone | Feixe supremo | Aura de poder |
+|---|---|---|---|
+| ![Pilar infernal](docs/evidence/v0.2a/animacoes/pilar-infernal.webp) | ![Ciclone](docs/evidence/v0.2a/animacoes/ciclone.webp) | ![Feixe supremo](docs/evidence/v0.2a/animacoes/feixe-supremo.webp) | ![Aura de poder](docs/evidence/v0.2a/animacoes/aura-de-poder.webp) |
+
+| Categoria | Famílias |
+|---|---|
+| **Golpes** | Corte, pancada, faíscas, fragmentos |
+| **Elementos** | Fogo, pilares, gelo, vento, eletricidade |
+| **Energia** | Ondas energéticas, feixes, auras |
+| **Base** | Os seis presets do MVP |
+
+As animações foram exportadas pelo próprio editor. A [galeria completa](docs/galeria-v0.2a.md) mostra os 24 lado a lado.
+
+- Pesquise pelo nome em português ou inglês, pelo tipo de efeito ou por palavra-chave.
+- **Abrir preset** abre uma cópia independente. **Adicionar ao projeto** soma o preset ao efeito que já está aberto.
+- Cada preset explica como foi feito e tem camadas com nomes claros, para você desmontar e aprender.
+- As imagens são originais, desenhadas por fórmulas em [`scripts/library-drawings.mjs`](scripts/library-drawings.mjs).
+
 ## Instalar e executar
 
 Requer [Node.js](https://nodejs.org) 22.12 ou superior e Chrome ou Edge com aceleração gráfica.
@@ -65,7 +91,7 @@ Depois abra http://127.0.0.1:5176.
 
 ## Fluxo básico
 
-1. Escolha um preset à esquerda ou comece com **Em branco**.
+1. Abra a **Biblioteca…**, escolha um preset e clique em **Abrir preset**, ou comece com **Em branco**.
 2. Selecione uma camada para ver os ajustes dela à direita, ou adicione uma com **+ Emissor**, **+ Halo** ou **+ Sprite…** (escolha um PNG).
 3. Em **Básico**, mude cor, velocidade, vida útil ou tamanho e veja o efeito mudar durante a reprodução.
 4. Arraste as barras da timeline para decidir quando cada camada começa e termina.
@@ -110,6 +136,7 @@ Os documentos detalhados estão em [`docs/`](docs/), inclusive os [formatos de a
 | V0.1A | Simulação determinística, preview WebGL, presets editáveis, projetos JSON | Concluída |
 | V0.1B | Composição por camadas, sprites, curvas, rastros, timeline, comparação A/B | Concluída |
 | V0.1C | Pacotes de projeto, exportação de PNG e spritesheet, receitas de efeito | Concluída |
+| V0.2A | Starter Library: 24 presets, pesquisa e galeria | Em avaliação |
 | V0.2+ | Keyframes gerais, máscaras, subemissores, shaders, adaptadores para engines | Em estudo |
 
 ## Limitações atuais
@@ -124,6 +151,7 @@ Os documentos detalhados estão em [`docs/`](docs/), inclusive os [formatos de a
 - As camadas são reordenadas por botões, e o preview não tem deslocamento.
 - Com suavização, frames vizinhos podem vazar um no outro nas bordas.
 - Testado apenas no Windows, em Chrome e Edge, em uma máquina com GPU dedicada. Firefox, Safari e GPUs integradas não foram testados.
+- A maioria dos presets brilha com mistura aditiva e perde contraste sobre fundos claros.
 - A interface exige uma janela de pelo menos 960 px de largura.
 
 ## Contribuir

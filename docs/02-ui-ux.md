@@ -42,3 +42,12 @@ Requisitos: sliders e campos numéricos sincronizados, foco e seleção preserva
 - **Antes de exportar:** resumo com quadros, dimensões, folhas e memória, e avisos sobre divisão em folhas, escala não inteira e mistura. Uma opção impossível explica o motivo e bloqueia o botão.
 - **Durante:** progresso e cancelamento; nada é gravado se cancelar ou falhar. Resumo e botões ficam sempre visíveis.
 - Abrir o diálogo pausa a reprodução; fechar a retoma. Exporta sempre A, nunca a referência B. As opções valem só para a sessão.
+
+## Implementado na V0.2A
+
+- **Barra lateral:** a seção Presets tem agora dois botões, `Biblioteca…` e `Em branco`, no lugar da lista. O restante do layout não mudou.
+- **Biblioteca** é uma janela com pesquisa, filtro por categoria (Golpes, Elementos, Energia, Base) e cartões agrupados por família, com miniatura estática. A pesquisa ignora acentos e maiúsculas e cobre nome em português e inglês, família, categoria, descrição e tags.
+- **Detalhes à direita:** preview animado do preset escolhido, com pausa e troca de fundo, descrição, duração, tamanho, efeito da mistura sobre fundos claros, como foi feito, camadas e tags clicáveis.
+- **Um só preview animado por vez.** O preview do editor pausa com a janela aberta e volta depois. Com movimento reduzido no sistema, a janela mostra um quadro parado e o botão Reproduzir.
+- **Abrir preset** (ou duplo clique) pede confirmação se houver alterações não salvas. Cancelar volta à biblioteca, com pesquisa e escolha preservadas.
+- **Adicionar ao projeto** soma as camadas por cima das atuais, em um só Desfazer. Um aviso informa se a duração mudou ou se o preset é maior que o canvas. Uma recusa explica o motivo na própria janela.
