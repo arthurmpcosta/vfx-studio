@@ -8,7 +8,14 @@ import type {
   ParticleVisual,
   SpriteProperties,
 } from '../model/project';
+import type { ExportKind, FrameOrder, RasterPlan } from '../export/plan';
 import type { PreviewBackground } from '../renderer/previewRenderer';
+
+const megabytes = (bytes: number) => {
+  const value = bytes / 2 ** 20;
+  return `${value.toFixed(value < 10 ? 1 : 0).replace('.', ',')} MB`;
+};
+const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
 /** Single place for user-facing editor text (PT-BR), ready for future localisation. */
 export const t = {
@@ -151,6 +158,77 @@ export const t = {
   discardBody: (name: string) => `Abrir “${name}” substitui o projeto atual e apaga o histórico.`,
   discardConfirm: 'Descartar e abrir',
   discardCancel: 'Continuar editando',
+  exportOpen: 'Exportar…',
+  export: {
+    title: (name: string) => `Exportar “${name}”`,
+    kinds: { image: 'Quadro atual', sequence: 'Sequência', sheet: 'Spritesheet', recipe: 'Receita' } satisfies Record<ExportKind, string>,
+    kindHints: {
+      image: 'Um PNG do instante mostrado no preview.',
+      sequence: 'Um PNG por quadro e um JSON com tempos e âncoras, em um ZIP.',
+      sheet: 'Todos os quadros em uma grade regular e um JSON com as posições, em um ZIP.',
+      recipe:
+        'JSON com camadas, curvas e seed, mais as imagens originais, em um ZIP. Serve a outros programas, que precisam de um adaptador. Para continuar editando, use Salvar.',
+    } satisfies Record<ExportKind, string>,
+    preview: 'Prévia da exportação',
+    previewOver: 'Ver sobre fundo',
+    previewAdditive: 'Ver com mistura aditiva',
+    shownFrame: 'Quadro da prévia',
+    frameOf: (index: number, count: number) => `Quadro ${index} de ${count}`,
+    scale: 'Escala',
+    width: 'Largura',
+    height: 'Altura',
+    backgrounds: { transparent: 'Transparente', solid: 'Cor sólida' } as Readonly<Record<string, string>>,
+    backgroundColor: 'Cor do fundo',
+    fps: 'Quadros por segundo',
+    prefix: 'Nome dos arquivos',
+    prefixProblem: 'deve ter até 64 letras sem acento, dígitos, "-" ou "_"',
+    start: 'Início do intervalo',
+    end: 'Fim do intervalo',
+    firstNumber: 'Primeiro número',
+    digits: 'Dígitos',
+    automatic: '(0: automático)',
+    spacing: 'Entre quadros',
+    padding: 'Borda da folha',
+    order: 'Ordem dos quadros',
+    orders: { rows: 'Por linha', columns: 'Por coluna' } satisfies Record<FrameOrder, string>,
+    maxSide: 'Lado máximo da folha',
+    summary: ({ kind, frame, samples, layout, settings, totalBytes, peakBytes }: RasterPlan) => {
+      const size = `${frame.width} × ${frame.height} px`;
+      if (kind === 'image') return size;
+      const seconds = String(Number((samples.length / settings.fps).toFixed(3))).replace('.', ',');
+      const parts = [`${plural(samples.length, 'quadro', 'quadros')} de ${size}, ${seconds} s`];
+      if (layout) {
+        parts.push(`grade de ${layout.columns} × ${layout.rows}`);
+        parts.push(`${plural(layout.sheets, 'folha', 'folhas')} de ${layout.width} × ${layout.height} px`);
+      }
+      parts.push(`${megabytes(totalBytes)} sem compressão`, `${megabytes(peakBytes)} de memória para gerar`);
+      return parts.join(' · ');
+    },
+    recipeSummary: (layers: number, images: number) =>
+      `${plural(layers, 'camada visível', 'camadas visíveis')} · ${plural(images, 'imagem', 'imagens')}`,
+    impossible: (reason: string) => `Não é possível exportar assim: ${reason}.`,
+    split: (sheets: number) => `Os quadros não cabem em uma só folha: serão ${sheets} arquivos PNG do mesmo tamanho.`,
+    unevenPixels: 'Com pixels nítidos, só escalas inteiras deixam todos os pixels do mesmo tamanho.',
+    emptyInstant: 'O preview está no instante 0, que é sempre vazio. Avance o cursor da timeline.',
+    large: 'Exportação grande: pode demorar e usar bastante memória.',
+    additive:
+      'Este efeito só tem camadas aditivas. Desenhe os PNGs com mistura aditiva para repetir o preview; com mistura normal, eles escurecem fundos claros.',
+    mixed:
+      'Este efeito combina camadas normais e aditivas, o que um PNG não representa por completo: sobre fundos claros, o brilho fica diferente do preview.',
+    progress: 'Progresso da exportação',
+    progressOf: (done: number, total: number) => `${done} de ${plural(total, 'quadro', 'quadros')}`,
+    cancelled: 'Exportação cancelada. Nenhum arquivo foi gravado.',
+    failed: (reason: string) => `A exportação falhou: ${reason}. Nenhum arquivo foi gravado e o projeto não mudou.`,
+    outOfMemory: 'memória insuficiente',
+    previewFailed: (reason: string) => `A prévia falhou: ${reason}.`,
+    written: (name: string) => `Exportado como ${name}.`,
+    writeFailed: 'Não foi possível gravar o arquivo. Tente salvar de novo.',
+    noWebgl: 'Exportar imagens precisa de WebGL, que não está disponível. A receita continua disponível.',
+    run: 'Exportar',
+    cancel: 'Cancelar exportação',
+    close: 'Fechar',
+    saveFile: (bytes: number) => `Salvar arquivo… (${bytes < 100_000 ? `${Math.ceil(bytes / 1024)} KB` : megabytes(bytes)})`,
+  },
 } as const;
 
 export const OPTION_LABELS: Readonly<Record<string, string>> = {

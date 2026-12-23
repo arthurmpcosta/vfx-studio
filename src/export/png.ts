@@ -41,6 +41,16 @@ function readStraightRow({ width, pixels }: PixelImage, y: number, row: Uint8Arr
   }
 }
 
+/** The pixels exactly as a file holds them, for showing on a canvas. */
+export function straightPixels(image: PixelImage): Uint8ClampedArray<ArrayBuffer> {
+  const { width, height } = image;
+  const result = new Uint8ClampedArray(width * height * 4);
+  for (let y = 0; y < height; y++) {
+    readStraightRow(image, y, new Uint8Array(result.buffer, y * width * 4, width * 4));
+  }
+  return result;
+}
+
 /** Writes filter type and bytes of the row to `out`: whichever of "Sub" and "Up" varies less. */
 function filterRow(row: Uint8Array, above: Uint8Array, out: Uint8Array): void {
   let sub = 0;

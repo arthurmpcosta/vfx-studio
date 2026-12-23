@@ -8,10 +8,13 @@ import type { ValidationIssue } from '../model/fields';
 import type { OpenResult } from '../model/migrate';
 import type { AssetImages } from '../persistence/assetImages';
 import { BLANK, PRESETS } from '../presets/presets';
+import type { ExportSettings } from '../export/plan';
 import type { PreviewRenderer } from '../renderer/previewRenderer';
 import { AssetsPanel } from './components/AssetsPanel';
 import { CompareBar } from './components/CompareBar';
 import { ConfirmDialog } from './components/ConfirmDialog';
+import { defaultSettings, ExportDialog } from './components/ExportDialog';
+import { applyPendingText } from './components/fields';
 import { Inspector } from './components/Inspector';
 import { LayersPanel } from './components/LayersPanel';
 import { PreviewPanel } from './components/PreviewPanel';
@@ -30,6 +33,14 @@ interface Notice {
   readonly tone: 'info' | 'error';
   readonly message: string;
   readonly details?: readonly string[];
+}
+
+/** An open export dialog, about the project and instant it was opened with. */
+interface Exporting {
+  readonly project: Project;
+  readonly step: number;
+  readonly resume: boolean;
+  readonly settings: ExportSettings;
 }
 
 /** A project ready to be shown, with an optional remark for the user. */
@@ -97,6 +108,9 @@ export function App(props: {
     reducedMotion ? { tone: 'info', message: t.reducedMotion } : null,
   );
   const [replacement, setReplacement] = useState<Opened | null>(null);
+  const [exporting, setExporting] = useState<Exporting | null>(null);
+  /** Settings of the last export, offered again for the same project. */
+  const lastExport = useRef<Exporting | null>(null);
 
   const load = ({ project, note }: Opened) => {
     setReplacement(null);
@@ -212,9 +226,32 @@ export function App(props: {
     }
   };
 
+  /** Always exports the project (A), at the instant on screen, never the reference. */
+  const openExport = () => {
+    applyPendingText();
+    store.compare(false);
+    const resume = playback.getState().playing;
+    playback.pause();
+    const { project } = store.getState();
+    const last = lastExport.current;
+    const defaults = defaultSettings(project);
+    let settings = defaults;
+    if (last?.project.projectId === project.projectId) {
+      const { startMs, endMs } = last.project.durationMs === project.durationMs ? last.settings : defaults;
+      settings = { ...last.settings, startMs, endMs };
+    }
+    setExporting({ project, step: playback.getState().step, resume, settings });
+  };
+
+  const closeExport = () => {
+    if (exporting?.resume) playback.play();
+    lastExport.current = exporting;
+    setExporting(null);
+  };
+
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      const shortcut = replacement ? null : shortcutFor(event);
+      const shortcut = replacement || exporting ? null : shortcutFor(event);
       if (!shortcut) return;
       event.preventDefault();
       switch (shortcut) {
@@ -268,6 +305,9 @@ export function App(props: {
           </button>
           <button type="button" onClick={() => void save('vfx.json')} title={t.saveJsonHint}>
             {t.saveJson}
+          </button>
+          <button type="button" onClick={openExport}>
+            {t.exportOpen}
           </button>
           <FilePicker inputRef={fileInput} accept={PROJECT_TYPES} testId="file-input" onFile={openFile} />
           <FilePicker
@@ -351,6 +391,16 @@ export function App(props: {
             ×
           </button>
         </div>
+      )}
+      {exporting && (
+        <ExportDialog
+          project={exporting.project}
+          images={images}
+          currentStep={exporting.step}
+          settings={exporting.settings}
+          onSettings={(settings) => setExporting({ ...exporting, settings })}
+          onClose={closeExport}
+        />
       )}
       {replacement && (
         <ConfirmDialog
