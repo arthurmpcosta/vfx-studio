@@ -9,7 +9,7 @@ Democratizando a criação de efeitos visuais para jogos.
 
 O VFX Studio é um editor independente de partículas e efeitos visuais 2D. Roda localmente no navegador, sem conta nem servidor, e não depende de nenhuma engine.
 
-> **Em desenvolvimento inicial (V0.1C, em avaliação).** Já é possível compor, animar, salvar e exportar efeitos como imagens PNG, sequências de quadros e spritesheets. Não há exportação direta para engines, e a interface está disponível somente em português.
+> **Em desenvolvimento inicial. A primeira versão utilizável (V0.1C) está concluída.** Já é possível compor, animar, salvar e exportar efeitos como imagens PNG, sequências de quadros e spritesheets. Não há exportação direta para engines, e a interface está disponível somente em português.
 
 ## Por que existe
 
@@ -109,7 +109,7 @@ Os documentos detalhados estão em [`docs/`](docs/), inclusive os [formatos de a
 |---|---|---|
 | V0.1A | Simulação determinística, preview WebGL, presets editáveis, projetos JSON | Concluída |
 | V0.1B | Composição por camadas, sprites, curvas, rastros, timeline, comparação A/B | Concluída |
-| V0.1C | Pacotes de projeto, exportação de PNG e spritesheet, receitas de efeito | Implementada, em avaliação |
+| V0.1C | Pacotes de projeto, exportação de PNG e spritesheet, receitas de efeito | Concluída |
 | V0.2+ | Keyframes gerais, máscaras, subemissores, shaders, adaptadores para engines | Em estudo |
 
 ## Limitações atuais
@@ -128,9 +128,9 @@ Os documentos detalhados estão em [`docs/`](docs/), inclusive os [formatos de a
 
 ## Contribuir
 
-Relatos de erros, ideias e opiniões de artistas são bem-vindos em [Issues](https://github.com/arthurmpcosta/vfx-studio/issues), em português ou inglês. Abra uma issue antes de escrever código: o projeto avança em etapas pequenas e avaliadas. As contribuições são aceitas sob a licença MIT.
+Relatos de erros, ideias e opiniões de artistas são bem-vindos em [Issues](https://github.com/arthurmpcosta/vfx-studio/issues), em português ou inglês. Abra uma issue antes de escrever código: o projeto avança em etapas pequenas e avaliadas.
 
-Antes de propor uma mudança, execute `npm run validate`. Os testes de navegador rodam sem abrir janelas, com perfis temporários. Nunca inclua recursos retirados de jogos comerciais.
+As contribuições são aceitas sob a licença MIT, e tudo o que você enviar deve ser criação sua. Os detalhes estão em [CONTRIBUTING.md](CONTRIBUTING.md#português).
 
 ## Licença
 

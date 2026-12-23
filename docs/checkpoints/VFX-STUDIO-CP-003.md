@@ -1,6 +1,6 @@
 # VFX-STUDIO-CP-003 — Persistência e exportação V0.1C (MVP)
 
-Estado em 23/12/2026: **IMPLEMENTADO; AGUARDA HOMOLOGAÇÃO DO DIRETOR.**
+Estado em 23/12/2026: **HOMOLOGADO PELO DIRETOR.**
 
 Implementação: branch `feat/v0.1c-export-persistence`, até o commit `9f5b3c3`. Relatório completo: [`VFX-RET-CC-003`](../handoffs/VFX-RET-CC-003.md).
 
@@ -20,8 +20,8 @@ Implementação: branch `feat/v0.1c-export-persistence`, até o commit `9f5b3c3`
 | Build de produção | [x] | `npm run test:build`, 2 de 2 |
 | Instalação a partir de clone limpo | [x] | Clone da branch publicada: 233 unitários, build, 2 de 2 e 92 de 92 |
 | Documentação pública | [x] | READMEs, [`docs/formats/`](../formats/), guia, ADR-003 e [backlog](../backlog.md) |
-| Janela nativa de salvar | [ ] | Só uma pessoa pode conferir |
-| Uso dos arquivos em outra ferramenta | [ ] | Só uma pessoa pode conferir |
-| **Homologação humana pelo Diretor** | [ ] | Roteiro no relatório |
+| Janela nativa de salvar | [x] | Avaliação humana do Diretor |
+| Uso dos arquivos em outra ferramenta | [x] | Avaliação humana do Diretor |
+| **Homologação humana pelo Diretor** | [x] | 15 de 15 critérios aprovados em 23/12/2026, comunicados no handoff VFX-HND-CC-004 |
 
-Sem merge em `main`, release ou force push da V0.1C.
+Com a homologação, o Diretor autorizou o merge da V0.1C em `main`, as contribuições públicas sob licença MIT e o início da V0.2A, que termina no VFX-STUDIO-CP-004.

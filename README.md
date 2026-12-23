@@ -9,7 +9,7 @@ Democratizing visual effects creation for games.
 
 VFX Studio is an independent editor for 2D particles and visual effects. It runs locally in your browser, needs no account or server, and is not tied to any game engine.
 
-> **Early development (V0.1C, under review).** You can compose, animate, save and export effects as PNG images, frame sequences and spritesheets. There is no direct export to game engines, and the interface is currently in Brazilian Portuguese only.
+> **Early development. The first usable version (V0.1C) is complete.** You can compose, animate, save and export effects as PNG images, frame sequences and spritesheets. There is no direct export to game engines, and the interface is currently in Brazilian Portuguese only.
 
 ## Why
 
@@ -109,7 +109,7 @@ Detailed documents are in [`docs/`](docs/), in Portuguese, including the [file f
 |---|---|---|
 | V0.1A | Deterministic simulation, WebGL preview, editable presets, JSON projects | Done |
 | V0.1B | Layer composition, sprites, curves, trails, timeline, A/B comparison | Done |
-| V0.1C | Project packages, PNG and spritesheet export, effect recipes | Implemented, under review |
+| V0.1C | Project packages, PNG and spritesheet export, effect recipes | Done |
 | V0.2+ | General keyframes, masks, sub-emitters, shaders, engine adapters | Being explored |
 
 ## Current limitations
@@ -128,9 +128,9 @@ Detailed documents are in [`docs/`](docs/), in Portuguese, including the [file f
 
 ## Contributing
 
-Bug reports, ideas and feedback from artists are welcome in [Issues](https://github.com/arthurmpcosta/vfx-studio/issues), in English or Portuguese. Please open an issue before writing code: the project moves in small reviewed stages. Contributions are accepted under the MIT licence.
+Bug reports, ideas and feedback from artists are welcome in [Issues](https://github.com/arthurmpcosta/vfx-studio/issues), in English or Portuguese. Please open an issue before writing code: the project moves in small reviewed stages.
 
-Before proposing a change, run `npm run validate`. Browser tests run without opening windows, using temporary profiles. Never include assets taken from commercial games.
+Contributions are accepted under the MIT licence, and everything you send must be your own work. [CONTRIBUTING.md](CONTRIBUTING.md) has the details.
 
 ## License
 

@@ -1,6 +1,6 @@
 # ADR-003 — Pacote de projeto e exportação na V0.1C
 
-Estado: IMPLEMENTADO em 23/12/2026. Aceite formal depende da homologação do Diretor (VFX-STUDIO-CP-003).
+Estado: IMPLEMENTADO em 23/12/2026. Aceito com a homologação da V0.1C (VFX-STUDIO-CP-003).
 
 A stack do ADR-001 não mudou e nenhuma dependência foi acrescentada. Os formatos estão em [`docs/formats/`](../formats/).
 
