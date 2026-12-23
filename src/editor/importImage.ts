@@ -1,6 +1,7 @@
 import { LIMITS, type Asset } from '../model/project';
 import { readPng } from '../model/png';
-import { base64FromBytes, type AssetImages } from '../persistence/assetImages';
+import type { AssetImages } from '../persistence/assetImages';
+import { base64FromBytes } from '../persistence/base64';
 import { newId, uniqueName } from './composition';
 
 /**

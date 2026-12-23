@@ -13,8 +13,13 @@ import type { PreviewBackground } from '../renderer/previewRenderer';
 /** Single place for user-facing editor text (PT-BR), ready for future localisation. */
 export const t = {
   appName: 'VFX Studio',
-  open: 'Abrir JSON…',
-  save: 'Salvar JSON',
+  open: 'Abrir…',
+  save: 'Salvar',
+  saveHint: 'Salvar o projeto editável em um arquivo .vfxproj (Ctrl+S)',
+  saveJson: 'Salvar JSON',
+  saveJsonHint: 'Salvar o mesmo projeto em um único arquivo de texto',
+  projectFile: 'Projeto VFX Studio',
+  packageTooLarge: 'o pacote passa do tamanho máximo',
   undo: 'Desfazer',
   redo: 'Refazer',
   dirty: 'Alterações não salvas',

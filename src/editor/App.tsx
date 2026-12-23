@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
 import { LIMITS, type Project } from '../model/project';
-import { saveTextFile } from '../persistence/projectFiles';
+import { saveFile } from '../persistence/projectFiles';
 import { parseProject, projectFileName, serializeProject } from '../persistence/projectJson';
+import { packProject, PACKAGE_FILE_BYTES, unpackProject } from '../persistence/projectPackage';
+import { looksLikeZip } from '../persistence/zip';
 import type { ValidationIssue } from '../model/fields';
+import type { OpenResult } from '../model/migrate';
 import type { AssetImages } from '../persistence/assetImages';
 import { BLANK, PRESETS } from '../presets/presets';
 import type { PreviewRenderer } from '../renderer/previewRenderer';
@@ -33,6 +36,21 @@ interface Notice {
 interface Opened {
   readonly project: Project;
   readonly note?: string;
+}
+
+type ProjectFormat = 'vfxproj' | 'vfx.json';
+
+const PROJECT_TYPES = '.vfxproj,.json,application/json';
+
+/** Tells packages from JSON by their content: the extension may be wrong. */
+async function parseFile(file: File): Promise<OpenResult> {
+  if (looksLikeZip(new Uint8Array(await file.slice(0, 2).arrayBuffer()))) {
+    if (file.size > PACKAGE_FILE_BYTES) return { ok: false, issues: [{ path: '', message: t.packageTooLarge }] };
+    return unpackProject(new Uint8Array(await file.arrayBuffer()));
+  }
+  // UTF-8 never has fewer bytes than UTF-16 code units: skip reading hopeless files.
+  const hopeless = file.size > LIMITS.documentLength * 3;
+  return parseProject(hopeless ? ' '.repeat(LIMITS.documentLength + 1) : await file.text());
 }
 
 function messageOf(error: unknown): string {
@@ -109,15 +127,13 @@ export function App(props: {
 
   /** All or nothing: the project only leaves here valid and with every image decoded. */
   const readProject = async (file: File): Promise<Opened | null> => {
-    let text: string;
+    let result: OpenResult;
     try {
-      // UTF-8 never has fewer bytes than UTF-16 code units: skip reading hopeless files.
-      text = file.size > LIMITS.documentLength * 3 ? ' '.repeat(LIMITS.documentLength + 1) : await file.text();
+      result = await parseFile(file);
     } catch {
       setNotice({ tone: 'error', message: t.readFailed });
       return null;
     }
-    const result = parseProject(text);
     if (!result.ok) {
       reject(file.name, result.issues);
       return null;
@@ -177,13 +193,16 @@ export function App(props: {
     return issues;
   };
 
-  const save = async () => {
+  const save = async (format: ProjectFormat) => {
     store.endGesture();
     const { project } = store.getState();
-    const text = serializeProject(project);
-    const name = projectFileName(project);
+    const name = projectFileName(project, format);
     try {
-      const outcome = await saveTextFile(name, text);
+      const data =
+        format === 'vfxproj'
+          ? await packProject(project)
+          : new Blob([serializeProject(project)], { type: 'application/json' });
+      const outcome = await saveFile({ name, data, description: t.projectFile });
       if (outcome === 'cancelled') return;
       store.markSaved(project);
       setNotice({ tone: 'info', message: outcome === 'written' ? t.saved(name) : t.downloaded(name) });
@@ -212,7 +231,7 @@ export function App(props: {
             focused.blur();
             focused.focus();
           }
-          return void save();
+          return void save('vfxproj');
         case 'open':
           return fileInput.current?.click();
         case 'compare':
@@ -244,13 +263,16 @@ export function App(props: {
           <button type="button" onClick={() => fileInput.current?.click()}>
             {t.open}
           </button>
-          <button type="button" onClick={() => void save()}>
+          <button type="button" onClick={() => void save('vfxproj')} title={t.saveHint}>
             {t.save}
           </button>
-          <FilePicker inputRef={fileInput} accept=".json,application/json" testId="file-input" onFile={openFile} />
+          <button type="button" onClick={() => void save('vfx.json')} title={t.saveJsonHint}>
+            {t.saveJson}
+          </button>
+          <FilePicker inputRef={fileInput} accept={PROJECT_TYPES} testId="file-input" onFile={openFile} />
           <FilePicker
             inputRef={referenceInput}
-            accept=".json,application/json"
+            accept={PROJECT_TYPES}
             testId="reference-input"
             onFile={openReference}
           />
