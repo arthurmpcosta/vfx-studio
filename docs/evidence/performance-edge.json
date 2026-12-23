@@ -1,5 +1,5 @@
 {
-  "measuredAt": "2026-12-23T04:47:42.835Z",
+  "measuredAt": "2026-12-23T04:51:16.531Z",
   "build": "production (vite preview), visible window",
   "machine": {
     "cpu": "12th Gen Intel(R) Core(TM) i5-12400",
@@ -28,7 +28,7 @@
     "p50": 16.7,
     "p95": 16.8,
     "p99": 16.8,
-    "max": 17
+    "max": 17.2
   },
   "framesOver20Ms": 0,
   "simulationCpuMs": {
@@ -39,11 +39,11 @@
   },
   "renderSubmitCpuMs": {
     "p50": 0.2,
-    "p95": 0.4,
-    "p99": 0.6,
-    "max": 1.1
+    "p95": 0.3,
+    "p99": 0.4,
+    "max": 0.6
   },
-  "worstCaseReplayMs": 300,
+  "worstCaseReplayMs": 260,
   "notes": [
     "worstCaseReplayMs: 3,600 steps with 10,000 living particles, the most one edit can replay.",
     "frameMs is the interval between animation frames and includes waiting for vsync.",

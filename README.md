@@ -2,43 +2,71 @@
 
 Editor independente de efeitos visuais 2D para jogos. **Simples para começar. Profundo para dominar.**
 
-Pacote de preparação | 22/12/2026
+V0.1A
 
-**Estado:** estrutura inicial preparada. A aplicação funcional ainda não foi implementada. O primeiro trabalho do Claude Code é V0.1A; VFX-STUDIO-CP-001 ainda não foi atingido.
+**Estado:** V0.1A implementada e testada, aguardando homologação humana no VFX-STUDIO-CP-001. V0.1B e seguintes não foram iniciadas.
 
-## Começar (Windows / VS Code)
+## Começar
 
-1. Extraia o ZIP em uma pasta de trabalho.
-2. Abra a pasta `vfx-studio` no VS Code (Arquivo > Abrir Pasta). A raiz deve conter `CLAUDE.md` e `package.json`.
-3. Abra Claude Code no VS Code (ou terminal integrado). Confira que o diretório de trabalho é esta raiz.
-4. Envie a missão ao Claude Code. Ele deve fazer o pre-flight, validar versões, inicializar Git localmente se necessário, instalar dependências e implementar a missão.
-5. Após o retorno do agente, use os comandos indicados no relatório e faça a homologação humana. Não inicie a próxima etapa automaticamente.
-
-Não é necessário instalar dependências antes de enviar o prompt. Não há `.git`, `node_modules` ou lockfile neste ZIP. O executor deve gerar e versionar o lockfile após validar as versões; não usar `npm ci` antes disso. Não há scripts de instalação automática ao abrir a pasta.
-
-## Comandos previstos (depois do pre-flight)
+Requer Node 22.12 ou superior e Chrome ou Edge com aceleração gráfica.
 
 ```sh
-npm install
+npm ci
 npm run dev
-npm run typecheck
-npm run build
-npm test
-npm run test:e2e
-npm run validate
 ```
 
-O servidor de desenvolvimento usa 127.0.0.1:5176 por padrão, com porta estrita para evitar colisões silenciosas; se ocupada, o agente deve escolher e registrar outra porta livre. O scaffold inicial mostra somente uma tela de estado; não é um editor funcional. Os testes de funcionalidade serão implementados pelo agente. Sem instalação, não se afirma que build ou testes passaram.
+Abra http://127.0.0.1:5176. A porta é fixa: se estiver ocupada, o servidor avisa em vez de trocar de porta.
 
-## Documentação local
+## O que já funciona
 
-- `CLAUDE.md`: instruções permanentes e fronteiras do projeto.
-- `docs/01-especificacao.md`: requisitos, arquitetura, modelo e roadmap.
-- `docs/02-ui-ux.md`: wireframe textual e comportamento.
-- `docs/03-criterios-aceitacao.md`: gates e metodologia de testes.
-- `docs/adr/ADR-001-stack.md`: proposta a validar.
-- `docs/checkpoints/VFX-STUDIO-CP-001.md`: checklist inicial, não homologado.
-- `docs/model/schema-notes.md`: semântica candidata do modelo, não contrato definitivo.
+- Presets originais Plasma e Impacto, com todas as camadas editáveis.
+- Emissão contínua e burst, seis formas de partícula, halo, mistura normal e aditiva.
+- Reproduzir, pausar, reiniciar e avançar 1 ou 10 passos, sempre com o mesmo resultado para a mesma seed.
+- Inspector Básico, Avançado e Projeto; desfazer e refazer; aviso de alterações não salvas.
+- Salvar e abrir JSON. Arquivos inválidos são recusados sem afetar o projeto aberto.
+- Zoom de 25% a 800%, fundo, suavização e marca de origem no preview.
+
+Ainda não há adicionar, duplicar, ocultar ou reordenar camadas, importar imagens, curvas, scrubbing nem exportação de imagens.
+
+| Atalho | Ação |
+|---|---|
+| Espaço | Reproduzir ou pausar |
+| Ctrl+Z / Ctrl+Shift+Z ou Ctrl+Y | Desfazer / refazer |
+| Ctrl+S / Ctrl+O | Salvar / abrir JSON |
+| Enter / Esc em um campo | Aplicar / descartar o valor digitado |
+
+## Comandos
+
+| Comando | Função |
+|---|---|
+| `npm run dev` | Servidor de desenvolvimento, porta 5176 |
+| `npm run typecheck` | Tipos do projeto e do core sem DOM |
+| `npm test` | Testes unitários |
+| `npm run build` | Typecheck e build de produção |
+| `npm run preview` | Serve o build, porta 4176 |
+| `npm run test:e2e` | Testes no Chrome e no Edge instalados |
+| `npm run validate` | Unitários, build e E2E |
+| `npm run evidence` | Refaz capturas e medições em `docs/evidence/`; abre janelas do navegador e deve rodar sozinho |
+
+## Organização do código
+
+```text
+src/model        projeto, limites e validação (puro)
+src/core         simulação determinística (puro)
+src/presets      Plasma e Impacto (puro)
+src/persistence  JSON e acesso a arquivos
+src/renderer     PixiJS/WebGL: desenha snapshots
+src/editor       comandos, histórico, reprodução e interface React
+```
+
+## Documentação
+
+- `docs/01-especificacao.md`, `docs/02-ui-ux.md`, `docs/03-criterios-aceitacao.md`: requisitos.
+- `docs/model/schema-v1.md`: formato do projeto e regras da simulação.
+- `docs/adr/ADR-001-stack.md`: stack, versões e licenças.
+- `docs/checkpoints/VFX-STUDIO-CP-001.md`: situação do checkpoint.
+- `docs/handoffs/VFX-RET-CC-001.md`: relatório de retorno e roteiro de teste humano.
+- `docs/evidence/`: capturas e medições reais.
 
 ## Isolamento
 
