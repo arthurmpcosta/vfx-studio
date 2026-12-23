@@ -5,13 +5,13 @@ import { PlaybackController } from './editor/playback';
 import { EditorStore } from './editor/store';
 import './editor/styles.css';
 import { AssetImages } from './persistence/assetImages';
-import { PRESETS } from './presets/presets';
+import { FIRST_PRESETS } from './presets/first';
 import type { PreviewRenderer } from './renderer/previewRenderer';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Elemento root ausente.');
 
-const initial = { ...PRESETS[0]!.project, projectId: crypto.randomUUID() };
+const initial = { ...FIRST_PRESETS[0]!.project, projectId: crypto.randomUUID() };
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const images = new AssetImages(); // the first preset has none to decode
 const store = new EditorStore(initial);

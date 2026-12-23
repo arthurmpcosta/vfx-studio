@@ -1,12 +1,13 @@
 import type { ValidationIssue } from '../model/fields';
-import type {
-  Asset,
-  EmitterProperties,
-  HaloProperties,
-  Layer,
-  LayerCommon,
-  Project,
-  SpriteProperties,
+import {
+  LIMITS,
+  type Asset,
+  type EmitterProperties,
+  type HaloProperties,
+  type Layer,
+  type LayerCommon,
+  type Project,
+  type SpriteProperties,
 } from '../model/project';
 import { validateProject, type ValidationResult } from '../model/validate';
 
@@ -25,6 +26,13 @@ export type Command =
     }
   /** Draws the new layer right above `aboveId`, or on top of all. */
   | { readonly type: 'addLayer'; readonly layer: Layer; readonly aboveId?: string }
+  /** Another effect on top of this one, all or nothing; `durationMs` is the least it needs. */
+  | {
+      readonly type: 'addEffect';
+      readonly layers: readonly Layer[];
+      readonly assets: readonly Asset[];
+      readonly durationMs: number;
+    }
   | { readonly type: 'removeLayer'; readonly layerId: string }
   /** `by` positions in drawing order: positive moves it towards the top. */
   | { readonly type: 'moveLayer'; readonly layerId: string; readonly by: number }
@@ -61,6 +69,13 @@ function edited(project: Project, command: Command): unknown {
       const below = layers.findIndex((layer) => layer.id === command.aboveId);
       return { ...project, layers: layers.toSpliced(below < 0 ? layers.length : below + 1, 0, command.layer) };
     }
+    case 'addEffect':
+      return {
+        ...project,
+        durationMs: Math.max(project.durationMs, command.durationMs),
+        assets: [...assets, ...command.assets],
+        layers: [...layers, ...command.layers],
+      };
     case 'removeLayer':
       return { ...project, layers: layers.filter((layer) => layer.id !== command.layerId) };
     case 'moveLayer': {
@@ -99,6 +114,12 @@ function editedAsset(project: Project, assetId: string, patch: AssetPatch): unkn
 function refusal(project: Project, command: Command): ValidationIssue | null {
   if (command.type === 'removeLayer' && project.layers.length === 1) {
     return { path: 'layers', message: 'o projeto precisa de pelo menos uma camada' };
+  }
+  if (command.type === 'addEffect') {
+    const count = project.layers.length + command.layers.length;
+    if (count > LIMITS.layers) {
+      return { path: 'layers', message: `o projeto ficaria com ${count} camadas, e o limite é ${LIMITS.layers}` };
+    }
   }
   if (command.type === 'removeAsset') {
     const users = assetUsers(project, command.assetId);

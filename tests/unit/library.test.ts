@@ -1,10 +1,15 @@
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { layerAssetId } from '../../src/model/project';
+import { applyCommand } from '../../src/editor/commands';
+import { addEffectCommand } from '../../src/editor/composition';
+import { EditorStore } from '../../src/editor/store';
+import { layerAssetId, type Project } from '../../src/model/project';
 import { validateProject } from '../../src/model/validate';
 import { CATEGORIES, groupByFamily, searchPresets } from '../../src/presets/catalog';
 import { FIRST_PRESETS } from '../../src/presets/first';
 import { STARTER_LIBRARY } from '../../src/presets/library/index';
 import { PRESETS } from '../../src/presets/presets';
+import { THUMBNAIL_HASHES, thumbnailHash } from '../fixtures/libraryHashes';
 
 const ids = (query: string, category?: (typeof CATEGORIES)[number]) =>
   searchPresets(PRESETS, query, category).map((preset) => preset.id);
@@ -83,5 +88,67 @@ describe('search', () => {
   it('lists everything without a query and only one category when asked', () => {
     expect(ids('')).toHaveLength(PRESETS.length);
     expect(CATEGORIES.map((category) => ids('', category).length)).toEqual([8, 10, 6, 6]);
+  });
+});
+
+describe('thumbnails', () => {
+  it('are up to date with every preset (npm run gallery)', () => {
+    const hashes = JSON.parse(readFileSync(THUMBNAIL_HASHES, 'utf8'));
+    expect(hashes).toEqual(Object.fromEntries(PRESETS.map((preset) => [preset.id, thumbnailHash(preset)])));
+    expect(readdirSync('public/presets').sort()).toEqual(PRESETS.map(({ id }) => `${id}.webp`).sort());
+  });
+});
+
+describe('adding an effect to a project', () => {
+  const named = (id: string) => PRESETS.find((preset) => preset.id === id)!.project;
+  const added = (base: Project, source: Project) => {
+    const result = applyCommand(base, addEffectCommand(base, source));
+    if (!result.ok) throw new Error(JSON.stringify(result.issues));
+    return result.project;
+  };
+
+  it('keeps what was there and copies the rest under new IDs', () => {
+    const base = named('corte-rapido');
+    const source = named('faiscas-de-metal');
+    const project = added(base, source);
+    expect(project.layers.slice(0, base.layers.length)).toEqual(base.layers);
+    expect(project).toMatchObject({ projectId: base.projectId, seed: base.seed, canvas: base.canvas });
+    expect(project.durationMs).toBe(source.durationMs); // the longer of the two
+    const copies = project.layers.slice(base.layers.length);
+    expect(copies.map((layer) => ({ ...layer.properties, assetId: null }))).toEqual(
+      source.layers.map((layer) => ({ ...layer.properties, assetId: null })),
+    );
+    for (const layer of copies) expect(source.layers.map(({ id }) => id)).not.toContain(layer.id);
+    // Each copy still shows the image it showed before.
+    const data = (from: Project, id: string | null) => from.assets.find((asset) => asset.id === id)?.data;
+    copies.forEach((layer, i) => {
+      expect(data(project, layerAssetId(layer))).toBe(data(source, layerAssetId(source.layers[i]!)));
+    });
+  });
+
+  it('shares images, and names layers without repetition', () => {
+    const base = named('impacto-leve');
+    const twice = added(base, base);
+    expect(twice.assets).toEqual(base.assets);
+    expect(new Set(twice.layers.map((layer) => layer.name)).size).toBe(twice.layers.length);
+    const sharper = { ...base, assets: base.assets.map((asset) => ({ ...asset, filter: 'nearest' as const })) };
+    expect(added(base, sharper).assets).toHaveLength(base.assets.length * 2); // another setting, another image
+  });
+
+  it('is refused as a whole beyond the layer limit', () => {
+    const base = named('onda-carregada');
+    expect(applyCommand(base, addEffectCommand(base, base))).toEqual({
+      ok: false,
+      issues: [{ path: 'layers', message: 'o projeto ficaria com 24 camadas, e o limite é 16' }],
+    });
+  });
+
+  it('is a single step in the history', () => {
+    const base = named('impacto-leve');
+    const store = new EditorStore(base);
+    store.dispatch(addEffectCommand(base, named('ricochete')));
+    expect(store.getState().selectedLayerId).toBe(store.getState().project.layers.at(-1)!.id);
+    store.undo();
+    expect(store.getState()).toMatchObject({ project: base, canUndo: false, dirty: false });
   });
 });

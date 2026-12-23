@@ -60,9 +60,7 @@ button.danger { border-color: var(--danger); color: var(--danger); }
 .sidebar .hint { margin-bottom: 8px; }
 .sidebar li { margin-bottom: 6px; }
 .sidebar li button { display: grid; text-align: left; overflow-wrap: anywhere; }
-.presets { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
-.presets li { display: grid; margin: 0; }
-.presets li button { padding: 4px 8px; font-size: 12px; align-content: center; }
+.presets { margin-bottom: 8px; }
 .sidebar li span, .sidebar small { color: var(--muted); }
 .wrap { flex-wrap: wrap; margin: 8px 0; }
 .wrap button { padding-inline: 8px; }
@@ -183,3 +181,37 @@ dialog.export > .export-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; 
 .export-summary { display: grid; gap: 4px; min-height: 38px; }
 .export-progress { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-variant-numeric: tabular-nums; }
 .export-progress progress { flex: 1; accent-color: var(--accent); }
+
+dialog.library { width: min(1180px, 96vw); max-width: none; height: min(820px, 94vh); max-height: 94vh; overflow: hidden; }
+dialog.library[open] { display: flex; flex-direction: column; gap: 12px; }
+.library-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.library-head h2 { margin: 0; }
+.library-head input { flex: 1 1 220px; min-height: 28px; padding: 4px 10px; font: inherit; color: inherit; background: var(--raised); border: 1px solid var(--line); border-radius: 4px; }
+.library-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; }
+.library-list { overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding: 2px; }
+.library-list section + section { margin-top: 20px; }
+.library h3, .library h4 { margin: 0; font-size: 14px; }
+.library h4 { font-size: 13px; }
+.library-list h3 { margin-bottom: 8px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+.library-list h4 { margin-bottom: 6px; color: var(--muted); font-weight: 600; }
+.library-families { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px 20px; }
+.library-families ul { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.library-families li { display: grid; }
+.library-card { display: grid; align-content: start; gap: 2px; padding: 4px 4px 8px; text-align: left; }
+.library-card img { width: 100%; height: auto; margin-bottom: 4px; border-radius: 3px; background: #07090c; }
+.library-card strong { padding: 0 4px; line-height: 1.25; overflow-wrap: anywhere; }
+.library-card span { padding: 0 4px; font-size: 12px; }
+.library-empty { display: grid; justify-items: start; gap: 12px; padding: 24px 4px; }
+.library-details { min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+.library-preview .preview-host { height: 260px; border: 1px solid var(--line); border-radius: 4px; }
+.library-preview .preview-host img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #07090c; }
+.library-preview-tools { display: flex; justify-content: space-between; margin-top: 8px; }
+.library-text { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; align-content: start; gap: 8px; padding-right: 4px; }
+.library-text h3 { font-size: 16px; }
+.library-text h3 span { font-size: 13px; font-weight: normal; }
+.library-text summary { cursor: pointer; font-weight: 600; }
+.library-text ol { margin: 6px 0 0; padding-left: 24px; }
+.library-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.library-tags button { min-height: 24px; padding: 1px 8px; font-size: 12px; }
+dialog.library .dialog-actions { margin-top: 0; }
+@media (max-height: 700px) { .library-preview .preview-host { height: 180px; } }

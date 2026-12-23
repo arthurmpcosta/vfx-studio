@@ -1,12 +1,23 @@
-import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
 import { Simulation } from '../../src/core/simulation/simulation';
 import type { Project } from '../../src/model/project';
 import { readZip } from '../../src/persistence/zip';
-import { PRESETS } from '../../src/presets/presets';
+import { FIRST_PRESETS } from '../../src/presets/first';
 import { emitterLayer, fade, haloLayer, line, project, sheetAsset, spriteLayer } from '../fixtures/projects';
 import { decodePng, type DecodedPng } from '../fixtures/png';
-import { currentProject, expect, goToStep, openEditor, openProject, test } from './support';
+import {
+  BACKDROPS,
+  currentProject,
+  difference,
+  expect,
+  goToStep,
+  openEditor,
+  openPreset,
+  openProject,
+  previewPixels,
+  runExport,
+  test,
+} from './support';
 
 const dialog = (page: Page) => page.getByRole('dialog');
 const button = (page: Page, name: string) => dialog(page).getByRole('button', { name, exact: true });
@@ -25,54 +36,10 @@ async function fill(page: Page, label: string, value: string): Promise<void> {
   await page.keyboard.press('Enter');
 }
 
-async function runExport(page: Page): Promise<{ name: string; bytes: Buffer }> {
-  const [download] = await Promise.all([
-    page.waitForEvent('download'),
-    (async () => {
-      await button(page, 'Exportar').click();
-      // Long exports outlive the click: the browser then needs another one to save.
-      const save = dialog(page).getByRole('button', { name: /Salvar arquivo/ });
-      const done = dialog(page).getByText(/^Download de/);
-      await expect(save.or(done)).toBeVisible();
-      if (await save.isVisible()) await save.click();
-    })(),
-  ]);
-  return { name: download.suggestedFilename(), bytes: await readFile(await download.path()) };
-}
-
 async function unzip(bytes: Buffer) {
   const files = await readZip(new Uint8Array(bytes), { entries: 5000, totalBytes: 1e9 });
   const json = [...files.keys()].find((name) => name.endsWith('.json'))!;
   return { files, metadata: JSON.parse(new TextDecoder().decode(files.get(json))) };
-}
-
-/** What the preview shows, read back from the GPU, over one of its plain backdrops. */
-async function previewPixels(page: Page, background: 'dark' | 'light'): Promise<Buffer> {
-  await page.getByLabel('Preview', { exact: true }).getByLabel('Fundo').selectOption(background);
-  const pixels = await page.evaluate(async () => {
-    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
-    const { pixels: bytes } = window.__VFX_DEBUG__.renderer!.readPixels()!;
-    let text = ''; // base64: a list of a million numbers would take seconds to arrive
-    for (let i = 0; i < bytes.length; i += 0x8000) text += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-    return btoa(text);
-  });
-  return Buffer.from(pixels, 'base64');
-}
-
-const BACKDROPS = { dark: [0x07, 0x09, 0x0c], light: [0xd9, 0xdd, 0xe2] } as const;
-
-/** Largest difference per channel after drawing the image over a backdrop, as an engine would. */
-function difference(image: DecodedPng, blend: 'normal' | 'add', background: 'dark' | 'light', shown: Buffer): number {
-  let largest = 0;
-  for (let i = 0; i < image.rgba.length; i += 4) {
-    const alpha = image.rgba[i + 3]! / 255;
-    for (let c = 0; c < 3; c++) {
-      const base = BACKDROPS[background][c]! * (blend === 'add' ? 1 : 1 - alpha);
-      const result = Math.min(255, image.rgba[i + c]! * alpha + base);
-      largest = Math.max(largest, Math.abs(result - shown[i + c]!));
-    }
-  }
-  return Math.round(largest);
 }
 
 test.beforeEach(async ({ page }) => {
@@ -119,8 +86,7 @@ test('exports the instant on screen as a transparent PNG equal to the preview', 
 test('presets exported over the preview colour match the preview exactly', async ({ page }) => {
   await openEditor(page);
   for (const name of ['Reator de plasma', 'Chama arcana']) {
-    await page.getByRole('button', { name, exact: true }).click();
-    await expect(page.getByTestId('project-name')).toHaveText(name);
+    await openPreset(page, name);
     await goToStep(page, 150);
     const shown = await previewPixels(page, 'dark');
     await openExport(page, 'Quadro atual');
@@ -405,9 +371,8 @@ test('transparency repeats pure effects with the recommended blend, and mixed on
     await openProject(page, source);
     await measure(name, 40);
   }
-  for (const { name } of PRESETS) {
-    await page.getByRole('button', { name, exact: true }).click();
-    await expect(page.getByTestId('project-name')).toHaveText(name);
+  for (const { name } of FIRST_PRESETS) {
+    await openPreset(page, name);
     await measure(name, name === 'Impacto' || name === 'Explosão energética' ? 30 : 150);
   }
   info.annotations.push({ type: 'largest difference, 0–255', description: JSON.stringify(report) });

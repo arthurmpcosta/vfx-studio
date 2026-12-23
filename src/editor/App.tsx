@@ -7,8 +7,8 @@ import { looksLikeZip } from '../persistence/zip';
 import type { ValidationIssue } from '../model/fields';
 import type { OpenResult } from '../model/migrate';
 import type { AssetImages } from '../persistence/assetImages';
+import type { Preset } from '../presets/catalog';
 import { BLANK } from '../presets/first';
-import { PRESETS } from '../presets/presets';
 import type { ExportSettings } from '../export/plan';
 import type { PreviewRenderer } from '../renderer/previewRenderer';
 import { AssetsPanel } from './components/AssetsPanel';
@@ -18,10 +18,11 @@ import { defaultSettings, ExportDialog } from './components/ExportDialog';
 import { applyPendingText } from './components/fields';
 import { Inspector } from './components/Inspector';
 import { LayersPanel } from './components/LayersPanel';
+import type { LibraryDialog } from './components/LibraryDialog';
 import { PreviewPanel } from './components/PreviewPanel';
 import { Timeline } from './components/Timeline';
 import { TransportBar } from './components/TransportBar';
-import { createLayer } from './composition';
+import { addEffectCommand, createLayer } from './composition';
 import { importImage } from './importImage';
 import type { PlaybackController } from './playback';
 import { shortcutFor } from './shortcuts';
@@ -42,6 +43,12 @@ interface Exporting {
   readonly step: number;
   readonly resume: boolean;
   readonly settings: ExportSettings;
+}
+
+/** The open library. Its code comes with the images of the presets, so it loads on demand. */
+interface Browsing {
+  readonly Dialog: typeof LibraryDialog;
+  readonly resume: boolean;
 }
 
 /** A project ready to be shown, with an optional remark for the user. */
@@ -110,11 +117,13 @@ export function App(props: {
   );
   const [replacement, setReplacement] = useState<Opened | null>(null);
   const [exporting, setExporting] = useState<Exporting | null>(null);
+  const [browsing, setBrowsing] = useState<Browsing | null>(null);
   /** Settings of the last export, offered again for the same project. */
   const lastExport = useRef<Exporting | null>(null);
 
   const load = ({ project, note }: Opened) => {
     setReplacement(null);
+    setBrowsing(null);
     setNotice(note ? { tone: 'info', message: note } : null);
     store.load(project);
     images.keepOnly([...project.assets, ...(store.getState().reference?.project.assets ?? [])]);
@@ -129,6 +138,41 @@ export function App(props: {
   const openPreset = async (preset: Project) => {
     await images.load(preset.assets);
     requestLoad({ project: { ...preset, projectId: crypto.randomUUID() } });
+  };
+
+  const openLibrary = async () => {
+    applyPendingText();
+    try {
+      const { LibraryDialog: Dialog } = await import('./components/LibraryDialog');
+      const resume = playback.getState().playing;
+      playback.pause();
+      setBrowsing({ Dialog, resume });
+    } catch (error) {
+      console.error('Falha ao carregar a biblioteca', error);
+      setNotice({ tone: 'error', message: t.libraryFailed });
+    }
+  };
+
+  const closeLibrary = () => {
+    if (browsing?.resume) playback.play();
+    setBrowsing(null);
+  };
+
+  /** Adds a preset to the open project as a single edit, or tells why it does not fit. */
+  const addPreset = async ({ name, project: preset }: Preset): Promise<string | null> => {
+    await images.load(preset.assets);
+    const before = store.getState().project;
+    const issues = store.dispatch(addEffectCommand(before, preset));
+    if (issues.length > 0) return issues.map((issue) => issue.message).join('; ');
+    const { canvas, durationMs } = store.getState().project;
+    const details: string[] = [];
+    if (durationMs > before.durationMs) details.push(t.library.extended(String(durationMs / 1000).replace('.', ',')));
+    if (preset.canvas.width > canvas.width || preset.canvas.height > canvas.height) {
+      details.push(t.library.cropped(preset.canvas.width, preset.canvas.height));
+    }
+    setNotice({ tone: 'info', message: t.library.added(name, preset.layers.length), details });
+    closeLibrary();
+    return null;
   };
 
   const reject = (name: string, issues: readonly ValidationIssue[]) => {
@@ -252,7 +296,7 @@ export function App(props: {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      const shortcut = replacement || exporting ? null : shortcutFor(event);
+      const shortcut = replacement || exporting || browsing ? null : shortcutFor(event);
       if (!shortcut) return;
       event.preventDefault();
       switch (shortcut) {
@@ -338,15 +382,14 @@ export function App(props: {
       <aside className="panel sidebar">
         <details open>
           <summary>{t.presets}</summary>
-          <ul className="presets">
-            {[...PRESETS, BLANK].map((preset) => (
-              <li key={preset.id}>
-                <button type="button" title={preset.description} onClick={() => void openPreset(preset.project)}>
-                  {preset.name}
-                </button>
-              </li>
-            ))}
-          </ul>
+          <div className="group presets">
+            <button type="button" title={t.libraryOpenHint} onClick={() => void openLibrary()}>
+              {t.libraryOpen}
+            </button>
+            <button type="button" title={BLANK.description} onClick={() => void openPreset(BLANK.project)}>
+              {BLANK.name}
+            </button>
+          </div>
         </details>
         <LayersPanel state={state} store={store} run={run} onAddSprite={() => chooseImage(true)} />
         <AssetsPanel state={state} store={store} run={run} onImport={() => chooseImage(false)} />
@@ -380,7 +423,7 @@ export function App(props: {
         <div className={`notice ${notice.tone}`} role={notice.tone === 'error' ? 'alert' : 'status'}>
           <div>
             <p>{notice.message}</p>
-            {notice.details && (
+            {notice.details && notice.details.length > 0 && (
               <ul>
                 {notice.details.map((detail) => (
                   <li key={detail}>{detail}</li>
@@ -401,6 +444,14 @@ export function App(props: {
           settings={exporting.settings}
           onSettings={(settings) => setExporting({ ...exporting, settings })}
           onClose={closeExport}
+        />
+      )}
+      {browsing && (
+        <browsing.Dialog
+          reducedMotion={reducedMotion}
+          onOpen={(preset) => void openPreset(preset.project)}
+          onAdd={addPreset}
+          onClose={closeLibrary}
         />
       )}
       {replacement && (

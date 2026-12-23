@@ -17,10 +17,13 @@ export class AssetImages {
         try {
           const file = new Blob([bytesFromBase64(data)], { type: 'image/png' });
           // Keep the exact values of the file: no colour profile conversion.
-          this.images.set(
-            data,
-            await createImageBitmap(file, { premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none' }),
-          );
+          const image = await createImageBitmap(file, {
+            premultiplyAlpha: 'premultiply',
+            colorSpaceConversion: 'none',
+          });
+          // Another request may have decoded the same file meanwhile.
+          if (this.images.has(data)) image.close();
+          else this.images.set(data, image);
         } catch (cause) {
           throw new Error(`a imagem “${name}” está corrompida`, { cause });
         }

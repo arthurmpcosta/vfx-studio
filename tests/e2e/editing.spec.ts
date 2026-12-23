@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
-import { currentProject, expect, goToStep, openEditor, openText, readEffect, selectLayer, test } from './support';
+import { currentProject, expect, goToStep, openEditor, openPreset, openText, readEffect, selectLayer, test } from './support';
 import { packProject, unpackProject } from '../../src/persistence/projectPackage';
 
 const dirty = (page: Page) => page.getByTestId('dirty');
@@ -139,8 +139,7 @@ test('saves by download and reopens an equivalent project', async ({ page }) => 
   expect(JSON.parse(text)).toEqual(saved);
   await expect(dirty(page)).toHaveText('Sem alterações pendentes');
 
-  await page.getByRole('button', { name: 'Impacto', exact: true }).click();
-  await expect(page.getByTestId('project-name')).toHaveText('Impacto');
+  await openPreset(page, 'Impacto');
   await openText(page, 'plasma.vfx.json', text);
   await expect(page.getByTestId('project-name')).toHaveText('Plasma');
   expect(await currentProject(page)).toEqual(saved);
@@ -151,7 +150,7 @@ test('saves by download and reopens an equivalent project', async ({ page }) => 
 test('saves a package by download and reopens it, for the project and for B', async ({ page }) => {
   await page.addInitScript(() => Reflect.deleteProperty(window, 'showSaveFilePicker'));
   await openEditor(page);
-  await page.getByRole('button', { name: 'Chama arcana', exact: true }).click();
+  await openPreset(page, 'Chama arcana');
   await selectLayer(page, 'Chama');
   await page.getByLabel('Nome da camada').fill('Chama alterada');
   await page.keyboard.press('Enter');
@@ -167,8 +166,7 @@ test('saves a package by download and reopens it, for the project and for B', as
   const bytes = await readFile(await download.path());
   await expect(dirty(page)).toHaveText('Sem alterações pendentes');
 
-  await page.getByRole('button', { name: 'Impacto', exact: true }).click();
-  await expect(page.getByTestId('project-name')).toHaveText('Impacto');
+  await openPreset(page, 'Impacto');
   // The content decides the format, not the name.
   const file = { name: 'renomeado.zip', mimeType: 'application/zip', buffer: bytes };
   await page.getByTestId('reference-input').setInputFiles(file);
@@ -262,7 +260,7 @@ test('asks before discarding unsaved changes', async ({ page }) => {
   await openEditor(page);
   await page.getByLabel('Nome da camada').fill('Minha aura');
   await page.keyboard.press('Enter');
-  const preset = page.getByRole('button', { name: 'Impacto', exact: true });
+  const preset = page.getByRole('button', { name: 'Em branco' });
   await preset.click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toContainText('Descartar alterações não salvas?');
@@ -271,6 +269,6 @@ test('asks before discarding unsaved changes', async ({ page }) => {
   await expect(page.getByLabel('Nome da camada')).toHaveValue('Minha aura');
   await preset.click();
   await dialog.getByRole('button', { name: 'Descartar e abrir' }).click();
-  await expect(page.getByTestId('project-name')).toHaveText('Impacto');
+  await expect(page.getByTestId('project-name')).toHaveText('Novo efeito');
   await expect(dirty(page)).toHaveText('Sem alterações pendentes');
 });

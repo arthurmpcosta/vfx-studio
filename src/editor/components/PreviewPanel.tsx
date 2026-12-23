@@ -22,7 +22,7 @@ interface Size {
 }
 
 /** Whole multiples keep pixels uniform; only shrinking uses fractional zoom. */
-function fitZoom(host: Size, canvas: Size): number {
+export function fitZoom(host: Size, canvas: Size): number {
   const zoom = Math.min(host.width / canvas.width, host.height / canvas.height);
   return zoom >= 1 ? Math.floor(zoom) : Math.max(0.05, zoom);
 }

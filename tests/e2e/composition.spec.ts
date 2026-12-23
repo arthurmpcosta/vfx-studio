@@ -7,6 +7,7 @@ import {
   goToStep,
   openEditor,
   openGroup,
+  openPreset,
   openProject,
   openText,
   readEffect,
@@ -69,7 +70,7 @@ test('builds, saves and reopens a composition from a blank project', async ({ pa
   const image = await readEffect(page);
   const [download] = await Promise.all([page.waitForEvent('download'), button(page, 'Salvar JSON').click()]);
   const text = await readFile(await download.path(), 'utf8');
-  await button(page, 'Plasma').click();
+  await openPreset(page, 'Plasma');
   await openText(page, 'composicao.json', text);
   await expect(page.getByRole('list', { name: 'Recursos' })).toContainText('cores');
   expect(await currentProject(page)).toEqual(composed);
@@ -79,7 +80,7 @@ test('builds, saves and reopens a composition from a blank project', async ({ pa
 
 test('hides, duplicates, reorders and removes layers, and undoes it all', async ({ page }) => {
   await openEditor(page);
-  await button(page, 'Reator de plasma').click();
+  await openPreset(page, 'Reator de plasma');
   await goToStep(page, 200);
   const original = await currentProject(page);
   const before = await readEffect(page);
@@ -314,7 +315,7 @@ test('opens V0.1A files and says they were converted', async ({ page }) => {
   expect((await currentProject(page)).schemaVersion).toBe(2);
   await goToStep(page, 14);
   const migrated = await readEffect(page);
-  await button(page, 'Impacto').click();
+  await openPreset(page, 'Impacto');
   await goToStep(page, 14);
   expect((await readEffect(page)).hash).toBe(migrated.hash);
 });
@@ -386,8 +387,7 @@ test('images do not accumulate on the GPU and survive a lost context', async ({ 
   await openEditor(page);
   const visit = async () => {
     for (const name of ['Chama arcana', 'Explosão energética', 'Reator de plasma', 'Chama arcana']) {
-      await button(page, name).click();
-      await expect(page.getByTestId('project-name')).toHaveText(name);
+      await openPreset(page, name);
       await goToStep(page, 100);
     }
     return rendererStats(page);

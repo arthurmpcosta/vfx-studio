@@ -1,8 +1,10 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test as base, type Page } from '@playwright/test';
 import type { PlaybackController } from '../../src/editor/playback';
 import type { EditorStore } from '../../src/editor/store';
 import type { Project } from '../../src/model/project';
 import { serializeProject } from '../../src/persistence/projectJson';
+import type { DecodedPng } from '../fixtures/png';
 import type { PreviewRenderer } from '../../src/renderer/previewRenderer';
 
 declare global {
@@ -44,6 +46,21 @@ export async function openText(page: Page, name: string, text: string): Promise<
 export async function openProject(page: Page, source: Project): Promise<void> {
   await openText(page, 'fixture.json', serializeProject(source));
   await expect(page.getByTestId('project-name')).toHaveText(source.metadata.name);
+}
+
+/** Opens the library and chooses an entry, leaving the window open. */
+export async function chooseInLibrary(page: Page, name: string): Promise<void> {
+  await page.getByRole('button', { name: 'Biblioteca…' }).click();
+  await page.locator('.library-card').filter({ has: page.getByText(name, { exact: true }) }).click();
+  await expect(page.getByTestId('library-name')).toContainText(name);
+}
+
+/** Opens a preset when there is nothing to discard. */
+export async function openPreset(page: Page, name: string): Promise<void> {
+  await chooseInLibrary(page, name);
+  await page.getByRole('button', { name: 'Abrir preset' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByTestId('project-name')).toHaveText(name);
 }
 
 export async function selectLayer(page: Page, name: string): Promise<void> {
@@ -96,6 +113,52 @@ export async function readEffect(page: Page): Promise<PixelSummary> {
       centre: Array.from(pixels.slice(middle, middle + 3)),
     };
   });
+}
+
+/** Runs the open export dialog and returns the file, which Chrome and Edge download. */
+export async function runExport(page: Page): Promise<{ name: string; bytes: Buffer }> {
+  const dialog = page.getByRole('dialog');
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    (async () => {
+      await dialog.getByRole('button', { name: 'Exportar', exact: true }).click();
+      // Long exports outlive the click: the browser then needs another one to save.
+      const save = dialog.getByRole('button', { name: /Salvar arquivo/ });
+      const done = dialog.getByText(/^Download de/);
+      await expect(save.or(done)).toBeVisible();
+      if (await save.isVisible()) await save.click();
+    })(),
+  ]);
+  return { name: download.suggestedFilename(), bytes: await readFile(await download.path()) };
+}
+
+/** What the preview shows, read back from the GPU, over one of its plain backdrops. */
+export async function previewPixels(page: Page, background: 'dark' | 'light'): Promise<Buffer> {
+  await page.getByLabel('Preview', { exact: true }).getByLabel('Fundo').selectOption(background);
+  const pixels = await page.evaluate(async () => {
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    const { pixels: bytes } = window.__VFX_DEBUG__.renderer!.readPixels()!;
+    let text = ''; // base64: a list of a million numbers would take seconds to arrive
+    for (let i = 0; i < bytes.length; i += 0x8000) text += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return btoa(text);
+  });
+  return Buffer.from(pixels, 'base64');
+}
+
+export const BACKDROPS = { dark: [0x07, 0x09, 0x0c], light: [0xd9, 0xdd, 0xe2] } as const;
+
+/** Largest difference per channel after drawing the image over a backdrop, as an engine would. */
+export function difference(image: DecodedPng, blend: 'normal' | 'add', background: 'dark' | 'light', shown: Buffer): number {
+  let largest = 0;
+  for (let i = 0; i < image.rgba.length; i += 4) {
+    const alpha = image.rgba[i + 3]! / 255;
+    for (let c = 0; c < 3; c++) {
+      const base = BACKDROPS[background][c]! * (blend === 'add' ? 1 : 1 - alpha);
+      const result = Math.min(255, image.rgba[i + c]! * alpha + base);
+      largest = Math.max(largest, Math.abs(result - shown[i + c]!));
+    }
+  }
+  return Math.round(largest);
 }
 
 export function currentProject(page: Page) {
