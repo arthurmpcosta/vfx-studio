@@ -337,6 +337,44 @@ test('saves through the native dialog; cancelling it keeps the result', async ({
   expect(size).toBeGreaterThan(1000);
 });
 
+/** The way out that docs/guia-exportacao.md suggests for mixed effects. */
+test('a mixed effect exported in two parts repeats the preview over any background', async ({ page }, info) => {
+  const layers = (show: 'all' | 'normal' | 'add') =>
+    (['normal', 'add'] as const).map((blend) =>
+      emitterLayer(
+        { ratePerSecond: 300, spreadDeg: 360, sizeOverLife: line(14, 4), colorOverLife: fade('#ffcc66', '#3366ff'), opacityOverLife: line(0.8, 0.1) },
+        { id: `fagulhas-${blend}`, blend, durationMs: 500, visible: show === 'all' || show === blend },
+      ),
+    );
+  const part = (show: 'all' | 'normal' | 'add') => effect({ metadata: { name: show, author: '' }, assets: [], layers: layers(show) });
+  await openEditor(page);
+  await openProject(page, part('all'));
+  await goToStep(page, 40);
+  const shown = { dark: await previewPixels(page, 'dark'), light: await previewPixels(page, 'light') };
+  const images: DecodedPng[] = [];
+  for (const show of ['normal', 'add'] as const) {
+    await openProject(page, part(show));
+    await goToStep(page, 40);
+    await openExport(page, 'Quadro atual');
+    images.push(decodePng((await runExport(page)).bytes));
+    await button(page, 'Fechar').click();
+  }
+  const [covering, glowing] = images as [DecodedPng, DecodedPng];
+  for (const background of ['dark', 'light'] as const) {
+    let largest = 0;
+    for (let i = 0; i < covering.rgba.length; i += 4) {
+      const [under, over] = [covering.rgba[i + 3]! / 255, glowing.rgba[i + 3]! / 255];
+      for (let c = 0; c < 3; c++) {
+        const base = covering.rgba[i + c]! * under + BACKDROPS[background][c]! * (1 - under);
+        const result = Math.min(255, base + glowing.rgba[i + c]! * over);
+        largest = Math.max(largest, Math.abs(result - shown[background][i + c]!));
+      }
+    }
+    info.annotations.push({ type: `largest difference over ${background}`, description: largest.toFixed(1) });
+    expect(largest).toBeLessThanOrEqual(4);
+  }
+});
+
 /** The investigation reported in docs/guia-exportacao.md. */
 test('transparency repeats pure effects with the recommended blend, and mixed ones only in part', async ({ page }, info) => {
   const sparks = (blend: 'normal' | 'add') =>
