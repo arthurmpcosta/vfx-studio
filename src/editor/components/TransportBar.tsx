@@ -1,22 +1,25 @@
 import { useSyncExternalStore } from 'react';
 import type { PlaybackController } from '../playback';
 import { t } from '../strings';
-
-function seconds(ms: number): string {
-  return (ms / 1000).toFixed(3).replace('.', ',');
-}
+import { seconds } from './Timeline';
 
 /** The only component that follows playback, at the controller's throttled rate. */
 export function TransportBar({ playback }: { playback: PlaybackController }) {
   const state = useSyncExternalStore(playback.subscribe, playback.getState);
   return (
-    <section className="panel transport" aria-label={t.transport}>
+    <section className="transport" aria-label={t.transport}>
       <div className="group">
         <button type="button" className="primary" onClick={() => playback.toggle()}>
           {state.playing ? t.pause : t.play}
         </button>
         <button type="button" onClick={() => playback.reset()}>
           {t.reset}
+        </button>
+        <button type="button" onClick={() => playback.stepBy(-10)} title={t.stepBackTen} aria-label={t.stepBackTen}>
+          −10
+        </button>
+        <button type="button" onClick={() => playback.stepBy(-1)} title={t.stepBack} aria-label={t.stepBack}>
+          −1
         </button>
         <button type="button" onClick={() => playback.stepBy(1)} title={t.step} aria-label={t.step}>
           +1
@@ -27,9 +30,8 @@ export function TransportBar({ playback }: { playback: PlaybackController }) {
       </div>
       <div className="time">
         <span data-testid="time">
-          {seconds(state.timeMs)} / {seconds(state.durationMs)} s
+          {seconds(state.timeMs, 3)} / {seconds(state.durationMs, 3)} s
         </span>
-        <progress aria-label={t.progress} max={state.durationSteps} value={state.step} />
         <span className="muted" data-testid="step">
           {t.stepOf(state.step, state.durationSteps)}
         </span>

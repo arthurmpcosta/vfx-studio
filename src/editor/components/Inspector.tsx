@@ -1,18 +1,21 @@
-import { useState } from 'react';
-import type { FieldTable, HexColor } from '../../model/fields';
+import { useState, type ReactNode } from 'react';
+import type { FieldTable, HexColor, ValidationIssue, ValueCurve } from '../../model/fields';
 import {
   CANVAS_FIELDS,
   EMITTER_FIELDS,
   HALO_FIELDS,
   LAYER_FIELDS,
   PROJECT_FIELDS,
+  SPRITE_FIELDS,
   type EmitterProperties,
   type HaloProperties,
   type Layer,
   type Project,
+  type SpriteProperties,
 } from '../../model/project';
 import type { EditorState, EditorStore } from '../store';
-import { EMITTER_TEXT, HALO_TEXT, LAYER_TEXT, t, type FieldText } from '../strings';
+import { EMITTER_TEXT, HALO_TEXT, LAYER_TEXT, SPRITE_TEXT, t, type FieldText } from '../strings';
+import { CurveField } from './CurveField';
 import {
   CheckField,
   ColorField,
@@ -22,6 +25,7 @@ import {
   type GestureHandlers,
   type SliderRange,
 } from './fields';
+import { RampField } from './RampField';
 
 type Tab = 'basic' | 'advanced' | 'project';
 const TABS: readonly Tab[] = ['basic', 'advanced', 'project'];
@@ -30,6 +34,9 @@ const TABS: readonly Tab[] = ['basic', 'advanced', 'project'];
 const SLIDERS: Readonly<Record<string, SliderRange>> = {
   x: { min: -256, max: 256, step: 1 },
   y: { min: -256, max: 256, step: 1 },
+  rotationDeg: { min: -180, max: 180, step: 1 },
+  scaleX: { min: -4, max: 4, step: 0.05 },
+  scaleY: { min: -4, max: 4, step: 0.05 },
   startMs: { min: 0, max: 6000, step: 10 },
   durationMs: { min: 10, max: 6000, step: 10 },
   ratePerSecond: { min: 0, max: 500, step: 1 },
@@ -42,8 +49,16 @@ const SLIDERS: Readonly<Record<string, SliderRange>> = {
   spreadDeg: { min: 0, max: 360, step: 1 },
   accelXPxPerS2: { min: -1500, max: 1500, step: 10 },
   accelYPxPerS2: { min: -1500, max: 1500, step: 10 },
-  sizeStartPx: { min: 0, max: 200, step: 1 },
-  sizeEndPx: { min: 0, max: 400, step: 1 },
+  framesPerSecond: { min: 0, max: 60, step: 1 },
+  rotationVariationDeg: { min: 0, max: 360, step: 1 },
+  spinDegPerS: { min: -720, max: 720, step: 5 },
+  spinVariation: { min: 0, max: 2, step: 0.01 },
+  sizeOverLife: { min: 0, max: 200, step: 1 },
+  trailMs: { min: 20, max: 1000, step: 10 },
+  trailLengthPx: { min: 1, max: 400, step: 1 },
+  trailWidth: { min: 0, max: 2, step: 0.01 },
+  firstFrame: { min: 0, max: 31, step: 1 },
+  lastFrame: { min: 0, max: 31, step: 1 },
   radiusStartPx: { min: 0, max: 300, step: 1 },
   radiusEndPx: { min: 0, max: 300, step: 1 },
   fadeInMs: { min: 0, max: 3000, step: 10 },
@@ -52,52 +67,91 @@ const SLIDERS: Readonly<Record<string, SliderRange>> = {
 };
 const UNIT_SLIDER: SliderRange = { min: 0, max: 1, step: 0.01 };
 
-type LayerKey = keyof typeof LAYER_TEXT;
-const LAYER_ADVANCED: readonly LayerKey[] = ['x', 'y', 'startMs', 'durationMs'];
+type Dispatched = readonly ValidationIssue[];
+type AnyProperties = EmitterProperties | HaloProperties | SpriteProperties;
 
-function emitterKeys(tab: 'basic' | 'advanced', p: EmitterProperties): readonly (keyof EmitterProperties)[] {
-  return tab === 'basic'
-    ? [
-        'emissionMode',
-        p.emissionMode === 'burst' ? 'burstCount' : 'ratePerSecond',
-        'colorStart',
-        'speedPxPerS',
-        'lifeMs',
-        'spreadDeg',
-        'sizeStartPx',
-        'opacityStart',
-      ]
-    : [
-        'shape',
-        'directionDeg',
-        'accelXPxPerS2',
-        'accelYPxPerS2',
-        'spawnRadiusPx',
-        'maxParticles',
-        'sizeEndPx',
-        'colorEnd',
-        'opacityEnd',
-        'lifeVariation',
-        'speedVariation',
-        'sizeVariation',
-      ];
+const TABLES: Readonly<Record<Layer['type'], FieldTable>> = {
+  emitter: EMITTER_FIELDS,
+  halo: HALO_FIELDS,
+  sprite: SPRITE_FIELDS,
+};
+const TEXTS: Readonly<Record<Layer['type'], Readonly<Record<string, FieldText>>>> = {
+  emitter: EMITTER_TEXT,
+  halo: HALO_TEXT,
+  sprite: SPRITE_TEXT,
+};
+
+/** Main settings, in the order they are shown. */
+function basicKeys(layer: Layer): readonly string[] {
+  if (layer.type === 'halo') return ['opacity', 'color', 'radiusStartPx', 'radiusEndPx'];
+  if (layer.type === 'sprite') return ['assetId', 'opacity', 'tint', 'playback', 'framesPerSecond'];
+  const p = layer.properties;
+  return [
+    'shape',
+    ...(p.shape === 'image' ? ['assetId'] : []),
+    'emissionMode',
+    p.emissionMode === 'burst' ? 'burstCount' : 'ratePerSecond',
+    'colorOverLife',
+    'speedPxPerS',
+    'lifeMs',
+    'spreadDeg',
+    'sizeOverLife',
+    'opacityOverLife',
+  ];
 }
 
-function haloKeys(tab: 'basic' | 'advanced'): readonly (keyof HaloProperties)[] {
-  return tab === 'basic'
-    ? ['opacity', 'color', 'radiusStartPx', 'radiusEndPx']
-    : ['fadeInMs', 'fadeOutMs', 'pulseAmount', 'pulseHz'];
+type GroupId = keyof typeof t.groups;
+
+/** The remaining settings, by subject. */
+function advancedGroups(layer: Layer): readonly (readonly [GroupId, readonly string[]])[] {
+  if (layer.type === 'halo') return [['fades', ['fadeInMs', 'fadeOutMs', 'pulseAmount', 'pulseHz']]];
+  if (layer.type === 'sprite') {
+    return [['anim', ['firstFrame', 'lastFrame', 'anchorX', 'anchorY', 'fadeInMs', 'fadeOutMs']]];
+  }
+  const p = layer.properties;
+  return [
+    ['life', ['sizeOverLife', 'opacityOverLife', 'colorOverLife', 'lifeVariation', 'sizeVariation']],
+    [
+      'motion',
+      ['directionDeg', 'accelXPxPerS2', 'accelYPxPerS2', 'spawnRadiusPx', 'speedVariation', 'maxParticles'],
+    ],
+    ['trail', p.trailEnabled ? TRAIL_KEYS : TRAIL_KEYS.slice(0, 1)],
+    [
+      'look',
+      [
+        ...(p.shape === 'image' ? ['frameMode', ...(p.frameMode === 'fps' ? ['framesPerSecond'] : [])] : []),
+        'orientation',
+        'rotationDeg',
+        'rotationVariationDeg',
+        'spinDegPerS',
+        'spinVariation',
+      ],
+    ],
+  ];
 }
+
+const TRAIL_KEYS = [
+  'trailEnabled',
+  'trailMs',
+  'trailLengthPx',
+  'trailOpacity',
+  'trailWidth',
+  'trailTaper',
+  'trailFade',
+] as const;
+const TRANSFORM_KEYS = ['x', 'y', 'rotationDeg', 'scaleX', 'scaleY'] as const;
+const TIME_KEYS = ['startMs', 'durationMs'] as const;
 
 function PropertyField(props: {
   name: string;
   table: FieldTable;
   text: FieldText;
   value: unknown;
+  project: Project;
   gesture: GestureHandlers;
-  onApply: (value: unknown) => ReturnType<EditorStore['dispatch']>;
+  onApply: (value: unknown) => Dispatched;
 }) {
-  const { name, text, value, gesture, onApply } = props;
+  const { name, text, value, project, gesture, onApply } = props;
   const spec = props.table[name]!;
   switch (spec.kind) {
     case 'number':
@@ -114,54 +168,242 @@ function PropertyField(props: {
     case 'color':
       return <ColorField text={text} value={value as HexColor} gesture={gesture} onApply={onApply} />;
     case 'enum':
-      return <SelectField text={text} value={value as string} options={spec.values} onApply={onApply} />;
-    default:
+      return (
+        <SelectField
+          text={text}
+          value={value as string}
+          options={spec.values}
+          unavailable={name === 'shape' && project.assets.length === 0 ? ['image'] : []}
+          onApply={onApply}
+        />
+      );
+    case 'boolean':
+      return <CheckField label={text.label} checked={value as boolean} onApply={onApply} />;
+    case 'asset':
+      return (
+        <SelectField
+          text={text}
+          value={value as string}
+          options={project.assets.map((asset) => asset.id)}
+          labels={Object.fromEntries(project.assets.map((asset) => [asset.id, asset.name]))}
+          onApply={onApply}
+        />
+      );
+    case 'curve':
+      return (
+        <CurveField
+          text={text}
+          value={value as ValueCurve}
+          min={spec.min}
+          max={spec.max}
+          gesture={gesture}
+          onApply={onApply}
+        />
+      );
+    case 'ramp':
+      return <RampField text={text} value={value as EmitterProperties['colorOverLife']} gesture={gesture} onApply={onApply} />;
+    case 'text':
       return null;
   }
 }
 
-function LayerFields(props: { layer: Layer; tab: 'basic' | 'advanced'; store: EditorStore; gesture: GestureHandlers }) {
-  const { layer, tab, store, gesture } = props;
-  const layerId = layer.id;
-  const isEmitter = layer.type === 'emitter';
-  const propertyKeys: readonly string[] = isEmitter ? emitterKeys(tab, layer.properties) : haloKeys(tab);
-  const values = layer.properties as unknown as Record<string, unknown>;
-  const texts: Readonly<Record<string, FieldText>> = isEmitter ? EMITTER_TEXT : HALO_TEXT;
-  const commonKeys: readonly LayerKey[] = tab === 'basic' ? ['blend'] : LAYER_ADVANCED;
-
+/**
+ * The simple face of a curve. With two points, its start and end. With more, one
+ * control for the highest value that scales the whole curve and keeps its shape.
+ */
+function SimpleCurve(props: {
+  name: string;
+  text: FieldText;
+  value: ValueCurve;
+  min: number;
+  max: number;
+  gesture: GestureHandlers;
+  onApply: (value: ValueCurve) => Dispatched;
+}) {
+  const { name, text, value, min, max, gesture, onApply } = props;
+  const { keys, interpolation } = value;
+  const field = (label: string, shown: number, apply: (next: number) => ValueCurve['keys']) => (
+    <NumberField
+      text={{ ...text, label }}
+      value={shown}
+      spec={{ kind: 'number', min, max }}
+      slider={SLIDERS[name] ?? UNIT_SLIDER}
+      gesture={gesture}
+      onApply={(next) => onApply({ interpolation, keys: apply(next) })}
+    />
+  );
+  if (keys.length > 2) {
+    const peak = Math.max(...keys.map((key) => key.value));
+    const scaled = (next: number) =>
+      keys.map((key) => ({ ...key, value: peak > 0 ? Math.min(max, (key.value / peak) * next) : next }));
+    return field(t.peak(text.label), peak, scaled);
+  }
+  const [first, last] = [keys[0]!, keys[1]!];
   return (
-    // Keyed by layer so unfinished typing never leaks into another layer.
-    <div key={layerId} className="fields">
-      {tab === 'basic' && (
-        <TextField
-          label={t.layerName}
-          value={layer.name}
-          onApply={(name) => store.dispatch({ type: 'layer', layerId, patch: { name } })}
-        />
-      )}
-      {propertyKeys.map((key) => (
-        <PropertyField
+    <>
+      {field(text.label, first.value, (next) => [{ ...first, value: next }, last])}
+      {field(t.final(text.label), last.value, (next) => [first, { ...last, value: next }])}
+    </>
+  );
+}
+
+function Group(props: { title: string; open?: boolean; children: ReactNode }) {
+  return (
+    <details className="field-group" open={props.open}>
+      <summary>{props.title}</summary>
+      <div className="fields">{props.children}</div>
+    </details>
+  );
+}
+
+function LayerFields(props: {
+  layer: Layer;
+  project: Project;
+  tab: 'basic' | 'advanced';
+  store: EditorStore;
+  gesture: GestureHandlers;
+}) {
+  const { layer, project, tab, store, gesture } = props;
+  const layerId = layer.id;
+  const table = TABLES[layer.type];
+  const texts = TEXTS[layer.type];
+  const values = layer.properties as unknown as Record<string, unknown>;
+  const setProperties = (patch: Partial<AnyProperties>) => store.dispatch({ type: 'layerProperties', layerId, patch });
+  const setLayer = (patch: Partial<Layer>) => store.dispatch({ type: 'layer', layerId, patch });
+
+  const applyProperty = (key: string, value: unknown): Dispatched => {
+    if (key !== 'shape' || layer.type !== 'emitter') return setProperties({ [key]: value });
+    const shape = value as EmitterProperties['shape'];
+    const { shape: old, assetId } = layer.properties;
+    return setProperties({
+      shape,
+      // Sparks only make sense along their motion; other shapes start upright.
+      ...(shape === 'spark' && { orientation: 'velocity' }),
+      ...(old === 'spark' && shape !== 'spark' && { orientation: 'fixed' }),
+      ...(shape === 'image' && { assetId: assetId ?? project.assets[0]?.id ?? null }),
+    });
+  };
+
+  const property = (key: string) => (
+    <PropertyField
+      key={key}
+      name={key}
+      table={table}
+      text={texts[key]!}
+      value={values[key]}
+      project={project}
+      gesture={gesture}
+      onApply={(value) => applyProperty(key, value)}
+    />
+  );
+  const common = (key: keyof typeof LAYER_TEXT) => (
+    <PropertyField
+      key={`layer-${key}`}
+      name={key}
+      table={LAYER_FIELDS}
+      text={LAYER_TEXT[key]}
+      value={layer[key]}
+      project={project}
+      gesture={gesture}
+      onApply={(value) => setLayer({ [key]: value })}
+    />
+  );
+
+  const simple = (key: string) => {
+    const spec = table[key]!;
+    if (spec.kind === 'curve') {
+      return (
+        <SimpleCurve
           key={key}
           name={key}
-          table={isEmitter ? EMITTER_FIELDS : HALO_FIELDS}
           text={texts[key]!}
-          value={values[key]}
+          value={values[key] as ValueCurve}
+          min={spec.min}
+          max={spec.max}
           gesture={gesture}
-          onApply={(value) => store.dispatch({ type: 'layerProperties', layerId, patch: { [key]: value } })}
+          onApply={(value) => setProperties({ [key]: value })}
         />
+      );
+    }
+    if (spec.kind !== 'ramp') return property(key);
+    const ramp = values[key] as EmitterProperties['colorOverLife'];
+    const recolor = (index: number) => (color: HexColor) =>
+      setProperties({ [key]: { ...ramp, keys: ramp.keys.map((item, i) => (i === index ? { ...item, color } : item)) } });
+    const last = ramp.keys.length - 1;
+    const text = texts[key]!;
+    return [
+      <ColorField key={key} text={text} value={ramp.keys[0]!.color} gesture={gesture} onApply={recolor(0)} />,
+      <ColorField
+        key={`${key}-end`}
+        text={{ label: t.final(text.label) }}
+        value={ramp.keys[last]!.color}
+        gesture={gesture}
+        onApply={recolor(last)}
+      />,
+    ];
+  };
+
+  if (tab === 'basic') {
+    return (
+      <div className="fields">
+        <TextField label={t.layerName} value={layer.name} onApply={(name) => setLayer({ name })} />
+        {basicKeys(layer).map(simple)}
+        {layer.type === 'sprite' && <UniformScale layer={layer} gesture={gesture} onApply={setLayer} />}
+        {common('blend')}
+      </div>
+    );
+  }
+  return (
+    <div className="groups">
+      {advancedGroups(layer).map(([id, keys], index) => (
+        <Group key={id} title={t.groups[id]} open={index < 2}>
+          {id === 'life' && <p className="hint">{t.lifeHint}</p>}
+          {keys.map(property)}
+          {id === 'anim' && (
+            <div className="group">
+              <button type="button" onClick={() => setProperties({ anchorX: 0.5, anchorY: 0.5 })}>
+                {t.anchorCentre}
+              </button>
+              <button type="button" onClick={() => setProperties({ anchorX: 0.5, anchorY: 1 })}>
+                {t.anchorBase}
+              </button>
+            </div>
+          )}
+        </Group>
       ))}
-      {commonKeys.map((key) => (
-        <PropertyField
-          key={key}
-          name={key}
-          table={LAYER_FIELDS}
-          text={LAYER_TEXT[key]}
-          value={layer[key]}
-          gesture={gesture}
-          onApply={(value) => store.dispatch({ type: 'layer', layerId, patch: { [key]: value } })}
-        />
-      ))}
+      <Group title={t.groups.transform} open={layer.type !== 'emitter'}>
+        {TRANSFORM_KEYS.map(common)}
+      </Group>
+      <Group title={t.groups.time} open={layer.type !== 'emitter'}>
+        {TIME_KEYS.map(common)}
+      </Group>
     </div>
+  );
+}
+
+/** One control for both axes; keeps proportion and mirroring. */
+function UniformScale(props: {
+  layer: Layer;
+  gesture: GestureHandlers;
+  onApply: (patch: Pick<Layer, 'scaleX' | 'scaleY'>) => Dispatched;
+}) {
+  const { scaleX, scaleY } = props.layer;
+  const size = Math.max(Math.abs(scaleX), Math.abs(scaleY));
+  return (
+    <NumberField
+      text={{ label: t.scale, unit: '×' }}
+      value={size}
+      spec={{ kind: 'number', min: 0.01, max: LAYER_FIELDS.scaleX.max }}
+      slider={{ min: 0.1, max: 8, step: 0.1 }}
+      gesture={props.gesture}
+      onApply={(next) =>
+        props.onApply(
+          size === 0
+            ? { scaleX: next, scaleY: next }
+            : { scaleX: (scaleX / size) * next, scaleY: (scaleY / size) * next },
+        )
+      }
+    />
   );
 }
 
@@ -227,7 +469,8 @@ function ProjectFields({ project, store, gesture }: { project: Project; store: E
 
 export function Inspector({ state, store }: { state: EditorState; store: EditorStore }) {
   const [tab, setTab] = useState<Tab>('basic');
-  const layer = state.project.layers.find((item) => item.id === state.selectedLayerId)!;
+  const { project } = state;
+  const layer = project.layers.find((item) => item.id === state.selectedLayerId)!;
   const gesture: GestureHandlers = {
     begin: () => store.beginGesture(),
     end: () => store.endGesture(),
@@ -243,11 +486,13 @@ export function Inspector({ state, store }: { state: EditorState; store: EditorS
       </div>
       <div className="panel-scroll" data-testid="inspector-scroll">
         {tab === 'project' ? (
-          <ProjectFields key={state.loadCount} project={state.project} store={store} gesture={gesture} />
+          <ProjectFields key={state.loadCount} project={project} store={store} gesture={gesture} />
         ) : (
           <LayerFields
+            // By layer, so unfinished typing never leaks into another one.
             key={`${state.loadCount}-${layer.id}`}
             layer={layer}
+            project={project}
             tab={tab}
             store={store}
             gesture={gesture}

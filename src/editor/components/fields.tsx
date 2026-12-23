@@ -16,7 +16,7 @@ export interface GestureHandlers {
   end(): void;
 }
 
-type Apply<T> = (value: T) => readonly ValidationIssue[];
+export type Apply<T> = (value: T) => readonly ValidationIssue[];
 
 function formatNumber(value: number): string {
   return String(Number(value.toFixed(3))).replace('.', ',');
@@ -30,9 +30,11 @@ function parseNumber(text: string): number {
 /**
  * React's `onChange` follows the native `input` event, fired throughout a drag.
  * The native `change` event marks its end (release, picker closed, key press).
+ * A field only ends the gesture it began: another control may have started its own.
  */
-function useGestureEnd(gesture: GestureHandlers) {
+function useInputGesture(gesture: GestureHandlers) {
   const ref = useRef<HTMLInputElement>(null);
+  const active = useRef(false);
   const end = useRef(gesture.end);
   useEffect(() => {
     end.current = gesture.end;
@@ -40,7 +42,10 @@ function useGestureEnd(gesture: GestureHandlers) {
   useEffect(() => {
     const input = ref.current;
     if (!input) return;
-    const finish = () => end.current();
+    const finish = () => {
+      if (active.current) end.current();
+      active.current = false;
+    };
     input.addEventListener('change', finish);
     input.addEventListener('blur', finish);
     return () => {
@@ -49,7 +54,16 @@ function useGestureEnd(gesture: GestureHandlers) {
       finish();
     };
   }, []);
-  return ref;
+  const begin = () => {
+    active.current = true;
+    gesture.begin();
+  };
+  return { ref, begin };
+}
+
+/** Applies text still being typed elsewhere, so that a drag does not swallow it. */
+export function applyPendingText(): void {
+  if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur();
 }
 
 interface DraftOptions {
@@ -107,10 +121,12 @@ export function NumberField(props: {
   slider?: SliderRange;
   gesture: GestureHandlers;
   onApply: Apply<number>;
+  /** Only the box, for lists; the label stays available to assistive technology. */
+  compact?: boolean;
 }) {
-  const { text, value, spec, slider, gesture, onApply } = props;
+  const { text, value, spec, slider, gesture, onApply, compact } = props;
   const id = useId();
-  const sliderRef = useGestureEnd(gesture);
+  const sliding = useInputGesture(gesture);
   const draft = useDraft({
     shown: formatNumber(value),
     commit: (typed) => {
@@ -124,14 +140,14 @@ export function NumberField(props: {
 
   return (
     <div className="field">
-      <label htmlFor={id}>
+      <label htmlFor={id} className={compact ? 'visually-hidden' : undefined}>
         {text.label}
         {text.unit && <span className="unit"> {text.unit}</span>}
       </label>
       <div className="field-row">
         {slider && (
           <input
-            ref={sliderRef}
+            ref={sliding.ref}
             type="range"
             aria-label={`${text.label} (controle deslizante)`}
             min={slider.min}
@@ -140,7 +156,7 @@ export function NumberField(props: {
             value={value}
             onChange={(event) => {
               draft.clear();
-              gesture.begin();
+              sliding.begin();
               onApply(Number(event.target.value));
             }}
           />
@@ -191,21 +207,22 @@ export function ColorField(props: {
   value: HexColor;
   gesture: GestureHandlers;
   onApply: Apply<HexColor>;
+  compact?: boolean;
 }) {
   const id = useId();
-  const ref = useGestureEnd(props.gesture);
+  const picking = useInputGesture(props.gesture);
   return (
     <div className="field field-inline">
-      <label htmlFor={id}>{props.text.label}</label>
+      <label htmlFor={id} className={props.compact ? 'visually-hidden' : undefined}>{props.text.label}</label>
       <span className="color">
         <code>{props.value}</code>
         <input
-          ref={ref}
+          ref={picking.ref}
           id={id}
           type="color"
           value={props.value}
           onChange={(event) => {
-            props.gesture.begin();
+            picking.begin();
             props.onApply(event.target.value.toLowerCase() as HexColor);
           }}
         />
@@ -218,6 +235,9 @@ export function SelectField<T extends string>(props: {
   text: FieldText;
   value: T;
   options: readonly T[];
+  labels?: Readonly<Record<string, string>>;
+  /** Shown, but not selectable yet. */
+  unavailable?: readonly T[];
   onApply: Apply<T>;
 }) {
   const id = useId();
@@ -226,8 +246,8 @@ export function SelectField<T extends string>(props: {
       <label htmlFor={id}>{props.text.label}</label>
       <select id={id} value={props.value} onChange={(event) => props.onApply(event.target.value as T)}>
         {props.options.map((option) => (
-          <option key={option} value={option}>
-            {OPTION_LABELS[option] ?? option}
+          <option key={option} value={option} disabled={props.unavailable?.includes(option)}>
+            {props.labels?.[option] ?? OPTION_LABELS[option] ?? option}
           </option>
         ))}
       </select>

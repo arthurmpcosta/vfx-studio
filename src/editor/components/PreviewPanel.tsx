@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import type { DecodedImages } from '../../renderer/assetTextures';
 import {
   PreviewRenderer,
   type PreviewBackground,
@@ -29,9 +30,13 @@ function fitZoom(host: Size, canvas: Size): number {
 export function PreviewPanel(props: {
   playback: PlaybackController;
   canvas: Size;
+  images: DecodedImages;
+  /** Controls and label of the A/B comparison. */
+  compare: ReactNode;
+  comparingWith: string | null;
   onRenderer?: (renderer: PreviewRenderer | null) => void;
 }) {
-  const { playback, canvas, onRenderer } = props;
+  const { playback, canvas, images, onRenderer } = props;
   const hostRef = useRef<HTMLDivElement>(null);
   const [renderer, setRenderer] = useState<PreviewRenderer | null>(null);
   const [status, setStatus] = useState<Status>('starting');
@@ -47,7 +52,7 @@ export function PreviewPanel(props: {
   useEffect(() => {
     let cancelled = false;
     let release = () => {};
-    PreviewRenderer.create(SURROUND).then(
+    PreviewRenderer.create(SURROUND, images).then(
       (created) => {
         // Unmounted while WebGL was starting (also React's development double mount).
         if (cancelled) return created.destroy();
@@ -83,7 +88,7 @@ export function PreviewPanel(props: {
       cancelled = true;
       release();
     };
-  }, [playback, onRenderer]);
+  }, [playback, images, onRenderer]);
 
   useEffect(() => {
     const element = hostRef.current!;
@@ -163,11 +168,17 @@ export function PreviewPanel(props: {
           checked={options.showOrigin}
           onApply={(showOrigin) => setOptions({ ...options, showOrigin })}
         />
-        <span className="preview-info">
-          {canvas.width} × {canvas.height} px{stats && ` · ${stats.backend}`}
-        </span>
+        {props.compare}
       </div>
       <div className="preview-host" ref={hostRef} data-testid="preview-host">
+        {props.comparingWith !== null && (
+          <p className="preview-label" role="status">
+            {t.comparingWith(props.comparingWith)}
+          </p>
+        )}
+        <p className="preview-info">
+          {canvas.width} × {canvas.height} px{stats && ` · ${stats.backend}`}
+        </p>
         {(status === 'unavailable' || status === 'lost') && (
           <p className="preview-message" role="alert">
             {status === 'lost' ? t.contextLost : t.noWebgl}

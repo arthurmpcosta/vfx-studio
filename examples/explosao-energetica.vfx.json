@@ -1,0 +1,574 @@
+{
+  "schemaVersion": 2,
+  "projectId": "preset-explosao",
+  "metadata": {
+    "name": "Explosão energética",
+    "author": "VFX Studio"
+  },
+  "canvas": {
+    "width": 512,
+    "height": 512
+  },
+  "durationMs": 1700,
+  "loop": true,
+  "seed": 904,
+  "simulationHz": 120,
+  "assets": [
+    {
+      "id": "fumaca",
+      "name": "Fumaça em 8 frames",
+      "author": "VFX Studio",
+      "license": "Original do projeto",
+      "filter": "nearest",
+      "width": 128,
+      "height": 64,
+      "mime": "image/png",
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "x": 32,
+          "y": 0,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "x": 64,
+          "y": 0,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "x": 96,
+          "y": 0,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "x": 0,
+          "y": 32,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "x": 32,
+          "y": 32,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "x": 64,
+          "y": 32,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "x": 96,
+          "y": 32,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "data": "iVBORw0KGgoAAAANSUhEUgAAAIAAAABACAYAAADS1n9/AAAEg0lEQVR42u1cW24EMQib+x+gt+qZWu3HSlEUwCYmqbZYGqnbFxlwgDzgeRqNRqPRaDQajQaHr6+vn9dzQtb39/fP63nJe389PqfG8eeUf9oA1lM1Dsvg10nwXwwwyn5hlDl/rpI9Y/7eEQJEBjhh/JUCThhgZYRTBohkHyOBZYD35+oZeNMAiBHe8tVekSVAiS7ecQgxwK1ZUPXy0btXGGAV963JZ8mX6eFtVIQASsGjEkb5VkycY/LOGJCEy5K/OwbLkIz88Xtl2aeVlCjiMWMAazxZAlj/31uCWaRkx+AZcpyIDCnTE8FTBCK8IvNFDbBLAMS9egTcIQDq3lc/k+Vllsv3XlaVEEayK0OAF+oQ+TthEJWNyj9OAHUCtGOA3fjvGQHNgbLxnyXfTHpZMo66mookMAo/lRmwF0+rM/BINiN/2w5MwjNDsQpA842KMMTkOxZBlKuAk/IhRnpr0oploLfc8jZlTuy/V5AQlV0lP4zF1TuCK+NHs165I4gku578nTFY7x4ZXL4hhhJAkfwwBIjOBJThB9n9UxMQDXORB97WQ8TEeV2u3AaOCOAlPdUEiPZGdsfAEqBqErixcHzJqv1/LwcYD13mp5KAlh6UBMxk+xWTYHnuf/L839r6PDEGLwmc9XCafB75T9rnOUmCGy93i3wIAZ/GZxNw5f0+bnY3eAK2RhqNRqPRaDQajUaj0fhcnK7A+vPKeH+92iX7NCN4N4CvsnGllMqdKuZ2jHoM3mlkNQGjE8GrbuiWAaIqGKVi0Pt3VZ6BORIuM/7qVlBJFQqphBMFoszFjIoCWeaKeBkJ0KtRVSTIEqDyYkZ0EVV1gogUwXgEkNghSwDl1SzGAMrcZLc4RlEk4iWBVuiV5idWCKgsjhgVZsXbyuKI8W/YQkz1Hb3VxRBvlkv6B2UKExQXFD0DMgbIhiVv9s7/hy3aOHWev10kityD87LgbGIUVb1GDI/ccjSGDHnmOK8aw05mv0UA5AUyJUsMAZAqH+uuXlb5iFdjXHXGA6iaO8x6oLww0wFEHf8Q2Q9YspVRPkuAVZYfXWPPJLuKnAEOPygB2ARMSYBolmUSILTsGlFy1gAqAjw79wjR5Q2zDGQTQKT2PXL1rHzWA6zc7KpGYGcMSAjwfidFAgUBsmtQJItnCMCOgUkCLQJYXoAlARr/o/CUWgZmSpKjPECxDEQM5cmPxsCEDy8JnUl6o5hjey8ArY2vKBePahGjphW762DPdVozq7JhVTRGb3ypMazW+dYMj/bKd3bisg0SKkvGmQ5l8k4djuexdLZNAPQQQtmgAKnKZeTvdguLElA0JKlb5qySY8mZSNSZg6lPVzVJQpStbFvrKZQZk/JQLHLtK4+T0gNCgNUWcGWHLna27e69Z84a1DekRjugBLByJmocbGcOq0GC+ggWbY6gGANKAO96mOIuwthxjW2WIU00VnG9qjkB0hyhehzefno00ypcvmSbV5Xt3uzO4Sm6sktHtNP3HMQx+bfbj4xu77ayn/+Mm80JujFCo9FoNBqNRg1+AVwN/BzCHWL8AAAAAElFTkSuQmCC"
+    }
+  ],
+  "layers": [
+    {
+      "id": "fumaca",
+      "type": "emitter",
+      "name": "Fumaça",
+      "visible": true,
+      "blend": "normal",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 110,
+      "durationMs": 10,
+      "properties": {
+        "shape": "image",
+        "assetId": "fumaca",
+        "frameMode": "life",
+        "framesPerSecond": 12,
+        "emissionMode": "burst",
+        "ratePerSecond": 60,
+        "burstCount": 24,
+        "maxParticles": 40,
+        "spawnRadiusPx": 34,
+        "lifeMs": 1150,
+        "lifeVariation": 0.25,
+        "speedPxPerS": 85,
+        "speedVariation": 0.6,
+        "directionDeg": 0,
+        "spreadDeg": 360,
+        "accelXPxPerS2": 0,
+        "accelYPxPerS2": -50,
+        "orientation": "fixed",
+        "rotationDeg": 0,
+        "rotationVariationDeg": 360,
+        "spinDegPerS": 40,
+        "spinVariation": 2,
+        "sizeOverLife": {
+          "interpolation": "smooth",
+          "keys": [
+            {
+              "t": 0,
+              "value": 34
+            },
+            {
+              "t": 0.4,
+              "value": 82
+            },
+            {
+              "t": 1,
+              "value": 96
+            }
+          ]
+        },
+        "sizeVariation": 0.35,
+        "colorOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#a05ad0"
+            },
+            {
+              "t": 0.35,
+              "color": "#54407c"
+            },
+            {
+              "t": 1,
+              "color": "#262138"
+            }
+          ]
+        },
+        "opacityOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "value": 0.85
+            },
+            {
+              "t": 0.6,
+              "value": 0.6
+            },
+            {
+              "t": 1,
+              "value": 0
+            }
+          ]
+        },
+        "trailEnabled": false,
+        "trailMs": 250,
+        "trailLengthPx": 160,
+        "trailOpacity": 0.6,
+        "trailWidth": 0.6,
+        "trailTaper": 0.8,
+        "trailFade": 1
+      }
+    },
+    {
+      "id": "energia",
+      "type": "emitter",
+      "name": "Massa de energia",
+      "visible": true,
+      "blend": "add",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 0,
+      "durationMs": 10,
+      "properties": {
+        "shape": "image",
+        "assetId": "fumaca",
+        "frameMode": "life",
+        "framesPerSecond": 12,
+        "emissionMode": "burst",
+        "ratePerSecond": 60,
+        "burstCount": 26,
+        "maxParticles": 40,
+        "spawnRadiusPx": 16,
+        "lifeMs": 560,
+        "lifeVariation": 0.25,
+        "speedPxPerS": 175,
+        "speedVariation": 0.7,
+        "directionDeg": 0,
+        "spreadDeg": 360,
+        "accelXPxPerS2": 0,
+        "accelYPxPerS2": 0,
+        "orientation": "fixed",
+        "rotationDeg": 0,
+        "rotationVariationDeg": 360,
+        "spinDegPerS": 0,
+        "spinVariation": 0,
+        "sizeOverLife": {
+          "interpolation": "smooth",
+          "keys": [
+            {
+              "t": 0,
+              "value": 24
+            },
+            {
+              "t": 0.35,
+              "value": 74
+            },
+            {
+              "t": 1,
+              "value": 52
+            }
+          ]
+        },
+        "sizeVariation": 0.4,
+        "colorOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#fffbe0"
+            },
+            {
+              "t": 0.25,
+              "color": "#ffc64a"
+            },
+            {
+              "t": 0.6,
+              "color": "#ff3f8e"
+            },
+            {
+              "t": 1,
+              "color": "#5a1fd6"
+            }
+          ]
+        },
+        "opacityOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "value": 0.8
+            },
+            {
+              "t": 0.5,
+              "value": 0.5
+            },
+            {
+              "t": 1,
+              "value": 0
+            }
+          ]
+        },
+        "trailEnabled": false,
+        "trailMs": 250,
+        "trailLengthPx": 160,
+        "trailOpacity": 0.6,
+        "trailWidth": 0.6,
+        "trailTaper": 0.8,
+        "trailFade": 1
+      }
+    },
+    {
+      "id": "onda",
+      "type": "emitter",
+      "name": "Onda frontal",
+      "visible": true,
+      "blend": "add",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 30,
+      "durationMs": 10,
+      "properties": {
+        "shape": "ring",
+        "assetId": null,
+        "frameMode": "life",
+        "framesPerSecond": 12,
+        "emissionMode": "burst",
+        "ratePerSecond": 60,
+        "burstCount": 1,
+        "maxParticles": 1,
+        "spawnRadiusPx": 0,
+        "lifeMs": 480,
+        "lifeVariation": 0,
+        "speedPxPerS": 0,
+        "speedVariation": 0.3,
+        "directionDeg": 0,
+        "spreadDeg": 360,
+        "accelXPxPerS2": 0,
+        "accelYPxPerS2": 0,
+        "orientation": "fixed",
+        "rotationDeg": 0,
+        "rotationVariationDeg": 0,
+        "spinDegPerS": 0,
+        "spinVariation": 0,
+        "sizeOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "value": 40
+            },
+            {
+              "t": 0.4,
+              "value": 300
+            },
+            {
+              "t": 1,
+              "value": 420
+            }
+          ]
+        },
+        "sizeVariation": 0,
+        "colorOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#fff3c4"
+            },
+            {
+              "t": 1,
+              "color": "#ff2f9a"
+            }
+          ]
+        },
+        "opacityOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "value": 0.9
+            },
+            {
+              "t": 1,
+              "value": 0
+            }
+          ]
+        },
+        "trailEnabled": false,
+        "trailMs": 250,
+        "trailLengthPx": 160,
+        "trailOpacity": 0.6,
+        "trailWidth": 0.6,
+        "trailTaper": 0.8,
+        "trailFade": 1
+      }
+    },
+    {
+      "id": "onda-solo",
+      "type": "emitter",
+      "name": "Onda no solo",
+      "visible": true,
+      "blend": "add",
+      "x": 0,
+      "y": 40,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 0.3,
+      "startMs": 120,
+      "durationMs": 10,
+      "properties": {
+        "shape": "ring",
+        "assetId": null,
+        "frameMode": "life",
+        "framesPerSecond": 12,
+        "emissionMode": "burst",
+        "ratePerSecond": 60,
+        "burstCount": 1,
+        "maxParticles": 1,
+        "spawnRadiusPx": 0,
+        "lifeMs": 720,
+        "lifeVariation": 0,
+        "speedPxPerS": 0,
+        "speedVariation": 0.3,
+        "directionDeg": 0,
+        "spreadDeg": 360,
+        "accelXPxPerS2": 0,
+        "accelYPxPerS2": 0,
+        "orientation": "fixed",
+        "rotationDeg": 0,
+        "rotationVariationDeg": 0,
+        "spinDegPerS": 0,
+        "spinVariation": 0,
+        "sizeOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "value": 60
+            },
+            {
+              "t": 0.45,
+              "value": 400
+            },
+            {
+              "t": 1,
+              "value": 500
+            }
+          ]
+        },
+        "sizeVariation": 0,
+        "colorOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#ffd27a"
+            },
+            {
+              "t": 1,
+              "color": "#6a28e0"
+            }
+          ]
+        },
+        "opacityOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "value": 0.7
+            },
+            {
+              "t": 1,
+              "value": 0
+            }
+          ]
+        },
+        "trailEnabled": false,
+        "trailMs": 250,
+        "trailLengthPx": 160,
+        "trailOpacity": 0.6,
+        "trailWidth": 0.6,
+        "trailTaper": 0.8,
+        "trailFade": 1
+      }
+    },
+    {
+      "id": "estilhacos",
+      "type": "emitter",
+      "name": "Estilhaços com rastro",
+      "visible": true,
+      "blend": "add",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 0,
+      "durationMs": 10,
+      "properties": {
+        "shape": "spark",
+        "assetId": null,
+        "frameMode": "life",
+        "framesPerSecond": 12,
+        "emissionMode": "burst",
+        "ratePerSecond": 60,
+        "burstCount": 38,
+        "maxParticles": 60,
+        "spawnRadiusPx": 8,
+        "lifeMs": 700,
+        "lifeVariation": 0.45,
+        "speedPxPerS": 420,
+        "speedVariation": 0.6,
+        "directionDeg": 0,
+        "spreadDeg": 360,
+        "accelXPxPerS2": 0,
+        "accelYPxPerS2": 620,
+        "orientation": "velocity",
+        "rotationDeg": 0,
+        "rotationVariationDeg": 0,
+        "spinDegPerS": 0,
+        "spinVariation": 0,
+        "sizeOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "value": 26
+            },
+            {
+              "t": 1,
+              "value": 8
+            }
+          ]
+        },
+        "sizeVariation": 0.4,
+        "colorOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#fffdf0"
+            },
+            {
+              "t": 0.4,
+              "color": "#ffb43a"
+            },
+            {
+              "t": 1,
+              "color": "#ff2f6a"
+            }
+          ]
+        },
+        "opacityOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "value": 1
+            },
+            {
+              "t": 0.7,
+              "value": 0.9
+            },
+            {
+              "t": 1,
+              "value": 0
+            }
+          ]
+        },
+        "trailEnabled": true,
+        "trailMs": 190,
+        "trailLengthPx": 110,
+        "trailOpacity": 0.65,
+        "trailWidth": 0.7,
+        "trailTaper": 0.8,
+        "trailFade": 1
+      }
+    },
+    {
+      "id": "clarao",
+      "type": "halo",
+      "name": "Clarão",
+      "visible": true,
+      "blend": "add",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 0,
+      "durationMs": 300,
+      "properties": {
+        "color": "#ffdc9a",
+        "opacity": 1,
+        "radiusStartPx": 90,
+        "radiusEndPx": 240,
+        "fadeInMs": 0,
+        "fadeOutMs": 300,
+        "pulseAmount": 0,
+        "pulseHz": 2
+      }
+    }
+  ]
+}

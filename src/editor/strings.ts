@@ -1,4 +1,13 @@
-import type { BlendMode, EmitterProperties, HaloProperties, Layer, ParticleShape } from '../model/project';
+import type { CurveInterpolation } from '../model/fields';
+import type {
+  AssetFilter,
+  BlendMode,
+  EmitterProperties,
+  HaloProperties,
+  Layer,
+  ParticleVisual,
+  SpriteProperties,
+} from '../model/project';
 import type { PreviewBackground } from '../renderer/previewRenderer';
 
 /** Single place for user-facing editor text (PT-BR), ready for future localisation. */
@@ -13,7 +22,38 @@ export const t = {
   presets: 'Presets',
   layers: 'Camadas',
   layersHint: 'A camada do topo da lista é desenhada por cima.',
-  layerTypes: { emitter: 'Emissor', halo: 'Halo' } satisfies Record<Layer['type'], string>,
+  layerTypes: { emitter: 'Emissor', halo: 'Halo', sprite: 'Sprite' } satisfies Record<Layer['type'], string>,
+  addLayer: 'Adicionar camada',
+  addEmitter: '+ Emissor',
+  addHalo: '+ Halo',
+  addSprite: '+ Sprite…',
+  addSpriteHint: 'Importar um PNG em uma nova camada',
+  duplicateLayer: 'Duplicar',
+  removeLayer: 'Remover',
+  layerUp: 'Mover para cima',
+  layerDown: 'Mover para baixo',
+  showLayer: (name: string) => `Mostrar ${name}`,
+  hideLayer: (name: string) => `Ocultar ${name}`,
+  hidden: 'oculta',
+  assets: 'Recursos',
+  assetsHint: 'Imagens PNG guardadas dentro do projeto, sem alterar o original.',
+  importImage: 'Importar PNG…',
+  useAsset: 'Usar em nova camada',
+  removeAsset: 'Remover recurso',
+  assetName: 'Nome do recurso',
+  assetAuthor: 'Autoria da imagem',
+  assetLicense: 'Licença da imagem',
+  assetFilter: 'Ampliação',
+  columns: 'Colunas',
+  rows: 'Linhas',
+  frameCount: 'Frames usados',
+  margin: 'Margem',
+  spacing: 'Espaçamento',
+  frameInfo: (count: number, width: number, height: number) =>
+    `${count} ${count === 1 ? 'frame' : 'frames'} de ${width} × ${height} px`,
+  gridDoesNotFit: 'a grade não cabe na imagem',
+  importFailed: (name: string) => `${name} não foi importado. O projeto não foi alterado.`,
+  refused: 'A alteração não foi feita.',
   preview: 'Preview',
   zoomIn: 'Aumentar zoom',
   zoomOut: 'Diminuir zoom',
@@ -26,6 +66,31 @@ export const t = {
   basic: 'Básico',
   advanced: 'Avançado',
   project: 'Projeto',
+  groups: {
+    life: 'Ao longo da vida da partícula',
+    motion: 'Movimento e emissão',
+    look: 'Rotação e frames',
+    trail: 'Rastro',
+    anim: 'Animação e âncora',
+    fades: 'Entrada, saída e pulso',
+    transform: 'Transformação da camada',
+    time: 'Tempo da camada',
+  },
+  lifeHint: 'Do nascimento (0%) à morte (100%) de cada partícula. O tempo da composição fica na timeline.',
+  interpolation: 'Interpolação',
+  addPoint: 'Adicionar ponto',
+  addColor: 'Adicionar cor',
+  removePoint: (index: number) => `Remover ponto ${index}`,
+  pointPosition: (index: number) => `Posição do ponto ${index}`,
+  pointValue: (index: number) => `Valor do ponto ${index}`,
+  pointColor: (index: number) => `Cor do ponto ${index}`,
+  curveOf: (label: string) => `Curva: ${label}`,
+  peak: (label: string) => `${label} no pico`,
+  final: (label: string) => `${label} final`,
+  scale: 'Escala',
+  noAsset: 'Escolha uma imagem',
+  anchorCentre: 'Âncora no centro',
+  anchorBase: 'Âncora na base',
   layerName: 'Nome da camada',
   projectName: 'Nome do projeto',
   author: 'Autoria',
@@ -41,7 +106,24 @@ export const t = {
   reset: 'Reiniciar',
   step: 'Avançar 1 passo',
   stepTen: 'Avançar 10 passos',
-  progress: 'Posição na reprodução',
+  stepBack: 'Voltar 1 passo',
+  stepBackTen: 'Voltar 10 passos',
+  timeline: 'Timeline',
+  playhead: 'Cursor da timeline',
+  timeOf: (time: string) => `${time} segundos`,
+  layerBar: (name: string, start: string, duration: string) =>
+    `${name}: início em ${start} s, duração de ${duration} s. Setas movem; Shift e setas mudam a duração.`,
+  resizeStart: 'Mudar o início',
+  resizeEnd: 'Mudar a duração',
+  compare: 'Comparar',
+  pinReference: 'Fixar atual como B',
+  openReference: 'Abrir B…',
+  showCurrent: 'A · atual',
+  showReference: 'B · referência',
+  matchSeed: 'Mesma seed',
+  clearReference: 'Remover referência B',
+  pinned: 'Estado atual fixado como B nesta sessão. Edite e alterne com os botões A e B ou a tecla B.',
+  comparingWith: (name: string) => `B · ${name} (somente leitura, não é salva no projeto)`,
   alive: (count: number) => `${count} partículas vivas`,
   discarded: (count: number) => `${count} descartadas pelo limite de partículas`,
   stepOf: (step: number, total: number) => `passo ${step} de ${total}`,
@@ -50,6 +132,8 @@ export const t = {
   dismiss: 'Fechar aviso',
   saved: (name: string) => `Projeto salvo como ${name}.`,
   downloaded: (name: string) => `Download de ${name} iniciado. Confira a pasta de downloads.`,
+  migrated: (name: string) =>
+    `${name} é da V0.1A e foi convertido para o formato atual. O arquivo original só muda se você salvar por cima.`,
   saveFailed: 'Não foi possível gravar o arquivo. O projeto continua aberto e não salvo.',
   readFailed: 'Não foi possível ler o arquivo. O projeto aberto não foi alterado.',
   rejected: (name: string) => `${name} não foi aberto. O projeto atual não foi alterado.`,
@@ -75,7 +159,31 @@ export const OPTION_LABELS: Readonly<Record<string, string>> = {
   spark: 'Fagulha',
   ring: 'Anel',
   glow: 'Brilho',
-} satisfies Record<BlendMode | ParticleShape | EmitterProperties['emissionMode'], string>;
+  image: 'Imagem',
+  fixed: 'Fixa',
+  velocity: 'Segue o movimento',
+  life: 'Ao longo da vida',
+  fps: 'Por velocidade',
+  random: 'Um frame aleatório',
+  loop: 'Repetir',
+  once: 'Tocar uma vez',
+  pingpong: 'Ida e volta',
+  nearest: 'Pixels nítidos',
+  linear: 'Suave',
+} satisfies Record<
+  | BlendMode
+  | ParticleVisual
+  | AssetFilter
+  | EmitterProperties['emissionMode' | 'orientation' | 'frameMode']
+  | SpriteProperties['playback'],
+  string
+>;
+
+export const INTERPOLATION_LABELS: Readonly<Record<CurveInterpolation, string>> = {
+  linear: 'Linear',
+  smooth: 'Suave',
+  hold: 'Em degraus',
+};
 
 export interface FieldText {
   readonly label: string;
@@ -86,12 +194,18 @@ export const LAYER_TEXT = {
   blend: { label: 'Mistura' },
   x: { label: 'Posição X', unit: 'px' },
   y: { label: 'Posição Y', unit: 'px' },
+  rotationDeg: { label: 'Rotação da camada', unit: '°' },
+  scaleX: { label: 'Escala X', unit: '×' },
+  scaleY: { label: 'Escala Y', unit: '×' },
   startMs: { label: 'Início', unit: 'ms' },
   durationMs: { label: 'Duração', unit: 'ms' },
 } satisfies Record<string, FieldText>;
 
 export const EMITTER_TEXT: Readonly<Record<keyof EmitterProperties, FieldText>> = {
   shape: { label: 'Forma' },
+  assetId: { label: 'Imagem' },
+  frameMode: { label: 'Frames' },
+  framesPerSecond: { label: 'Velocidade dos frames', unit: 'fps' },
   emissionMode: { label: 'Emissão' },
   ratePerSecond: { label: 'Intensidade', unit: 'part./s' },
   burstCount: { label: 'Intensidade', unit: 'partículas' },
@@ -105,13 +219,22 @@ export const EMITTER_TEXT: Readonly<Record<keyof EmitterProperties, FieldText>> 
   spreadDeg: { label: 'Dispersão', unit: '°' },
   accelXPxPerS2: { label: 'Aceleração X', unit: 'px/s²' },
   accelYPxPerS2: { label: 'Aceleração Y', unit: 'px/s²' },
-  sizeStartPx: { label: 'Tamanho', unit: 'px' },
-  sizeEndPx: { label: 'Tamanho final', unit: 'px' },
+  orientation: { label: 'Orientação' },
+  rotationDeg: { label: 'Rotação inicial', unit: '°' },
+  rotationVariationDeg: { label: 'Variação da rotação', unit: '°' },
+  spinDegPerS: { label: 'Giro', unit: '°/s' },
+  spinVariation: { label: 'Variação do giro', unit: '0–2' },
+  sizeOverLife: { label: 'Tamanho', unit: 'px' },
   sizeVariation: { label: 'Variação do tamanho', unit: '0–1' },
-  colorStart: { label: 'Cor' },
-  colorEnd: { label: 'Cor final' },
-  opacityStart: { label: 'Opacidade', unit: '0–1' },
-  opacityEnd: { label: 'Opacidade final', unit: '0–1' },
+  colorOverLife: { label: 'Cor' },
+  opacityOverLife: { label: 'Opacidade', unit: '0–1' },
+  trailEnabled: { label: 'Desenhar rastro' },
+  trailMs: { label: 'Persistência', unit: 'ms' },
+  trailLengthPx: { label: 'Comprimento máximo', unit: 'px' },
+  trailOpacity: { label: 'Opacidade do rastro', unit: '0–1' },
+  trailWidth: { label: 'Espessura', unit: '0–2' },
+  trailTaper: { label: 'Afinamento', unit: '0–1' },
+  trailFade: { label: 'Dissipação', unit: '0–1' },
 };
 
 export const HALO_TEXT: Readonly<Record<keyof HaloProperties, FieldText>> = {
@@ -123,4 +246,18 @@ export const HALO_TEXT: Readonly<Record<keyof HaloProperties, FieldText>> = {
   fadeOutMs: { label: 'Saída gradual', unit: 'ms' },
   pulseAmount: { label: 'Força do pulso', unit: '0–1' },
   pulseHz: { label: 'Frequência do pulso', unit: 'Hz' },
+};
+
+export const SPRITE_TEXT: Readonly<Record<keyof SpriteProperties, FieldText>> = {
+  assetId: { label: 'Imagem' },
+  tint: { label: 'Cor' },
+  opacity: { label: 'Opacidade', unit: '0–1' },
+  anchorX: { label: 'Âncora X', unit: '0–1' },
+  anchorY: { label: 'Âncora Y', unit: '0–1' },
+  fadeInMs: { label: 'Entrada gradual', unit: 'ms' },
+  fadeOutMs: { label: 'Saída gradual', unit: 'ms' },
+  firstFrame: { label: 'Primeiro frame' },
+  lastFrame: { label: 'Último frame' },
+  framesPerSecond: { label: 'Velocidade dos frames', unit: 'fps' },
+  playback: { label: 'Animação' },
 };

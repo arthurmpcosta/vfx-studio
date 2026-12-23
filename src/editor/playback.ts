@@ -15,7 +15,8 @@ export interface PlaybackState {
 
 /** The part of the preview renderer that playback needs. */
 export interface SnapshotSink {
-  setLogicalSize(width: number, height: number): void;
+  /** Called before every `render` with the project the snapshot belongs to. */
+  setProject(project: Project): void;
   render(snapshot: Snapshot): void;
 }
 
@@ -47,6 +48,9 @@ export class PlaybackController {
   private clock: FixedStepClock;
   private sink: SnapshotSink | null = null;
   private pending: Project | null = null;
+  private pendingStep: number | null = null;
+  /** Step to return to after showing a project that ends before it. */
+  private heldStep: number | null = null;
   private playing = false;
   private frameHandle: number | null = null;
   private lastFrame: number | null = null;
@@ -54,6 +58,7 @@ export class PlaybackController {
   private previousLoopDiscarded = 0;
   private state: PlaybackState;
   private readonly listeners = new Set<() => void>();
+  private readonly timeListeners = new Set<(timeMs: number) => void>();
 
   constructor(
     project: Project,
@@ -71,6 +76,16 @@ export class PlaybackController {
     return () => this.listeners.delete(listener);
   };
 
+  /**
+   * Follows the playhead at frame rate, for elements moved directly instead of through
+   * React. Also called once immediately.
+   */
+  readonly followTime = (listener: (timeMs: number) => void): (() => void) => {
+    this.timeListeners.add(listener);
+    listener(this.simulation.timeMs);
+    return () => this.timeListeners.delete(listener);
+  };
+
   /** Connects a renderer, or disconnects it with `null`. The controller does not own it. */
   setSink(sink: SnapshotSink | null): void {
     this.sink = sink;
@@ -80,6 +95,8 @@ export class PlaybackController {
   /** Switches to another project from step 0. */
   load(project: Project, autoplay: boolean): void {
     this.pending = null;
+    this.pendingStep = null;
+    this.heldStep = null;
     this.rebuild(project);
     this.playing = autoplay;
     this.restartClock();
@@ -118,18 +135,33 @@ export class PlaybackController {
   /** Back to step 0; keeps playing if it was playing. */
   reset(): void {
     this.applyPending();
+    this.heldStep = null;
     this.simulation.reset();
     this.previousLoopDiscarded = 0;
     this.restartClock();
     this.afterControl();
   }
 
-  /** Pauses and advances exactly `count` steps, wrapping only when the project loops. */
+  /**
+   * Pauses and moves exactly `count` steps. Forwards it wraps when the project loops;
+   * backwards it stops at the start.
+   */
   stepBy(count: number): void {
     this.applyPending();
     this.playing = false;
-    this.advance(count);
+    this.heldStep = null;
+    if (count >= 0) this.advance(count);
+    else this.simulation.seek(this.simulation.stepIndex + count);
     this.afterControl();
+  }
+
+  /**
+   * Moves the playhead, keeping playback as it is. Dragging can ask for many positions
+   * per frame; only the last one is simulated.
+   */
+  seekTo(step: number): void {
+    this.pendingStep = step;
+    this.invalidate();
   }
 
   /** Requests one redraw, for example after a view change. */
@@ -143,6 +175,7 @@ export class PlaybackController {
     this.playing = false;
     this.sink = null;
     this.listeners.clear();
+    this.timeListeners.clear();
   }
 
   private readonly frame = (now: number): void => {
@@ -156,8 +189,7 @@ export class PlaybackController {
     }
     const simulated = performance.now();
     if (this.sink) {
-      const { width, height } = this.simulation.project.canvas;
-      this.sink.setLogicalSize(width, height);
+      this.sink.setProject(this.simulation.project);
       this.sink.render(this.simulation.snapshot());
     }
     this.onFrame?.({
@@ -166,6 +198,7 @@ export class PlaybackController {
       renderMs: performance.now() - simulated,
       alive: this.simulation.aliveCount,
     });
+    for (const listener of this.timeListeners) listener(this.simulation.timeMs);
     if (!this.playing || now - this.lastPublish >= PUBLISH_INTERVAL_MS) {
       this.lastPublish = now;
       this.publish();
@@ -174,6 +207,7 @@ export class PlaybackController {
   };
 
   private advance(steps: number): void {
+    if (steps > 0) this.heldStep = null;
     for (let i = 0; i < steps; i++) {
       if (this.simulation.step()) continue;
       if (!this.simulation.project.loop) {
@@ -187,11 +221,19 @@ export class PlaybackController {
   }
 
   private applyPending(): void {
-    if (!this.pending) return;
-    const { stepIndex } = this.simulation;
-    this.rebuild(this.pending);
-    this.pending = null;
-    this.simulation.seek(stepIndex);
+    if (this.pending) {
+      const step = this.heldStep ?? this.simulation.stepIndex;
+      this.rebuild(this.pending);
+      this.pending = null;
+      this.simulation.seek(step);
+      this.heldStep = step > this.simulation.durationSteps ? step : null;
+    }
+    if (this.pendingStep !== null) {
+      this.simulation.seek(this.pendingStep);
+      this.pendingStep = null;
+      this.heldStep = null;
+      this.restartClock();
+    }
   }
 
   private rebuild(project: Project): void {
