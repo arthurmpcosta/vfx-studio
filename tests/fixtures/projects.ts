@@ -202,3 +202,33 @@ export function thousandParticles(): Project {
     ],
   });
 }
+
+/** The same 1,000 particles, now with trails, plus 500 animated image particles and three sprites. */
+export function heavyComposition(): Project {
+  const base = thousandParticles();
+  const [trails] = base.layers as readonly [EmitterLayer];
+  const whole = { durationMs: 30_000 };
+  return {
+    ...base,
+    projectId: 'medicao-composicao',
+    metadata: { name: 'Medição composição', author: '' },
+    assets: [sheetAsset()],
+    layers: [
+      { ...trails, blend: 'add', properties: { ...trails.properties, trailEnabled: true, trailMs: 300 } },
+      emitterLayer(
+        {
+          shape: 'image',
+          assetId: 'folha',
+          ratePerSecond: 250,
+          lifeMs: 2000,
+          maxParticles: 1000,
+          spreadDeg: 360,
+          spinDegPerS: 180,
+          sizeOverLife: line(16, 16),
+        },
+        { ...whole, id: 'imagens' },
+      ),
+      ...[-120, 0, 120].map((x) => spriteLayer({}, { ...whole, id: `sprite${x}`, x, scaleX: 6, scaleY: 6 })),
+    ],
+  };
+}
