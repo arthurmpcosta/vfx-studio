@@ -1,0 +1,426 @@
+{
+  "format": "vfx-studio-frames",
+  "formatVersion": 1,
+  "generator": "VFX Studio",
+  "kind": "spritesheet",
+  "effect": {
+    "id": "f00befa8-ae2a-4890-9798-387652f97697",
+    "name": "Chama arcana",
+    "author": "VFX Studio"
+  },
+  "fps": 8,
+  "frameCount": 32,
+  "durationMs": 4000,
+  "loop": true,
+  "frameSize": {
+    "width": 256,
+    "height": 256
+  },
+  "anchor": {
+    "x": 128,
+    "y": 128,
+    "normalizedX": 0.5,
+    "normalizedY": 0.5
+  },
+  "alpha": "straight",
+  "blending": {
+    "layers": "mixed",
+    "recommended": "normal",
+    "exact": false
+  },
+  "images": [
+    {
+      "file": "chama-arcana.png",
+      "width": 1536,
+      "height": 1536
+    }
+  ],
+  "sheet": {
+    "columns": 6,
+    "rows": 6,
+    "spacing": 0,
+    "padding": 0,
+    "order": "rows"
+  },
+  "frames": [
+    {
+      "index": 0,
+      "image": 0,
+      "x": 0,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "timeMs": 0,
+      "durationMs": 125,
+      "step": 1
+    },
+    {
+      "index": 1,
+      "image": 0,
+      "x": 256,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "timeMs": 125,
+      "durationMs": 125,
+      "step": 16
+    },
+    {
+      "index": 2,
+      "image": 0,
+      "x": 512,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "timeMs": 250,
+      "durationMs": 125,
+      "step": 31
+    },
+    {
+      "index": 3,
+      "image": 0,
+      "x": 768,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "timeMs": 375,
+      "durationMs": 125,
+      "step": 46
+    },
+    {
+      "index": 4,
+      "image": 0,
+      "x": 1024,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "timeMs": 500,
+      "durationMs": 125,
+      "step": 61
+    },
+    {
+      "index": 5,
+      "image": 0,
+      "x": 1280,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "timeMs": 625,
+      "durationMs": 125,
+      "step": 76
+    },
+    {
+      "index": 6,
+      "image": 0,
+      "x": 0,
+      "y": 256,
+      "width": 256,
+      "height": 256,
+      "timeMs": 750,
+      "durationMs": 125,
+      "step": 91
+    },
+    {
+      "index": 7,
+      "image": 0,
+      "x": 256,
+      "y": 256,
+      "width": 256,
+      "height": 256,
+      "timeMs": 875,
+      "durationMs": 125,
+      "step": 106
+    },
+    {
+      "index": 8,
+      "image": 0,
+      "x": 512,
+      "y": 256,
+      "width": 256,
+      "height": 256,
+      "timeMs": 1000,
+      "durationMs": 125,
+      "step": 121
+    },
+    {
+      "index": 9,
+      "image": 0,
+      "x": 768,
+      "y": 256,
+      "width": 256,
+      "height": 256,
+      "timeMs": 1125,
+      "durationMs": 125,
+      "step": 136
+    },
+    {
+      "index": 10,
+      "image": 0,
+      "x": 1024,
+      "y": 256,
+      "width": 256,
+      "height": 256,
+      "timeMs": 1250,
+      "durationMs": 125,
+      "step": 151
+    },
+    {
+      "index": 11,
+      "image": 0,
+      "x": 1280,
+      "y": 256,
+      "width": 256,
+      "height": 256,
+      "timeMs": 1375,
+      "durationMs": 125,
+      "step": 166
+    },
+    {
+      "index": 12,
+      "image": 0,
+      "x": 0,
+      "y": 512,
+      "width": 256,
+      "height": 256,
+      "timeMs": 1500,
+      "durationMs": 125,
+      "step": 181
+    },
+    {
+      "index": 13,
+      "image": 0,
+      "x": 256,
+      "y": 512,
+      "width": 256,
+      "height": 256,
+      "timeMs": 1625,
+      "durationMs": 125,
+      "step": 196
+    },
+    {
+      "index": 14,
+      "image": 0,
+      "x": 512,
+      "y": 512,
+      "width": 256,
+      "height": 256,
+      "timeMs": 1750,
+      "durationMs": 125,
+      "step": 211
+    },
+    {
+      "index": 15,
+      "image": 0,
+      "x": 768,
+      "y": 512,
+      "width": 256,
+      "height": 256,
+      "timeMs": 1875,
+      "durationMs": 125,
+      "step": 226
+    },
+    {
+      "index": 16,
+      "image": 0,
+      "x": 1024,
+      "y": 512,
+      "width": 256,
+      "height": 256,
+      "timeMs": 2000,
+      "durationMs": 125,
+      "step": 241
+    },
+    {
+      "index": 17,
+      "image": 0,
+      "x": 1280,
+      "y": 512,
+      "width": 256,
+      "height": 256,
+      "timeMs": 2125,
+      "durationMs": 125,
+      "step": 256
+    },
+    {
+      "index": 18,
+      "image": 0,
+      "x": 0,
+      "y": 768,
+      "width": 256,
+      "height": 256,
+      "timeMs": 2250,
+      "durationMs": 125,
+      "step": 271
+    },
+    {
+      "index": 19,
+      "image": 0,
+      "x": 256,
+      "y": 768,
+      "width": 256,
+      "height": 256,
+      "timeMs": 2375,
+      "durationMs": 125,
+      "step": 286
+    },
+    {
+      "index": 20,
+      "image": 0,
+      "x": 512,
+      "y": 768,
+      "width": 256,
+      "height": 256,
+      "timeMs": 2500,
+      "durationMs": 125,
+      "step": 301
+    },
+    {
+      "index": 21,
+      "image": 0,
+      "x": 768,
+      "y": 768,
+      "width": 256,
+      "height": 256,
+      "timeMs": 2625,
+      "durationMs": 125,
+      "step": 316
+    },
+    {
+      "index": 22,
+      "image": 0,
+      "x": 1024,
+      "y": 768,
+      "width": 256,
+      "height": 256,
+      "timeMs": 2750,
+      "durationMs": 125,
+      "step": 331
+    },
+    {
+      "index": 23,
+      "image": 0,
+      "x": 1280,
+      "y": 768,
+      "width": 256,
+      "height": 256,
+      "timeMs": 2875,
+      "durationMs": 125,
+      "step": 346
+    },
+    {
+      "index": 24,
+      "image": 0,
+      "x": 0,
+      "y": 1024,
+      "width": 256,
+      "height": 256,
+      "timeMs": 3000,
+      "durationMs": 125,
+      "step": 361
+    },
+    {
+      "index": 25,
+      "image": 0,
+      "x": 256,
+      "y": 1024,
+      "width": 256,
+      "height": 256,
+      "timeMs": 3125,
+      "durationMs": 125,
+      "step": 376
+    },
+    {
+      "index": 26,
+      "image": 0,
+      "x": 512,
+      "y": 1024,
+      "width": 256,
+      "height": 256,
+      "timeMs": 3250,
+      "durationMs": 125,
+      "step": 391
+    },
+    {
+      "index": 27,
+      "image": 0,
+      "x": 768,
+      "y": 1024,
+      "width": 256,
+      "height": 256,
+      "timeMs": 3375,
+      "durationMs": 125,
+      "step": 406
+    },
+    {
+      "index": 28,
+      "image": 0,
+      "x": 1024,
+      "y": 1024,
+      "width": 256,
+      "height": 256,
+      "timeMs": 3500,
+      "durationMs": 125,
+      "step": 421
+    },
+    {
+      "index": 29,
+      "image": 0,
+      "x": 1280,
+      "y": 1024,
+      "width": 256,
+      "height": 256,
+      "timeMs": 3625,
+      "durationMs": 125,
+      "step": 436
+    },
+    {
+      "index": 30,
+      "image": 0,
+      "x": 0,
+      "y": 1280,
+      "width": 256,
+      "height": 256,
+      "timeMs": 3750,
+      "durationMs": 125,
+      "step": 451
+    },
+    {
+      "index": 31,
+      "image": 0,
+      "x": 256,
+      "y": 1280,
+      "width": 256,
+      "height": 256,
+      "timeMs": 3875,
+      "durationMs": 125,
+      "step": 466
+    }
+  ],
+  "source": {
+    "schemaVersion": 2,
+    "canvas": {
+      "width": 512,
+      "height": 512
+    },
+    "projectDurationMs": 4000,
+    "startMs": 0,
+    "endMs": 4000,
+    "seed": 1313,
+    "simulationHz": 120,
+    "scale": 0.5,
+    "scaling": "linear",
+    "background": null
+  },
+  "credits": [
+    {
+      "name": "Chama em 8 frames",
+      "author": "VFX Studio",
+      "license": "Original do projeto"
+    },
+    {
+      "name": "Círculo rúnico",
+      "author": "VFX Studio",
+      "license": "Original do projeto"
+    }
+  ]
+}

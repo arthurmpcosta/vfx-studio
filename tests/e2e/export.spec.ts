@@ -200,6 +200,7 @@ test('exports a spritesheet whose frames equal the single images', async ({ page
   await openExport(page, 'Spritesheet');
   await fill(page, 'Quadros por segundo fps', '10');
   await openAdvanced(page);
+  await expect(button(page, 'Exportar')).toBeInViewport({ ratio: 1 }); // also with every option open
   await fill(page, 'Colunas (0: automático)', '2');
   await fill(page, 'Entre quadros px', '3');
   await fill(page, 'Borda da folha px', '5');

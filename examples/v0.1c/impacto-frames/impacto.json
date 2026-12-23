@@ -1,0 +1,244 @@
+{
+  "format": "vfx-studio-frames",
+  "formatVersion": 1,
+  "generator": "VFX Studio",
+  "kind": "sequence",
+  "effect": {
+    "id": "9f15efa5-9f74-4201-81b8-4775e5e867ed",
+    "name": "Impacto",
+    "author": "VFX Studio"
+  },
+  "fps": 12,
+  "frameCount": 12,
+  "durationMs": 1000,
+  "loop": true,
+  "frameSize": {
+    "width": 256,
+    "height": 256
+  },
+  "anchor": {
+    "x": 128,
+    "y": 128,
+    "normalizedX": 0.5,
+    "normalizedY": 0.5
+  },
+  "alpha": "straight",
+  "blending": {
+    "layers": "mixed",
+    "recommended": "normal",
+    "exact": false
+  },
+  "images": [
+    {
+      "file": "impacto_0000.png",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "file": "impacto_0001.png",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "file": "impacto_0002.png",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "file": "impacto_0003.png",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "file": "impacto_0004.png",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "file": "impacto_0005.png",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "file": "impacto_0006.png",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "file": "impacto_0007.png",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "file": "impacto_0008.png",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "file": "impacto_0009.png",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "file": "impacto_0010.png",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "file": "impacto_0011.png",
+      "width": 256,
+      "height": 256
+    }
+  ],
+  "sheet": null,
+  "frames": [
+    {
+      "index": 0,
+      "image": 0,
+      "x": 0,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "timeMs": 0,
+      "durationMs": 83.33333333333333,
+      "step": 1
+    },
+    {
+      "index": 1,
+      "image": 1,
+      "x": 0,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "timeMs": 83.33333333333333,
+      "durationMs": 83.33333333333333,
+      "step": 11
+    },
+    {
+      "index": 2,
+      "image": 2,
+      "x": 0,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "timeMs": 166.66666666666666,
+      "durationMs": 83.33333333333333,
+      "step": 21
+    },
+    {
+      "index": 3,
+      "image": 3,
+      "x": 0,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "timeMs": 250,
+      "durationMs": 83.33333333333333,
+      "step": 31
+    },
+    {
+      "index": 4,
+      "image": 4,
+      "x": 0,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "timeMs": 333.3333333333333,
+      "durationMs": 83.33333333333333,
+      "step": 41
+    },
+    {
+      "index": 5,
+      "image": 5,
+      "x": 0,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "timeMs": 416.6666666666667,
+      "durationMs": 83.33333333333333,
+      "step": 51
+    },
+    {
+      "index": 6,
+      "image": 6,
+      "x": 0,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "timeMs": 500,
+      "durationMs": 83.33333333333333,
+      "step": 61
+    },
+    {
+      "index": 7,
+      "image": 7,
+      "x": 0,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "timeMs": 583.3333333333334,
+      "durationMs": 83.33333333333333,
+      "step": 71
+    },
+    {
+      "index": 8,
+      "image": 8,
+      "x": 0,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "timeMs": 666.6666666666666,
+      "durationMs": 83.33333333333333,
+      "step": 81
+    },
+    {
+      "index": 9,
+      "image": 9,
+      "x": 0,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "timeMs": 750,
+      "durationMs": 83.33333333333333,
+      "step": 91
+    },
+    {
+      "index": 10,
+      "image": 10,
+      "x": 0,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "timeMs": 833.3333333333334,
+      "durationMs": 83.33333333333333,
+      "step": 101
+    },
+    {
+      "index": 11,
+      "image": 11,
+      "x": 0,
+      "y": 0,
+      "width": 256,
+      "height": 256,
+      "timeMs": 916.6666666666666,
+      "durationMs": 83.33333333333333,
+      "step": 111
+    }
+  ],
+  "source": {
+    "schemaVersion": 2,
+    "canvas": {
+      "width": 512,
+      "height": 512
+    },
+    "projectDurationMs": 1300,
+    "startMs": 0,
+    "endMs": 1000,
+    "seed": 4122026,
+    "simulationHz": 120,
+    "scale": 0.5,
+    "scaling": "linear",
+    "background": null
+  },
+  "credits": []
+}
