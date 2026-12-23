@@ -1,7 +1,8 @@
-import type { Project } from '../../model/project';
+import { layerAssetId, type Layer, type Project } from '../../model/project';
 import { Emitter } from '../emitters/emitter';
 import { haloSnapshot } from './halo';
-import type { Snapshot } from './snapshot';
+import type { LayerSnapshot, Snapshot } from './snapshot';
+import { spriteSnapshot } from './sprite';
 import { msToSteps } from './window';
 
 /**
@@ -11,15 +12,22 @@ import { msToSteps } from './window';
  */
 export class Simulation {
   readonly durationSteps: number;
+  private readonly layers: readonly Layer[];
   private readonly emitters: ReadonlyMap<string, Emitter>;
+  private readonly frameCounts: ReadonlyMap<string, number>;
   private current = 0;
 
   constructor(readonly project: Project) {
     this.durationSteps = Math.max(1, msToSteps(project.durationMs, project.simulationHz));
+    this.layers = project.layers.filter((layer) => layer.visible);
+    this.frameCounts = new Map(project.assets.map((asset) => [asset.id, asset.frames.length]));
     this.emitters = new Map(
-      project.layers
+      this.layers
         .filter((layer) => layer.type === 'emitter')
-        .map((layer) => [layer.id, new Emitter(layer, project.seed, project.simulationHz)]),
+        .map((layer) => [
+          layer.id,
+          new Emitter(layer, project.seed, project.simulationHz, this.assetFrames(layer)),
+        ]),
     );
   }
 
@@ -37,7 +45,7 @@ export class Simulation {
 
   get aliveCount(): number {
     let total = 0;
-    for (const emitter of this.emitters.values()) total += emitter.count;
+    for (const emitter of this.emitters.values()) total += emitter.alive;
     return total;
   }
 
@@ -68,16 +76,28 @@ export class Simulation {
     while (this.current < goal) this.step();
   }
 
+  /** Number of frames of the image a layer draws; 1 when it draws none. */
+  private assetFrames(layer: Layer): number {
+    return this.frameCounts.get(layerAssetId(layer) ?? '') ?? 1;
+  }
+
+  private layerSnapshot(layer: Layer): LayerSnapshot {
+    const { simulationHz } = this.project;
+    switch (layer.type) {
+      case 'emitter':
+        return this.emitters.get(layer.id)!.snapshot();
+      case 'halo':
+        return haloSnapshot(layer, this.current, simulationHz);
+      case 'sprite':
+        return spriteSnapshot(layer, this.current, simulationHz, this.assetFrames(layer));
+    }
+  }
+
   snapshot(): Snapshot {
-    const { layers, simulationHz } = this.project;
     return {
       step: this.current,
       timeMs: this.timeMs,
-      layers: layers.map((layer) =>
-        layer.type === 'emitter'
-          ? this.emitters.get(layer.id)!.snapshot()
-          : haloSnapshot(layer, this.current, simulationHz),
-      ),
+      layers: this.layers.map((layer) => this.layerSnapshot(layer)),
     };
   }
 }
