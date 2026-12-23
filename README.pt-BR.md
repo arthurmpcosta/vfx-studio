@@ -5,11 +5,11 @@ Democratizando a criação de efeitos visuais para jogos.
 
 [English](README.md) · **Português (Brasil)**
 
-![VFX Studio reproduzindo o preset Plasma](docs/evidence/chrome-plasma.png)
+![VFX Studio com o preset Reator de plasma, de seis camadas](docs/evidence/v0.1b/chrome-reator-de-plasma.png)
 
 O VFX Studio é um editor independente de partículas e efeitos visuais 2D. Roda localmente no navegador, sem conta nem servidor, e não depende de nenhuma engine.
 
-> **Em desenvolvimento inicial (V0.1A).** A fundação funciona e foi avaliada. O editor ainda não exporta imagens nem spritesheets, e a interface está disponível somente em português.
+> **Em desenvolvimento inicial (V0.1B, em avaliação).** Já é possível compor, animar, salvar e reabrir efeitos. O editor ainda não exporta imagens nem spritesheets, e a interface está disponível somente em português.
 
 ## Por que existe
 
@@ -24,17 +24,22 @@ Foi pensado para:
 
 ## O que já funciona
 
-- Dois presets originais, Plasma e Impacto, com todas as camadas editáveis.
-- Emissores de partículas (contínuos ou em burst), seis formas procedurais e halos luminosos.
-- Mistura normal e aditiva.
-- Reproduzir, pausar, reiniciar e avançar passo a passo. A mesma seed sempre dá o mesmo resultado.
-- Ajustes em Básico, Avançado e Projeto, com desfazer, refazer e aviso de alterações não salvas.
-- Salvar e abrir projetos em JSON. Arquivos inválidos são recusados sem afetar o projeto aberto.
-- Zoom do preview de 25% a 800%, com pixels nítidos ou suavizados.
+- **Camadas:** até 16 por projeto. Adicione, renomeie, duplique, reordene, oculte e remova emissores de partículas, halos e sprites, cada um com posição, rotação, escala e mistura (normal ou aditiva).
+- **Suas imagens:** importe arquivos PNG, corte uma folha em frames e use como sprites ou como partículas, com pixels nítidos ou suavizados. As imagens ficam dentro do arquivo do projeto.
+- **Mudança ao longo da vida:** curvas de tamanho e opacidade e rampas de cor com até oito pontos.
+- **Rastros:** comprimento, persistência, opacidade, espessura, afinamento e dissipação.
+- **Timeline:** arraste as camadas para mudar início e duração, navegue pelo tempo ou avance passo a passo. A mesma seed sempre dá o mesmo resultado.
+- **Comparação A/B:** fixe uma versão, ou abra outro arquivo, e alterne entre as duas no mesmo instante.
+- **Seis presets originais**, totalmente editáveis, e a opção de começar em branco.
+- **Edição segura:** desfazer e refazer, aviso de alterações não salvas e recusa de arquivos inválidos sem afetar o projeto aberto. Projetos da V0.1A continuam abrindo.
 
-| Preset Impacto | Zoom de 300%, pixels nítidos |
+| Pixel art animada e seus frames | Rastros |
 |---|---|
-| ![Preset Impacto](docs/evidence/chrome-impacto-117ms.png) | ![Plasma com zoom de 300%](docs/evidence/chrome-plasma-zoom-300-nearest.png) |
+| ![Preset Chama arcana com a folha cortada em oito frames](docs/evidence/v0.1b/chrome-chama-arcana-frames.png) | ![Preset Faíscas direcionais com os ajustes de rastro](docs/evidence/v0.1b/chrome-faiscas-direcionais-rastro.png) |
+
+| Curvas ao longo da vida da partícula | Comparação A/B |
+|---|---|
+| ![Preset Explosão energética com curvas de tamanho e opacidade](docs/evidence/v0.1b/chrome-explosao-energetica.png) | ![Preview mostrando a referência B fixada](docs/evidence/v0.1b/chrome-comparacao-b.png) |
 
 ## Instalar e executar
 
@@ -51,13 +56,15 @@ Depois abra http://127.0.0.1:5176.
 
 ## Fluxo básico
 
-1. Escolha um preset à esquerda.
-2. Selecione uma camada para ver os ajustes dela à direita.
-3. Mude cor, velocidade, vida útil ou tamanho e veja o efeito mudar durante a reprodução.
-4. Abra **Avançado** para direção, aceleração e variações.
-5. Salve com **Salvar JSON** e reabra quando quiser com **Abrir JSON…**.
+1. Escolha um preset à esquerda ou comece com **Em branco**.
+2. Selecione uma camada para ver os ajustes dela à direita, ou adicione uma com **+ Emissor**, **+ Halo** ou **+ Sprite…** (escolha um PNG).
+3. Em **Básico**, mude cor, velocidade, vida útil ou tamanho e veja o efeito mudar durante a reprodução.
+4. Arraste as barras da timeline para decidir quando cada camada começa e termina.
+5. Abra **Avançado** para curvas, rastros, rotação e transformações.
+6. Guarde o estado atual com **Fixar atual como B**, continue editando e compare as duas versões.
+7. Salve com **Salvar JSON** e reabra quando quiser com **Abrir JSON…**.
 
-Espaço reproduz e pausa, Ctrl+Z desfaz, Ctrl+S salva.
+Espaço reproduz e pausa, B alterna A/B, Ctrl+Z desfaz, Ctrl+S salva.
 
 ## Como é construído
 
@@ -87,14 +94,17 @@ Os documentos detalhados estão em [`docs/`](docs/).
 | Versão | Objetivo | Estado |
 |---|---|---|
 | V0.1A | Simulação determinística, preview WebGL, presets editáveis, projetos JSON | Concluída |
-| V0.1B | Composição por camadas, sprites, curvas, rastros, timeline, comparação A/B | Em desenvolvimento |
+| V0.1B | Composição por camadas, sprites, curvas, rastros, timeline, comparação A/B | Implementada, em avaliação |
 | V0.1C | Pacotes de projeto, exportação de PNG e spritesheet, receitas de efeito | Planejada |
 | V0.2+ | Keyframes gerais, máscaras, subemissores, shaders, adaptadores para engines | Em estudo |
 
 ## Limitações atuais
 
-- As camadas podem ser editadas, mas não adicionadas, removidas, duplicadas, reordenadas ou ocultadas.
-- Sem importação de imagens, curvas, navegação pela timeline ou exportação de imagens.
+- Ainda não há exportação de imagem, spritesheet ou para engines: os efeitos só podem ser salvos como projetos editáveis.
+- Uma animação vem de uma única folha PNG com grade regular. Arquivos separados não são reunidos em sequência.
+- A comparação A/B mostra uma versão por vez, não lado a lado, e a referência se perde ao recarregar a página.
+- As camadas são reordenadas por botões, e o preview não tem deslocamento.
+- Com suavização, frames vizinhos podem vazar um no outro nas bordas.
 - Testado apenas no Windows, em Chrome e Edge, em uma máquina com GPU dedicada. Firefox, Safari e GPUs integradas não foram testados.
 - A interface exige uma janela de pelo menos 960 px de largura.
 

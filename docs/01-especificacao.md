@@ -2,7 +2,7 @@
 
 22/12/2026
 
-**Estado:** especificação proposta, desenvolvimento inicial autorizado. VFX-STUDIO-CP-001 pendente.
+**Estado em 23/12/2026:** V0.1A homologada (VFX-STUDIO-CP-001). V0.1B implementada, aguardando avaliação (VFX-STUDIO-CP-002).
 
 ## Produto
 
@@ -31,8 +31,8 @@ Composição: camadas independentes (emissor, sprite/flipbook, forma, halo aditi
 
 | Etapa | Entrega | Estado |
 |---|---|---|
-| V0.1A | Repo, schema v1 mínimo, core determinístico, renderer WebGL, preview play/pause/reset/step, emissor burst/contínuo, formas simples, normal/add, halo, inspector, camada editável, dois presets originais, undo/redo, JSON autossuficiente e testes | Autorizada |
-| V0.1B | Composição múltipla, adicionar/duplicar/reordenar/ocultar camadas, PNG/flipbook/atlas explícito, âncoras, rampas, curvas por vida, rastro limitado, timeline início/duração e scrubbing, A/B simples | Futuro após avaliação |
+| V0.1A | Repo, schema v1 mínimo, core determinístico, renderer WebGL, preview play/pause/reset/step, emissor burst/contínuo, formas simples, normal/add, halo, inspector, camada editável, dois presets originais, undo/redo, JSON autossuficiente e testes | Homologada |
+| V0.1B | Composição múltipla, adicionar/duplicar/reordenar/ocultar camadas, PNG/flipbook/atlas explícito, âncoras, rampas, curvas por vida, rastro limitado, timeline início/duração e scrubbing, A/B simples | Implementada; aguarda VFX-STUDIO-CP-002 |
 | V0.1C | MVP utilizável: pacote editável .vfxproj, PNG frames/spritesheet/metadados, receita JSON com recursos, importação atômica e validação de export | Futuro após avaliação |
 | V0.2+ | Keyframes gerais, curvas avançadas, máscaras, afterimages contextuais, ondas especializadas, grupos/subemissores, shaders, adaptadores, GPU, desktop, 3D em pesquisa | Fora da primeira missão |
 

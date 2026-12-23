@@ -8,8 +8,9 @@
 | `npm test` | Testes unitários (Vitest, em Node) | não |
 | `npm run build` | Typecheck e build de produção | não |
 | `npm run test:e2e` | Testes no Chrome e no Edge instalados | não |
-| `npm run validate` | Unitários, build e E2E | não |
-| `npm run evidence` | Refaz as capturas de `docs/evidence/` | não |
+| `npm run test:build` | Abre a build de produção e confere que ela desenha | não |
+| `npm run validate` | Unitários, build, teste da build e E2E | não |
+| `npm run evidence` | Refaz as capturas da versão atual em `docs/evidence/v0.1b/` | não |
 | `npm run test:e2e:headed` | Os mesmos E2E, um por vez, para depurar ou homologar | **sim** |
 | `npm run measure` | Mede desempenho; deixe o computador ocioso | **sim** |
 

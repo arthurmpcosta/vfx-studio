@@ -12,6 +12,17 @@
 - Medição inicial: 1.000 partículas simples em canvas lógico 512×512, 60 fps; registrar hardware, browser, backend, pixel ratio, quantidade viva, duração, aquecimento, frame time p50/p95 e custo de sim/render se mensurável. Alvo candidato p95 ≤16,7 ms, não orçamento homologado nem garantia. Não falsificar medições, nem reduzir qualidade silenciosamente. Se indisponível, registrar.
 - Nenhuma mudança externa, sem assets comerciais, sem integração. Relatório de retorno e commit local, avaliação humana do Diretor.
 
+## VFX-STUDIO-CP-002 (V0.1B)
+
+- Composição com pelo menos três camadas independentes; editar uma não altera as outras; adicionar, remover, renomear, duplicar, reordenar e ocultar.
+- Importar PNG, sprite estático e animado com frames explícitos, âncora, escala, rotação, nearest e suavizado. O projeto salvo não depende de arquivos externos.
+- Curvas de tamanho e opacidade, rampa de cor e rastro com limites de recurso.
+- Alterar início e duração, reproduzir e navegar pela timeline sem afetar foco ou rolagem.
+- Comparar A e B com mesma seed, escala, instante e apresentação, sem modificar a referência.
+- Salvar e reabrir com conteúdo equivalente; abrir projetos V0.1A com o mesmo resultado; undo/redo e determinismo.
+- Testes automatizados em headless, WebGL real, console limpo e build de produção verificada.
+- Documentação pública atualizada, sem declarar funções futuras. Avaliação humana do Diretor.
+
 ## Testes sugeridos
 
 Core: PRNG, emissão, tempo, pause/reset/step, vida e limite, seed independente, validação de dados. UI: presets, edição, histórico, round-trip, arquivo inválido, foco/scroll, console. Renderer: ciclo de vida e composição com captura. Não exigir pixel-exact entre GPUs. Separar smoke do scaffold de testes reais. Use fixtures originais e sintéticas.

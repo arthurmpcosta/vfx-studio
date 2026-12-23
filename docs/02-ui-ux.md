@@ -25,3 +25,11 @@ V0.1A: barra superior, presets, painel de camada, preview, inspector e controles
 Fluxo rápido: preset → ajustes principais → reprodução → salvar JSON. Modo composição: camadas e parâmetros próprios. Modo avançado: opções reveladas progressivamente; não exigir grafo de nós.
 
 Requisitos: sliders e campos numéricos sincronizados, foco e seleção preservados durante playback, scroll restrito ao painel, arraste agrupado em uma entrada de histórico, undo/redo e dirty claros, validação de campos, feedback de erro, teclado, contraste legível, nomes claros, zoom sem alterar resolução lógica, opção de movimento reduzido (pausa de autoplay/preview quando aplicável). Evitar depender só da cor. Painéis recolhíveis quando pertinente.
+
+## Implementado na V0.1B
+
+- **Barra lateral:** presets, camadas (adicionar, visibilidade, ordem, duplicar, remover) e recursos (importar, cortar em frames, filtro, autoria e licença).
+- **Inspector progressivo:** Básico mostra valor inicial e final; com mais de dois pontos, um único controle escala a curva pelo pico. Avançado traz curvas, rampa, rastro, rotação, transformação e tempo em grupos recolhíveis.
+- **Timeline** abaixo do transporte: uma faixa por camada, com arraste para mover e bordas para mudar início e duração. A linha fina depois da barra indica até quando partículas podem viver.
+- **A/B** na barra do preview: B é uma referência fixa, somente leitura, só desta sessão. Editar volta sempre para A.
+- **Teclado:** Espaço reproduz e pausa, B alterna A/B, setas no cursor da timeline avançam ou voltam passos (Shift: dez), setas em uma faixa a movem (Shift: mudam a duração).

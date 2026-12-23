@@ -5,11 +5,11 @@ Democratizing visual effects creation for games.
 
 **English** · [Português (Brasil)](README.pt-BR.md)
 
-![VFX Studio playing the Plasma preset](docs/evidence/chrome-plasma.png)
+![VFX Studio with the six-layer Plasma Reactor preset](docs/evidence/v0.1b/chrome-reator-de-plasma.png)
 
 VFX Studio is an independent editor for 2D particles and visual effects. It runs locally in your browser, needs no account or server, and is not tied to any game engine.
 
-> **Early development (V0.1A).** The foundation works and has been reviewed. The editor cannot export images or spritesheets yet, and its interface is currently in Brazilian Portuguese only.
+> **Early development (V0.1B, under review).** You can compose, animate, save and reopen effects. The editor cannot export images or spritesheets yet, and its interface is currently in Brazilian Portuguese only.
 
 ## Why
 
@@ -24,17 +24,22 @@ It is meant for:
 
 ## What works today
 
-- Two original presets, Plasma and Impact, with every layer editable.
-- Particle emitters (continuous or burst), six procedural shapes and glowing halos.
-- Normal and additive blending.
-- Play, pause, restart and frame-by-frame stepping. The same seed always gives the same result.
-- Basic, Advanced and Project settings, with undo, redo and unsaved-changes warnings.
-- Save and open projects as JSON. Invalid files are refused without touching your open project.
-- Preview zoom from 25% to 800%, with crisp or smoothed pixels.
+- **Layers:** up to 16 per project. Add, rename, duplicate, reorder, hide and remove particle emitters, halos and sprites, each with its own position, rotation, scale and blending (normal or additive).
+- **Your own images:** import PNG files, slice a sheet into frames, and use them as sprites or as particles, with crisp or smooth scaling. Images are stored inside the project file.
+- **Change over life:** size and opacity curves and colour ramps with up to eight points.
+- **Trails:** length, persistence, opacity, thickness, taper and fade.
+- **Timeline:** drag layers to change when they start and how long they last, scrub, or step frame by frame. The same seed always gives the same result.
+- **A/B comparison:** pin a version, or open another file, and switch between both at the same instant.
+- **Six original presets**, all fully editable, plus a blank start.
+- **Safe editing:** undo and redo, unsaved-changes warnings, and invalid files refused without touching your open project. V0.1A projects still open.
 
-| Impact preset | 300% zoom, crisp pixels |
+| Animated pixel art and its frames | Trails |
 |---|---|
-| ![Impact preset](docs/evidence/chrome-impacto-117ms.png) | ![Plasma at 300% zoom](docs/evidence/chrome-plasma-zoom-300-nearest.png) |
+| ![Arcane Flame preset with its sheet sliced into eight frames](docs/evidence/v0.1b/chrome-chama-arcana-frames.png) | ![Directional Sparks preset with the trail settings](docs/evidence/v0.1b/chrome-faiscas-direcionais-rastro.png) |
+
+| Curves over particle life | A/B comparison |
+|---|---|
+| ![Energy Explosion preset with size and opacity curves](docs/evidence/v0.1b/chrome-explosao-energetica.png) | ![Preview showing the pinned reference B](docs/evidence/v0.1b/chrome-comparacao-b.png) |
 
 ## Install and run
 
@@ -51,13 +56,15 @@ Then open http://127.0.0.1:5176.
 
 ## Basic workflow
 
-1. Pick a preset on the left.
-2. Select a layer (**Camadas**) to see its settings on the right.
-3. Change colour, speed, lifetime or size and watch the effect update as it plays.
-4. Open **Avançado** (Advanced) for direction, acceleration and variation.
-5. Save with **Salvar JSON** and reopen the file any time with **Abrir JSON…**.
+1. Pick a preset on the left, or start blank with **Em branco**.
+2. Select a layer (**Camadas**) to see its settings on the right, or add one with **+ Emissor**, **+ Halo** or **+ Sprite…** (choose a PNG).
+3. In **Básico** (Basic), change colour, speed, lifetime or size and watch the effect update as it plays.
+4. Drag the bars on the timeline to decide when each layer starts and ends.
+5. Open **Avançado** (Advanced) for curves, trails, rotation and transforms.
+6. Pin the current state with **Fixar atual como B**, keep editing, and compare both versions.
+7. Save with **Salvar JSON** and reopen the file any time with **Abrir JSON…**.
 
-Space plays and pauses, Ctrl+Z undoes, Ctrl+S saves.
+Space plays and pauses, B switches A/B, Ctrl+Z undoes, Ctrl+S saves.
 
 ## How it is built
 
@@ -87,14 +94,17 @@ Detailed documents are in [`docs/`](docs/), in Portuguese.
 | Version | Goal | Status |
 |---|---|---|
 | V0.1A | Deterministic simulation, WebGL preview, editable presets, JSON projects | Done |
-| V0.1B | Layer composition, sprites, curves, trails, timeline, A/B comparison | In development |
+| V0.1B | Layer composition, sprites, curves, trails, timeline, A/B comparison | Implemented, under review |
 | V0.1C | Project packages, PNG and spritesheet export, effect recipes | Planned |
 | V0.2+ | General keyframes, masks, sub-emitters, shaders, engine adapters | Being explored |
 
 ## Current limitations
 
-- Layers can be edited but not added, removed, duplicated, reordered or hidden.
-- No image import, curves, timeline scrubbing or image export.
+- No image, spritesheet or engine export yet: effects can only be saved as editable projects.
+- An animation comes from a single PNG sheet with a regular grid. Separate files are not combined into a sequence.
+- A/B shows one version at a time, not side by side, and the reference is lost when the page is reloaded.
+- Layers are reordered with buttons, and the preview cannot be panned.
+- With smooth scaling, neighbouring frames may bleed into each other at the edges.
 - Tested only on Windows, in Chrome and Edge, on one machine with a dedicated GPU. Firefox, Safari and integrated GPUs are untested.
 - The interface needs a window at least 960 px wide.
 
