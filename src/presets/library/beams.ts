@@ -108,11 +108,11 @@ export const BEAMS: readonly Preset[] = [
       }),
       halo(
         { id: 'fonte', name: 'Brilho da fonte', blend: 'add', x: -310, durationMs: 1220 },
-        { color: '#5fd0ff', opacity: 1, radiusStartPx: 50, radiusEndPx: 84, fadeInMs: 170, fadeOutMs: 200, pulseAmount: 0.25, pulseHz: 12 },
+        { color: '#b8ecff', opacity: 1, radiusStartPx: 54, radiusEndPx: 92, fadeInMs: 170, fadeOutMs: 200, pulseAmount: 0.25, pulseHz: 12 },
       ),
       halo(
         { id: 'contato', name: 'Brilho do contato', blend: 'add', x: 306, startMs: 320, durationMs: 1050 },
-        { color: '#a8f0ff', opacity: 1, radiusStartPx: 62, radiusEndPx: 78, fadeInMs: 40, fadeOutMs: 260, pulseAmount: 0.3, pulseHz: 16 },
+        { color: '#d8f8ff', opacity: 1, radiusStartPx: 72, radiusEndPx: 90, fadeInMs: 40, fadeOutMs: 260, pulseAmount: 0.3, pulseHz: 16 },
       ),
     ],
   }),
@@ -217,7 +217,7 @@ export const BEAMS: readonly Preset[] = [
       }),
       halo(
         { id: 'carga', name: 'Esfera da carga', blend: 'add', x: -350, durationMs: 2480 },
-        { color: '#ffb45a', opacity: 1, radiusStartPx: 20, radiusEndPx: 158, fadeInMs: 250, fadeOutMs: 260, pulseAmount: 0.3, pulseHz: 15 },
+        { color: '#ffd9a0', opacity: 1, radiusStartPx: 20, radiusEndPx: 160, fadeInMs: 250, fadeOutMs: 260, pulseAmount: 0.3, pulseHz: 15 },
       ),
       solo(
         { id: 'disparo', name: 'Clarão do disparo', blend: 'add', x: -350, startMs: 980 },

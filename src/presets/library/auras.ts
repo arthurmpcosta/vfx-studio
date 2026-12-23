@@ -74,7 +74,7 @@ export const AURAS: readonly Preset[] = [
     nameEn: 'Awakening Aura',
     variation: 'Transformação',
     description: 'Explosão de poder que racha o chão e ergue uma aura dourada.',
-    construction: 'Três tempos: a energia se recolhe, um clarão com pilar de luz abre a transformação, e a aura dourada se firma com arcos e pedras flutuando. Copie só as camadas do terceiro tempo para ter uma aura contínua.',
+    construction: 'Três tempos: a energia se recolhe, um clarão com pilar de luz abre a transformação, e a aura dourada se firma com arcos e pedras flutuando. Para ficar só com a aura, oculte as camadas dos dois primeiros tempos.',
     tags: ['energia', 'aura', 'personagem', 'transformação', 'explosão', 'pilar', 'pedras', 'supremo'],
     thumbnailMs: 1900,
     canvas: { width: 640, height: 768 },

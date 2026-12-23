@@ -35,8 +35,8 @@ export const SPARKS: readonly Preset[] = [
       }),
       burst({ id: 'gotas', name: 'Gotas incandescentes', blend: 'add', y: 60 }, 34, {
         shape: 'glow',
-        lifeMs: 820,
-        lifeVariation: 0.25,
+        lifeMs: 760,
+        lifeVariation: 0.2,
         speedPxPerS: 200,
         speedVariation: 0.5,
         directionDeg: -90,
