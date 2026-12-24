@@ -1,15 +1,9 @@
-import { layerAssetId, type Asset, type BlendMode, type Project } from '../model/project';
+import { usedAssets, type BlendMode, type Project } from '../model/project';
 import { placeFrame, type RasterPlan } from './plan';
 
 /** See docs/formats/frames.md. Raise the version when a field changes meaning or goes away. */
 export const FRAMES_FORMAT = 'vfx-studio-frames';
 export const FRAMES_VERSION = 1;
-
-/** Images drawn by visible layers. */
-export function usedAssets({ layers, assets }: Project): readonly Asset[] {
-  const used = new Set(layers.filter((layer) => layer.visible).map(layerAssetId));
-  return assets.filter((asset) => used.has(asset.id));
-}
 
 export interface Blending {
   /** Blend modes of the visible layers. */

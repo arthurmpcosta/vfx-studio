@@ -225,3 +225,9 @@ export function layerAssetId(layer: Layer): string | null {
   if (layer.type === 'sprite') return layer.properties.assetId;
   return layer.type === 'emitter' && layer.properties.shape === 'image' ? layer.properties.assetId : null;
 }
+
+/** Images drawn by visible layers. */
+export function usedAssets({ layers, assets }: Project): readonly Asset[] {
+  const used = new Set(layers.filter((layer) => layer.visible).map(layerAssetId));
+  return assets.filter((asset) => used.has(asset.id));
+}

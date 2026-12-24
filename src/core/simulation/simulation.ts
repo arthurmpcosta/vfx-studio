@@ -1,23 +1,28 @@
-import { layerAssetId, type Layer, type Project } from '../../model/project';
+import { layerAssetId, type Asset, type Layer, type Project } from '../../model/project';
 import { Emitter } from '../emitters/emitter';
 import { haloSnapshot } from './halo';
 import type { LayerSnapshot, Snapshot } from './snapshot';
 import { spriteSnapshot } from './sprite';
 import { msToSteps } from './window';
 
+/** The part of a project that decides the state. Effects read from a recipe have only this. */
+export interface SimulationInput extends Pick<Project, 'durationMs' | 'simulationHz' | 'seed' | 'layers'> {
+  readonly assets: readonly Pick<Asset, 'id' | 'frames'>[];
+}
+
 /**
  * Fixed-step simulation of a validated project. Its state is a function of
  * (project, step) only: replaying to a step always yields the same snapshot in
  * the same JavaScript environment.
  */
-export class Simulation {
+export class Simulation<P extends SimulationInput = Project> {
   readonly durationSteps: number;
   private readonly layers: readonly Layer[];
   private readonly emitters: ReadonlyMap<string, Emitter>;
   private readonly frameCounts: ReadonlyMap<string, number>;
   private current = 0;
 
-  constructor(readonly project: Project) {
+  constructor(readonly project: P) {
     this.durationSteps = Math.max(1, msToSteps(project.durationMs, project.simulationHz));
     this.layers = project.layers.filter((layer) => layer.visible);
     this.frameCounts = new Map(project.assets.map((asset) => [asset.id, asset.frames.length]));

@@ -1,19 +1,12 @@
-import type { EmitterProperties, HaloProperties, Layer, Project, SpriteProperties } from '../model/project';
-import { usedAssets } from './metadata';
-
-/** See docs/formats/recipe.md. Raise the version when a field changes meaning or goes away. */
-export const RECIPE_FORMAT = 'vfx-studio-recipe';
-export const RECIPE_VERSION = 1;
-
-/**
- * Names of the algorithms the simulation uses, documented with the format. They change if
- * the numbers they produce ever change, so a consumer can tell.
- */
-const ALGORITHMS = {
-  random: 'sfc32-splitmix32-fnv1a/1',
-  integration: 'semi-implicit-euler/1',
-  colorInterpolation: 'srgb-gamma',
-} as const;
+import { RECIPE_ALGORITHMS, RECIPE_CONVENTIONS, RECIPE_FORMAT, RECIPE_VERSION, recipeImagePath } from '../interop/recipe';
+import {
+  usedAssets,
+  type EmitterProperties,
+  type HaloProperties,
+  type Layer,
+  type Project,
+  type SpriteProperties,
+} from '../model/project';
 
 function emitterRecipe(p: EmitterProperties) {
   return {
@@ -102,12 +95,10 @@ function content(layer: Layer) {
   }
 }
 
-export const recipeImagePath = (assetId: string) => `images/${assetId}.png`;
-
 /**
  * Description of the effect for other programs: what is drawn, without what only the
- * editor needs (hidden layers, unused images, inactive settings). It cannot be opened as
- * a project again.
+ * editor needs (hidden layers, unused images, inactive settings). The editor cannot open
+ * it again; `readRecipe` turns it back into something the simulation can run.
  */
 export function effectRecipe(project: Project): object {
   return {
@@ -116,9 +107,9 @@ export function effectRecipe(project: Project): object {
     generator: 'VFX Studio',
     effect: { id: project.projectId, name: project.metadata.name, author: project.metadata.author },
     canvas: project.canvas,
-    conventions: { origin: 'canvas-centre', xAxis: 'right', yAxis: 'down', angles: 'degrees-clockwise', time: 'ms' },
+    conventions: RECIPE_CONVENTIONS,
     timeline: { durationMs: project.durationMs, loop: project.loop },
-    simulation: { stepsPerSecond: project.simulationHz, seed: project.seed, ...ALGORITHMS },
+    simulation: { stepsPerSecond: project.simulationHz, seed: project.seed, ...RECIPE_ALGORITHMS },
     images: usedAssets(project).map(({ id, name, author, license, filter, width, height, frames }) => ({
       id,
       file: recipeImagePath(id),

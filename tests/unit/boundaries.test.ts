@@ -14,7 +14,7 @@ function imports(folder: string): { file: string; from: string }[] {
 
 /** Complements tsconfig.core.json, which compiles these folders without DOM types. */
 describe('architecture boundaries', () => {
-  it.each(['src/model', 'src/core', 'src/presets'])('%s has no external or outer-layer imports', (folder) => {
+  it.each(['src/model', 'src/core', 'src/interop', 'src/presets'])('%s has no external or outer-layer imports', (folder) => {
     const found = imports(folder);
     expect(found.length).toBeGreaterThan(0);
     const forbidden = found.filter(
@@ -23,10 +23,10 @@ describe('architecture boundaries', () => {
     expect(forbidden).toEqual([]);
   });
 
-  it.each(['plan', 'metadata', 'recipe'])('export/%s only depends on the model and the core', (name) => {
+  it.each(['plan', 'metadata', 'recipe'])('export/%s only depends on the model, the core and the recipe contract', (name) => {
     const forbidden = imports('src/export')
       .filter(({ file }) => file.endsWith(`${name}.ts`))
-      .filter(({ from }) => !/^\.\.\/(core|model)\/|^\.\/(plan|metadata)$/.test(from));
+      .filter(({ from }) => !/^\.\.\/(core|interop|model)\/|^\.\/(plan|metadata)$/.test(from));
     expect(forbidden).toEqual([]);
   });
 

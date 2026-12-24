@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Simulation } from '../../core/simulation/simulation';
 import type { HexColor } from '../../model/fields';
-import type { Project } from '../../model/project';
-import { blendingOf, usedAssets } from '../../export/metadata';
+import { usedAssets, type Project } from '../../model/project';
+import { blendingOf } from '../../export/metadata';
 import {
   EXPORT_KINDS,
   EXPORT_LIMITS,

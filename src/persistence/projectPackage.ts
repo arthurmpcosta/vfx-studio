@@ -2,7 +2,7 @@ import { isPlainObject } from '../model/fields';
 import { openProject, type OpenResult } from '../model/migrate';
 import { LIMITS, SCHEMA_VERSION, type Project } from '../model/project';
 import { base64FromBytes, bytesFromBase64 } from './base64';
-import { sha256, type Bytes } from './bytes';
+import { jsonBytes, sha256, type Bytes } from './bytes';
 import { canonicalProject } from './projectJson';
 import { readZip, ZipWriter } from './zip';
 
@@ -15,12 +15,10 @@ export const PACKAGE_FORMAT = 'vfx-studio-project';
 export const PACKAGE_VERSION = 1;
 
 const MANIFEST = 'manifest.json';
-const PROJECT = 'project.json';
+export const PROJECT_DOCUMENT = 'project.json';
 export const PACKAGE_LIMITS = { entries: 64, totalBytes: 32 * 1024 * 1024 } as const;
 /** Largest file worth reading: stored entries plus room for the ZIP structures. */
 export const PACKAGE_FILE_BYTES = PACKAGE_LIMITS.totalBytes + 1024 * 1024;
-
-const jsonBytes = (value: unknown): Bytes => new TextEncoder().encode(`${JSON.stringify(value, null, 2)}\n`);
 
 export async function packProject(source: Project): Promise<Blob> {
   const project = canonicalProject(source);
@@ -29,7 +27,7 @@ export async function packProject(source: Project): Promise<Blob> {
     ...project,
     assets: project.assets.map(({ data: _, ...asset }, index) => ({ ...asset, file: images[index]!.name })),
   };
-  const files = [{ name: PROJECT, data: jsonBytes(document) }, ...images];
+  const files = [{ name: PROJECT_DOCUMENT, data: jsonBytes(document) }, ...images];
   const manifest = {
     format: PACKAGE_FORMAT,
     formatVersion: PACKAGE_VERSION,
@@ -41,7 +39,7 @@ export async function packProject(source: Project): Promise<Blob> {
   };
   const zip = new ZipWriter();
   await zip.add({ name: MANIFEST, data: jsonBytes(manifest), compress: true });
-  for (const file of files) await zip.add({ ...file, compress: file.name === PROJECT });
+  for (const file of files) await zip.add({ ...file, compress: file.name === PROJECT_DOCUMENT });
   // Not application/zip: some systems would then rename the download.
   return zip.finish('application/octet-stream');
 }
@@ -86,7 +84,7 @@ async function checkManifest(files: ReadonlyMap<string, Bytes>): Promise<void> {
 
 /** Puts the images back where the project schema expects them. */
 function embedImages(document: Record<string, unknown>, files: ReadonlyMap<string, Bytes>): unknown {
-  const unused = new Set([...files.keys()].filter((name) => name !== MANIFEST && name !== PROJECT));
+  const unused = new Set([...files.keys()].filter((name) => name !== MANIFEST && name !== PROJECT_DOCUMENT));
   let assets = document.assets;
   if (Array.isArray(assets)) {
     // Checked before converting: a repeated reference must not multiply the memory.
@@ -112,7 +110,7 @@ export async function unpackProject(bytes: Bytes): Promise<OpenResult> {
   try {
     const files = await readZip(bytes, PACKAGE_LIMITS);
     await checkManifest(files);
-    const document = parseJson(files, PROJECT);
+    const document = parseJson(files, PROJECT_DOCUMENT);
     // Version 1 had no assets, and refuses the field.
     return openProject('assets' in document ? embedImages(document, files) : document);
   } catch (error) {

@@ -1,14 +1,16 @@
 import { Simulation } from '../core/simulation/simulation';
 import type { Snapshot } from '../core/simulation/snapshot';
-import type { Project } from '../model/project';
+import { recipeImagePath } from '../interop/recipe';
+import { usedAssets, type Project } from '../model/project';
 import { bytesFromBase64 } from '../persistence/base64';
+import { jsonBytes } from '../persistence/bytes';
 import type { OutputFile } from '../persistence/projectFiles';
 import { ZipWriter } from '../persistence/zip';
 import type { FrameFormat } from '../renderer/frameRenderer';
-import { framesMetadata, usedAssets } from './metadata';
+import { framesMetadata } from './metadata';
 import { placeFrame, type RasterPlan, type SheetLayout } from './plan';
 import { encodePng, type PixelImage } from './png';
-import { effectRecipe, recipeImagePath } from './recipe';
+import { effectRecipe } from './recipe';
 
 /** The part of the frame renderer that an export needs. */
 export interface FrameSource {
@@ -56,8 +58,6 @@ function createPause(signal: AbortSignal): () => Promise<void> {
 export function frameFormat({ frame, settings }: Pick<RasterPlan, 'frame' | 'settings'>): FrameFormat {
   return { ...frame, smoothing: settings.smoothing, background: settings.background };
 }
-
-const jsonBytes = (value: object) => new TextEncoder().encode(`${JSON.stringify(value, null, 2)}\n`);
 
 /** Pixels of one sheet, reused for all of them. */
 class SheetBuffer implements PixelImage {

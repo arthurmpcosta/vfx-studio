@@ -25,6 +25,11 @@ export function concatBytes(parts: readonly Uint8Array[]): Bytes {
   return result;
 }
 
+/** Readable JSON, as every document of this application is written. */
+export function jsonBytes(value: object): Bytes {
+  return new TextEncoder().encode(`${JSON.stringify(value, null, 2)}\n`);
+}
+
 export async function deflateRaw(bytes: Bytes): Promise<Bytes> {
   const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));
   return new Uint8Array(await new Response(stream).arrayBuffer());
