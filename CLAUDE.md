@@ -3,8 +3,8 @@
 ## Missão e autoridade
 
 - Produto independente de autoria de VFX 2D. O Diretor aprova; Claude Code é o executor principal.
-- Leia `docs/01-especificacao.md`, `docs/02-ui-ux.md`, `docs/03-criterios-aceitacao.md`, `docs/model/schema-v2.md`, `docs/formats/`, `docs/testing.md`, os ADRs em `docs/adr/` e o checkpoint vigente.
-- V0.1A, V0.1B, V0.1C e V0.2A homologadas (VFX-STUDIO-CP-001 a CP-004). Escopo ativo exclusivo: VFX-INT-001A, investigação de interoperabilidade, sem implementação. A implementação homologada é preservada. V0.2B+, adaptadores para engines e os itens de `docs/backlog.md` são planejamento, não autorização para antecipar implementação.
+- Leia `docs/01-especificacao.md`, `docs/02-ui-ux.md`, `docs/03-criterios-aceitacao.md`, `docs/model/schema-v2.md`, `docs/formats/`, `docs/interop.md`, `docs/testing.md`, os ADRs em `docs/adr/` e o checkpoint vigente.
+- V0.1A, V0.1B, V0.1C e V0.2A homologadas (VFX-STUDIO-CP-001 a CP-004). Escopo ativo exclusivo: VFX-INT-001C / P01.A, contrato de interoperabilidade (leitor de receita, núcleo copiável, publicação, fixture e vetores), na branch `feat/vfx-int-p01a-contract`. A implementação homologada é preservada. P01.B, P01.C, V0.2B+, adaptadores para engines e os itens de `docs/backlog.md` são planejamento, não autorização para antecipar implementação.
 
 ## Regras de trabalho
 
@@ -15,7 +15,8 @@
 5. Testes proporcionais e reproduzíveis. Não marcar verificação como aprovada se não executada. Registre comandos, resultados, ambiente, limitações e capturas reais. Se WebGL/browser não funcionar, documente bloqueio e alternativa; não declare validação concluída.
 6. Sem escrita concorrente de agentes. Não mobilize outros repositórios ou agentes sem necessidade.
 7. Repositório público: https://github.com/arthurmpcosta/vfx-studio. Commits pequenos após testes; push comum só na branch de desenvolvimento autorizada. Sem merge em `main`, release, force push ou outra publicação sem autorização. Antes de cada push, confira que não há dados privados, caminhos locais, links internos ou recursos de terceiros. Não alterar outros projetos.
-8. Pare na entrega do relatório da investigação. Registre somente fatos verificados. Aguarde a decisão humana; não avance automaticamente.
+8. Receita, publicação e arquivos listados em `interop/consumer-files.json` são contrato com consumidores: não os altere sem coordenação; depois de uma mudança autorizada, rode `npm run interop`.
+9. Pare na entrega do relatório da missão. Registre somente fatos verificados. Aguarde a decisão humana; não avance automaticamente.
 
 ## Comandos
 

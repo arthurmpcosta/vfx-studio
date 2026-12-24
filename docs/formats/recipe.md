@@ -3,11 +3,11 @@
 Descrição do efeito para **outros programas** recriarem as partículas em tempo real, com a mistura de cada camada preservada.
 
 - **Não é o projeto editável.** Camadas ocultas, imagens sem uso e ajustes inativos ficam de fora, e o editor não reabre receitas. Para continuar editando, use [`.vfxproj`](vfxproj.md).
-- **Não é compatível com nenhuma engine por si só.** Quem quiser usá-la em Unity, Godot, Phaser ou outra precisa escrever um adaptador. O projeto ainda não oferece nenhum.
+- **Não é compatível com nenhuma engine por si só.** Quem quiser usá-la em Unity, Godot, Phaser ou outra precisa escrever um adaptador que desenhe. O projeto ainda não oferece nenhum, mas em JavaScript o leitor e a simulação podem ser copiados: veja [Usar os efeitos em outro programa](../interop.md).
 
-Fonte de verdade: [`recipe.ts`](../../src/export/recipe.ts) e [`src/core/`](../../src/core/). Exemplo: [`chama-arcana-recipe`](../../examples/v0.1c/chama-arcana-recipe/). Um [teste](../../tests/unit/recipe-consumer.test.ts) reconstrói as partículas dos presets só com a receita e as regras desta página, e serve de ponto de partida para um adaptador.
+Fonte de verdade: o leitor [`interop/recipe.ts`](../../src/interop/recipe.ts), o gravador [`export/recipe.ts`](../../src/export/recipe.ts) e [`src/core/`](../../src/core/). Exemplo: [`chama-arcana-recipe`](../../examples/v0.1c/chama-arcana-recipe/). Um [teste](../../tests/unit/recipe-consumer.test.ts) reconstrói as partículas dos presets só com a receita e as regras desta página, e serve de ponto de partida para um adaptador.
 
-O arquivo `<nome>-recipe.zip` traz `recipe.json` e as imagens originais em `images/`.
+O arquivo `<nome>-recipe.zip` traz `recipe.json` e as imagens originais em `images/`. Para entregar o efeito com identidade, revisão e hashes, use a [publicação](publication.md).
 
 ## Convenções
 
@@ -27,7 +27,7 @@ O arquivo `<nome>-recipe.zip` traz `recipe.json` e as imagens originais em `imag
 | `effect` | `id`, `name`, `author` |
 | `canvas` | Área de autoria. O preview e as imagens cortam o que passa dela. |
 | `conventions` | As convenções acima, legíveis por programa |
-| `timeline` | `durationMs` e `loop` (repetir reinicia tudo no passo 0) |
+| `timeline` | `durationMs` e `loop` (repetir reinicia tudo no passo 0). `loop` é um ajuste do preview: em uma publicação, vale o `playback` do manifesto. |
 | `simulation` | `stepsPerSecond`, `seed` e o nome dos algoritmos descritos abaixo |
 | `images` | `id`, `file`, `name`, `author`, `license`, `filter` (`nearest` ou `linear`), dimensões e `frames` (retângulos na ordem da animação) |
 | `layers` | Camadas visíveis, **da primeira desenhada para a última** (que fica por cima) |
@@ -128,10 +128,38 @@ Em cada ponto, `cauda` vai de 0 a 1: é o maior valor entre tempo / persistênci
 
 ### Formas
 
-Desenho branco multiplicado pela cor, com `x` e `y` de −1 a 1 dentro da forma. As fórmulas de cobertura estão em [`shapeTextures.ts`](../../src/renderer/shapeTextures.ts): `circle`, `square`, `diamond`, `ring`, `glow` e `spark` (quatro vezes mais longa que grossa, com a cabeça em +x).
+Desenho branco multiplicado pela cor, com `x` e `y` de −1 a 1 dentro da forma. As fórmulas de cobertura estão em [`coverage.ts`](../../src/core/shapes/coverage.ts), que não depende de renderizador: `circle`, `square`, `diamond`, `ring`, `glow` e `spark` (quatro vezes mais longa que grossa, com a cabeça em +x).
+
+## Leitura
+
+`readRecipe(documento, imagens)` aceita ou recusa a receita inteira, sem lançar exceção e sem executar nada. Os problemas são indicados pelo caminho na própria receita, como `layers[0].emitter.life.durationMs`.
+
+| Verificação | Regra |
+|---|---|
+| Versão, algoritmos e convenções | Exatamente os desta página |
+| Campos | Todos os documentados, e nenhum outro |
+| Números, cores, curvas | Finitos e dentro dos limites do [schema v2](../model/schema-v2.md) |
+| Quantidades | De 1 a 16 camadas; `maxParticles` somando até 10.000, e até 4.000 nas camadas com rastro; até 32 imagens de 256 frames |
+| Identificadores | Únicos, de 1 a 64 letras, dígitos, `-` ou `_` |
+| Imagens | `file` é sempre `images/<id>.png`; PNG de até 4 MiB, 12 MiB no total e 4096² pixels somados, com as dimensões declaradas |
+
+O leitor confere tipo e dimensões do PNG. Decodificar os pixels cabe a quem desenha.
+
+Uma receita sem camadas é recusada: não há o que reproduzir.
+
+## Evolução
+
+A versão 1 não mudou desde a V0.1C: toda receita gravada pelo editor desde então, com ao menos uma camada visível, continua legível.
+
+**Mudança de política em 24/12/2026.** Esta página recomendava ignorar campos desconhecidos. Agora eles devem ser **recusados**: um programa antigo que ignorasse um campo novo desenharia o efeito errado sem avisar. Quem acrescentou campos próprios a uma receita precisa guardá-los em outro arquivo.
+
+- O conjunto de campos da versão 1 está fechado. Qualquer campo ou valor novo, mesmo opcional, exige outra `formatVersion`.
+- Se os números produzidos por um algoritmo mudarem, o nome dele em `simulation` muda.
+- Em uma publicação, um recurso adicional que o consumidor precise ter entra também em `compatibility.requires`, e quem não o reconhece recusa o efeito.
+- Um leitor novo deve continuar lendo a versão 1 com o mesmo resultado.
 
 ## Garantias
 
-- No mesmo ambiente JavaScript, a mesma receita dá o mesmo estado. Em outra linguagem, funções como seno e cosseno podem diferir na última casa.
-- Se o resultado dos algoritmos mudar, o nome em `simulation` muda. Confira-o antes de prometer resultado idêntico.
-- `formatVersion` sobe quando um campo muda de sentido ou desaparece. Ignore campos que não conhecer.
+- No mesmo ambiente JavaScript, a mesma receita dá o mesmo estado. Em outro motor ou linguagem, funções como seno e cosseno podem diferir na última casa.
+- Os [vetores de conformidade](../interop.md#conferir-a-cópia) permitem verificar uma cópia ou outra implementação.
+- Não há garantia de pixels iguais entre renderizadores.
