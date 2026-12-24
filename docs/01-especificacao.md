@@ -2,7 +2,7 @@
 
 22/12/2026
 
-**Estado em 23/12/2026:** V0.1A homologada (VFX-STUDIO-CP-001). V0.1B homologada (VFX-STUDIO-CP-002). V0.1C homologada (VFX-STUDIO-CP-003), o que conclui o MVP. V0.2A implementada, aguardando homologação (VFX-STUDIO-CP-004).
+**Estado em 23/12/2026:** V0.1A homologada (VFX-STUDIO-CP-001). V0.1B homologada (VFX-STUDIO-CP-002). V0.1C homologada (VFX-STUDIO-CP-003), o que conclui o MVP. V0.2A homologada (VFX-STUDIO-CP-004).
 
 ## Produto
 
@@ -34,7 +34,7 @@ Composição: camadas independentes (emissor, sprite/flipbook, forma, halo aditi
 | V0.1A | Repo, schema v1 mínimo, core determinístico, renderer WebGL, preview play/pause/reset/step, emissor burst/contínuo, formas simples, normal/add, halo, inspector, camada editável, dois presets originais, undo/redo, JSON autossuficiente e testes | Homologada |
 | V0.1B | Composição múltipla, adicionar/duplicar/reordenar/ocultar camadas, PNG/flipbook/atlas explícito, âncoras, rampas, curvas por vida, rastro limitado, timeline início/duração e scrubbing, A/B simples | Homologada |
 | V0.1C | MVP utilizável: pacote editável .vfxproj, PNG frames/spritesheet/metadados, receita JSON com recursos, importação atômica e validação de export | Homologada |
-| V0.2A | Starter Library: 24 presets em 12 famílias, biblioteca com pesquisa e preview, adicionar um preset ao projeto aberto, galeria | Aguarda homologação |
+| V0.2A | Starter Library: 24 presets em 12 famílias, biblioteca com pesquisa e preview, adicionar um preset ao projeto aberto, galeria | Homologada |
 | V0.2+ | Keyframes gerais, curvas avançadas, máscaras, afterimages contextuais, ondas especializadas, grupos/subemissores, shaders, adaptadores, GPU, desktop, 3D em pesquisa | Fora da primeira missão |
 
 ### Persistência

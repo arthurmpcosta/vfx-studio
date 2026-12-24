@@ -9,7 +9,7 @@ Democratizing visual effects creation for games.
 
 VFX Studio is an independent editor for 2D particles and visual effects. It runs locally in your browser, needs no account or server, and is not tied to any game engine.
 
-> **Early development.** The MVP (V0.1C) is complete: you can compose, animate, save and export effects as PNG images, frame sequences and spritesheets. The starter library (V0.2A) is under review. There is no direct export to game engines, and the interface is currently in Brazilian Portuguese only.
+> **Early development.** The MVP (V0.1C) and the starter library (V0.2A) are complete: you can start from a preset, compose, animate, save and export effects as PNG images, frame sequences and spritesheets. There is no direct export to game engines, and the interface is currently in Brazilian Portuguese only.
 
 ## Why
 
@@ -136,7 +136,7 @@ Detailed documents are in [`docs/`](docs/), in Portuguese, including the [file f
 | V0.1A | Deterministic simulation, WebGL preview, editable presets, JSON projects | Done |
 | V0.1B | Layer composition, sprites, curves, trails, timeline, A/B comparison | Done |
 | V0.1C | Project packages, PNG and spritesheet export, effect recipes | Done |
-| V0.2A | Starter library: 24 presets, search and gallery | Under review |
+| V0.2A | Starter library: 24 presets, search and gallery | Done |
 | V0.2+ | General keyframes, masks, sub-emitters, shaders, engine adapters | Being explored |
 
 ## Current limitations

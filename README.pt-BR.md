@@ -9,7 +9,7 @@ Democratizando a criação de efeitos visuais para jogos.
 
 O VFX Studio é um editor independente de partículas e efeitos visuais 2D. Roda localmente no navegador, sem conta nem servidor, e não depende de nenhuma engine.
 
-> **Em desenvolvimento inicial.** O MVP (V0.1C) está concluído: já é possível compor, animar, salvar e exportar efeitos como imagens PNG, sequências de quadros e spritesheets. A biblioteca inicial de presets (V0.2A) está em avaliação. Não há exportação direta para engines, e a interface está disponível somente em português.
+> **Em desenvolvimento inicial.** O MVP (V0.1C) e a biblioteca inicial de presets (V0.2A) estão concluídos: já é possível partir de um preset, compor, animar, salvar e exportar efeitos como imagens PNG, sequências de quadros e spritesheets. Não há exportação direta para engines, e a interface está disponível somente em português.
 
 ## Por que existe
 
@@ -136,7 +136,7 @@ Os documentos detalhados estão em [`docs/`](docs/), inclusive os [formatos de a
 | V0.1A | Simulação determinística, preview WebGL, presets editáveis, projetos JSON | Concluída |
 | V0.1B | Composição por camadas, sprites, curvas, rastros, timeline, comparação A/B | Concluída |
 | V0.1C | Pacotes de projeto, exportação de PNG e spritesheet, receitas de efeito | Concluída |
-| V0.2A | Starter Library: 24 presets, pesquisa e galeria | Em avaliação |
+| V0.2A | Starter Library: 24 presets, pesquisa e galeria | Concluída |
 | V0.2+ | Keyframes gerais, máscaras, subemissores, shaders, adaptadores para engines | Em estudo |
 
 ## Limitações atuais

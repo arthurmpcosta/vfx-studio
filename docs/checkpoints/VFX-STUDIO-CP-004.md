@@ -1,6 +1,6 @@
 # VFX-STUDIO-CP-004 — Starter Library V0.2A
 
-Estado em 23/12/2026: **IMPLEMENTADO; NÃO HOMOLOGADO.** Aguarda o Diretor.
+Estado em 23/12/2026: **HOMOLOGADO PELO DIRETOR.**
 
 Implementação: branch `feat/v0.2a-starter-library`, até o commit `bd925d3`. Relatório completo e roteiro de homologação: [`VFX-RET-CC-004`](../handoffs/VFX-RET-CC-004.md).
 
@@ -21,7 +21,7 @@ Implementação: branch `feat/v0.2a-starter-library`, até o commit `bd925d3`. R
 | WebGL real, console limpo, sem janelas | [x] | 124 de 124 em Chrome e Edge |
 | Build de produção | [x] | `npm run test:build`, 2 de 2 |
 | Instalação a partir de clone limpo | [x] | Clone da branch publicada (`10fa6fe`): 418 unitários, build, 2 de 2 e 124 de 124 |
-| **Avaliação artística pelo Diretor** | [ ] | Pendente |
-| **Homologação humana pelo Diretor** | [ ] | Pendente |
+| **Avaliação artística pelo Diretor** | [x] | Biblioteca aprovada sem pedidos de ajuste |
+| **Homologação humana pelo Diretor** | [x] | 22 de 22 critérios aprovados em 23/12/2026, comunicados no handoff VFX-HND-CC-005 |
 
-Sem merge em `main` e sem início da próxima etapa até a decisão do Diretor.
+Com a homologação, o Diretor autorizou o merge da V0.2A em `main` e adiou a V0.2B. A etapa seguinte é uma investigação de interoperabilidade, sem implementação.
