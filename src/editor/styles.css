@@ -163,7 +163,7 @@ dialog.export { width: min(880px, 94vw); max-width: none; max-height: 94vh; over
 /* Only the options scroll: summary and buttons are always in sight. */
 dialog.export[open] { display: flex; flex-direction: column; }
 dialog.export > * { flex: none; }
-.export-kinds { grid-template-columns: repeat(4, 1fr); padding: 0 0 8px; border: 0; }
+.export-kinds { grid-template-columns: repeat(5, 1fr); padding: 0 0 8px; border: 0; }
 .export-body { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; margin: 12px 0; align-items: start; }
 dialog.export > .export-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
 .export-options { margin: 0; padding: 0; border: 0; min-width: 0; }

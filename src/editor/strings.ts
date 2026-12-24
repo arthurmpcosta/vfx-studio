@@ -8,7 +8,7 @@ import type {
   ParticleVisual,
   SpriteProperties,
 } from '../model/project';
-import type { ExportKind, FrameOrder, RasterPlan } from '../export/plan';
+import type { ExportKind, FrameOrder, PublicationDraft, RasterPlan } from '../export/plan';
 import type { PreviewBackground } from '../renderer/previewRenderer';
 
 const megabytes = (bytes: number) => {
@@ -197,14 +197,35 @@ export const t = {
   exportOpen: 'Exportar…',
   export: {
     title: (name: string) => `Exportar “${name}”`,
-    kinds: { image: 'Quadro atual', sequence: 'Sequência', sheet: 'Spritesheet', recipe: 'Receita' } satisfies Record<ExportKind, string>,
+    kinds: { image: 'Quadro atual', sequence: 'Sequência', sheet: 'Spritesheet', recipe: 'Receita', publication: 'Publicação' } satisfies Record<ExportKind, string>,
     kindHints: {
       image: 'Um PNG do instante mostrado no preview.',
       sequence: 'Um PNG por quadro e um JSON com tempos e âncoras, em um ZIP.',
       sheet: 'Todos os quadros em uma grade regular e um JSON com as posições, em um ZIP.',
       recipe:
         'JSON com camadas, curvas e seed, mais as imagens originais, em um ZIP. Serve a outros programas, que precisam de um adaptador. Para continuar editando, use Salvar.',
+      publication:
+        'Receita, imagens e uma cópia editável do projeto, com revisão e verificação de integridade, em um ZIP. Serve a programas que já sabem reproduzir efeitos do VFX Studio. Não instala nada neles nem substitui Salvar.',
     } satisfies Record<ExportKind, string>,
+    publication: {
+      fields: {
+        effectId: 'Identificador do efeito',
+        consumer: 'Programa que vai usar',
+        baseRevision: 'Revisão ativa lá',
+        revision: 'Nova revisão',
+      } satisfies Record<keyof PublicationDraft, string>,
+      problems: {
+        effectId: 'Use de 1 a 64 letras minúsculas sem acento, dígitos ou "-".',
+        consumer: 'Use de 1 a 64 letras minúsculas sem acento, dígitos ou "-".',
+        baseRevision: 'Use um número inteiro; 0 na primeira publicação.',
+        revision: 'Use um número inteiro maior que o da revisão ativa.',
+      } satisfies Record<keyof PublicationDraft, string>,
+      effectIdHint: 'O nome do efeito nesse programa. Não muda de uma revisão para outra, mesmo que o projeto mude de nome.',
+      revisionHint: 'Use um número maior que todos os já publicados para este efeito, inclusive os abandonados. Números não se repetem.',
+      playbackHint: 'O efeito toca uma vez. Repetir ao terminar vale só para o preview.',
+      nothingVisible: 'nenhuma camada está visível',
+      incomplete: 'Preencha o identificador, o programa e as revisões para exportar.',
+    },
     preview: 'Prévia da exportação',
     previewOver: 'Ver sobre fundo',
     previewAdditive: 'Ver com mistura aditiva',
@@ -259,7 +280,7 @@ export const t = {
     previewFailed: (reason: string) => `A prévia falhou: ${reason}.`,
     written: (name: string) => `Exportado como ${name}.`,
     writeFailed: 'Não foi possível gravar o arquivo. Tente salvar de novo.',
-    noWebgl: 'Exportar imagens precisa de WebGL, que não está disponível. A receita continua disponível.',
+    noWebgl: 'Exportar imagens precisa de WebGL, que não está disponível. A receita e a publicação continuam disponíveis.',
     run: 'Exportar',
     cancel: 'Cancelar exportação',
     close: 'Fechar',

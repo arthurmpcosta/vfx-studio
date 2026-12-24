@@ -1,5 +1,6 @@
 import { Simulation } from '../core/simulation/simulation';
 import type { Snapshot } from '../core/simulation/snapshot';
+import type { PublicationIdentity } from '../interop/publication';
 import { recipeImagePath } from '../interop/recipe';
 import { usedAssets, type Project } from '../model/project';
 import { bytesFromBase64 } from '../persistence/base64';
@@ -10,6 +11,7 @@ import type { FrameFormat } from '../renderer/frameRenderer';
 import { framesMetadata } from './metadata';
 import { placeFrame, type RasterPlan, type SheetLayout } from './plan';
 import { encodePng, type PixelImage } from './png';
+import { packPublication } from './publication';
 import { effectRecipe } from './recipe';
 
 /** The part of the frame renderer that an export needs. */
@@ -147,4 +149,9 @@ export async function exportRecipe(project: Project, prefix: string): Promise<Ou
     await zip.add({ name: recipeImagePath(id), data: bytesFromBase64(data) });
   }
   return { name: `${prefix}-recipe.zip`, data: zip.finish(), description: 'Pacote ZIP' };
+}
+
+export async function exportPublication(project: Project, identity: PublicationIdentity): Promise<OutputFile> {
+  const data = await packPublication(project, identity, new Date().toISOString());
+  return { name: `${identity.effectId}-r${identity.revision}-publication.zip`, data, description: 'Pacote ZIP' };
 }

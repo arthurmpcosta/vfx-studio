@@ -37,6 +37,7 @@ const settings = (overrides: Partial<ExportSettings> = {}): ExportSettings => ({
   prefix: 'efeito',
   firstNumber: 0,
   digits: 4,
+  publication: { effectId: '', consumer: '', baseRevision: '0', revision: '1' },
   ...overrides,
 });
 

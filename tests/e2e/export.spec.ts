@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { Simulation } from '../../src/core/simulation/simulation';
 import type { Project } from '../../src/model/project';
+import { unpackPublication } from '../../src/export/publication';
 import { readZip } from '../../src/persistence/zip';
 import { FIRST_PRESETS } from '../../src/presets/first';
 import { emitterLayer, fade, haloLayer, line, project, sheetAsset, spriteLayer } from '../fixtures/projects';
@@ -386,4 +387,94 @@ test('transparency repeats pure effects with the recommended blend, and mixed on
   expect(report['add / normal / light']).toBeGreaterThan(20);
   expect(report['mixed / normal / light']).toBeGreaterThan(20);
   expect(report['mixed / normal / dark']).toBeLessThanOrEqual(14);
+});
+
+test.describe('publication', () => {
+  const read = async (bytes: Buffer) => {
+    const result = await unpackPublication(new Uint8Array(bytes));
+    if (!result.ok) throw new Error(JSON.stringify(result.issues));
+    return result;
+  };
+  const type = (page: Page, label: string, value: string) => dialog(page).getByLabel(label, { exact: true }).fill(value);
+
+  test('publishes the source and its recipe without touching the project', async ({ page }) => {
+    const hidden = haloLayer({}, { id: 'oculta', visible: false });
+    const source = effect({ loop: true, layers: [...effect().layers, hidden] });
+    await openEditor(page);
+    await openProject(page, source);
+    await page.getByRole('button', { name: 'Projeto', exact: true }).click();
+    await page.getByLabel('Nome do projeto').fill('Outro nome');
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('Alterações não salvas')).toBeVisible();
+    const before = await currentProject(page);
+
+    await openExport(page, 'Publicação');
+    await expect(page.getByTestId('export-summary')).toContainText('2 camadas visíveis · 1 imagem');
+    await expect(button(page, 'Exportar')).toBeDisabled();
+    await type(page, 'Identificador do efeito', 'brilho-leve');
+    await type(page, 'Programa que vai usar', 'exemplo');
+    await type(page, 'Revisão ativa lá', '4');
+    await expect(dialog(page).getByLabel('Nova revisão', { exact: true })).toHaveValue('5');
+    await type(page, 'Nova revisão', '7');
+    const { name, bytes } = await runExport(page);
+    expect(name).toBe('brilho-leve-r7-publication.zip');
+    const { publication, project: published, effect: played } = await read(bytes);
+    expect(publication).toMatchObject({ effectId: 'brilho-leve', consumer: 'exemplo', revision: 7, baseRevision: 4, playback: 'oneShot' });
+    expect(Math.abs(Date.now() - Date.parse(publication.publishedAt))).toBeLessThan(60_000);
+    expect(published).toEqual(before);
+    expect(published.loop).toBe(true);
+    expect(played.layers.map((layer) => layer.id)).toEqual(['halo', 'sprite']);
+
+    // The identity stays for the session, and the project as it was.
+    await button(page, 'Fechar').click();
+    await expect(page.getByText('Alterações não salvas')).toBeVisible();
+    expect(await currentProject(page)).toEqual(before);
+    await page.getByRole('button', { name: 'Exportar…' }).click();
+    await expect(dialog(page).getByLabel('Identificador do efeito', { exact: true })).toHaveValue('brilho-leve');
+    await button(page, 'Fechar').click();
+    await page.getByRole('button', { name: 'Desfazer' }).click();
+    await expect(page.getByLabel('Nome do projeto')).toHaveValue('Teste');
+  });
+
+  test('never exports an identity other than the one on screen', async ({ page }) => {
+    await openEditor(page);
+    await openProject(page, effect());
+    await openExport(page, 'Publicação');
+    await expect(dialog(page).getByRole('alert')).toHaveCount(0);
+    await type(page, 'Identificador do efeito', 'brilho');
+    await type(page, 'Programa que vai usar', 'exemplo');
+    await expect(button(page, 'Exportar')).toBeEnabled();
+    for (const [label, wrong, right] of [
+      ['Identificador do efeito', '../Brilho', 'brilho'],
+      ['Programa que vai usar', 'meu programa', 'exemplo'],
+      ['Nova revisão', '0', '1'],
+      ['Nova revisão', '1,5', '1'],
+      ['Revisão ativa lá', '-1', '0'],
+    ] as const) {
+      await type(page, label, wrong);
+      await expect(dialog(page).getByRole('alert')).toBeVisible();
+      await expect(button(page, 'Exportar')).toBeDisabled();
+      await type(page, label, right);
+      await expect(button(page, 'Exportar')).toBeEnabled();
+    }
+    // The next revision follows the active one, but a larger number is kept.
+    const next = dialog(page).getByLabel('Nova revisão', { exact: true });
+    await type(page, 'Revisão ativa lá', '12');
+    await expect(next).toHaveValue('13');
+    await type(page, 'Revisão ativa lá', '2');
+    await expect(next).toHaveValue('3');
+    await type(page, 'Nova revisão', '9');
+    await type(page, 'Revisão ativa lá', '3');
+    await expect(next).toHaveValue('9');
+  });
+
+  test('does not publish an effect without visible layers', async ({ page }) => {
+    await openEditor(page);
+    await openProject(page, effect({ layers: [haloLayer({}, { visible: false })] }));
+    await openExport(page, 'Publicação');
+    await type(page, 'Identificador do efeito', 'vazio');
+    await type(page, 'Programa que vai usar', 'exemplo');
+    await expect(dialog(page).getByRole('alert')).toContainText('nenhuma camada está visível');
+    await expect(button(page, 'Exportar')).toBeDisabled();
+  });
 });

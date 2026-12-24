@@ -1,9 +1,10 @@
 import { msToSteps } from '../core/simulation/window';
-import type { HexColor } from '../model/fields';
+import { checkIdentity, type PublicationIdentity } from '../interop/publication';
+import type { HexColor, ValidationIssue } from '../model/fields';
 import type { Project } from '../model/project';
 
 /** What to export and how. Lives in the session: never stored in the project. */
-export const EXPORT_KINDS = ['image', 'sequence', 'sheet', 'recipe'] as const;
+export const EXPORT_KINDS = ['image', 'sequence', 'sheet', 'recipe', 'publication'] as const;
 export type ExportKind = (typeof EXPORT_KINDS)[number];
 export const FRAME_ORDERS = ['rows', 'columns'] as const;
 export type FrameOrder = (typeof FRAME_ORDERS)[number];
@@ -41,6 +42,19 @@ export interface NamingOptions {
   readonly prefix: string;
   readonly firstNumber: number;
   readonly digits: number;
+}
+
+/** Identity of a publication as typed. It belongs to the consumer, so the project never holds it. */
+export type PublicationDraft = Readonly<Record<keyof PublicationIdentity, string>>;
+
+export function readIdentity({ effectId, consumer, revision, baseRevision }: PublicationDraft): {
+  readonly identity: PublicationIdentity;
+  /** When there are any, the identity must not be used. */
+  readonly issues: readonly ValidationIssue[];
+} {
+  const integer = (typed: string) => (/^\d+$/.test(typed) ? Number(typed) : Number.NaN);
+  const identity = { effectId, consumer, revision: integer(revision), baseRevision: integer(baseRevision) };
+  return { identity, issues: checkIdentity(identity) };
 }
 
 export const EXPORT_LIMITS = {
@@ -171,13 +185,14 @@ export function placeFrame(index: number, frame: Size, layout: SheetLayout, opti
 
 export interface ExportSettings extends FrameOptions, RangeOptions, SheetOptions, NamingOptions {
   readonly kind: ExportKind;
+  readonly publication: PublicationDraft;
 }
 
 /** Everything decided before the first pixel is drawn. */
 export interface RasterPlan {
   readonly project: Project;
   readonly settings: ExportSettings;
-  readonly kind: Exclude<ExportKind, 'recipe'>;
+  readonly kind: Exclude<ExportKind, 'recipe' | 'publication'>;
   readonly frame: Size;
   readonly samples: readonly FrameSample[];
   /** Only for sheets. */
@@ -195,7 +210,7 @@ const PREFIX_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 /** `currentStep` is the step to export as a single image. Throws `ExportError`. */
 export function planRaster(project: Project, settings: ExportSettings, currentStep: number): RasterPlan {
   const { kind, prefix, firstNumber, digits } = settings;
-  if (kind === 'recipe') throw new ExportError('a receita não gera imagens');
+  if (kind === 'recipe' || kind === 'publication') throw new ExportError('este tipo não gera imagens');
   if (!PREFIX_PATTERN.test(prefix)) throw new ExportError('o nome deve ter até 64 letras sem acento, dígitos, "-" ou "_"');
   const frame = frameSize(project.canvas, settings.scale);
   const samples = kind === 'image' ? [{ timeMs: 0, step: currentStep }] : sampleFrames(project, settings);

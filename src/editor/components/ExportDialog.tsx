@@ -9,12 +9,13 @@ import {
   ExportError,
   FRAME_ORDERS,
   planRaster,
+  readIdentity,
   SHEET_SIDES,
   type ExportSettings,
   type RasterPlan,
 } from '../../export/plan';
 import { straightPixels, type PixelImage } from '../../export/png';
-import { exportRaster, exportRecipe, frameFormat, type ExportProgress } from '../../export/runExport';
+import { exportPublication, exportRaster, exportRecipe, frameFormat, type ExportProgress } from '../../export/runExport';
 import { fileSlug } from '../../persistence/projectJson';
 import { saveFile, type OutputFile } from '../../persistence/projectFiles';
 import type { DecodedImages } from '../../renderer/assetTextures';
@@ -22,6 +23,7 @@ import { FrameRenderer } from '../../renderer/frameRenderer';
 import type { PreviewBackground } from '../../renderer/previewRenderer';
 import { t } from '../strings';
 import { CheckField, ColorField, NumberField, SelectField, TextField, type GestureHandlers, type NumberSpec } from './fields';
+import { PublicationFields } from './PublicationFields';
 
 /** Nothing here enters the history. */
 const NO_GESTURE: GestureHandlers = { begin: () => {}, end: () => {} };
@@ -49,6 +51,8 @@ export function defaultSettings(project: Project): ExportSettings {
     prefix: fileSlug(project.metadata.name).slice(0, 64),
     firstNumber: 0,
     digits: 4,
+    // Chosen for the consumer, never guessed from the project.
+    publication: { effectId: '', consumer: '', baseRevision: '0', revision: '1' },
   };
 }
 
@@ -113,14 +117,18 @@ export function ExportDialog(props: {
   const [backdrop, setBackdrop] = useState<PreviewBackground>('checker');
   const [additive, setAdditive] = useState(false);
 
-  const isRecipe = settings.kind === 'recipe';
+  const isPublication = settings.kind === 'publication';
+  /** Kinds that describe the effect instead of drawing it. */
+  const isData = settings.kind === 'recipe' || isPublication;
+  const { identity, issues: identityIssues } = readIdentity(settings.publication);
+  const nothingToPublish = isPublication && !project.layers.some((layer) => layer.visible);
   const planned = useMemo(
-    () => plan(project, isRecipe ? { ...defaultSettings(project), kind: 'image' } : settings, currentStep),
-    [project, settings, isRecipe, currentStep],
+    () => plan(project, isData ? { ...defaultSettings(project), kind: 'image' } : settings, currentStep),
+    [project, settings, isData, currentStep],
   );
   const raster = typeof planned === 'string' ? null : planned;
   const busy = progress !== null;
-  const blending = blendingOf(project, settings.background !== null && !isRecipe);
+  const blending = blendingOf(project, settings.background !== null && !isData);
   const frameCount = raster?.samples.length ?? 1;
   const shownIndex = Math.min(frameIndex ?? frameCount >> 1, frameCount - 1);
 
@@ -184,9 +192,11 @@ export function ExportDialog(props: {
     setProgress({ done: 0, total: 1 });
     let file: OutputFile;
     try {
-      file = isRecipe
-        ? await exportRecipe(project, settings.prefix)
-        : await exportRaster(raster!, renderer as FrameRenderer, { signal: abort.signal, onProgress: setProgress });
+      file = isPublication
+        ? await exportPublication(project, identity)
+        : isData
+          ? await exportRecipe(project, settings.prefix)
+          : await exportRaster(raster!, renderer as FrameRenderer, { signal: abort.signal, onProgress: setProgress });
       abort.signal.throwIfAborted();
     } catch (error) {
       if (abort.signal.aborted) setMessage({ tone: 'info', text: t.export.cancelled });
@@ -212,9 +222,9 @@ export function ExportDialog(props: {
 
   const { canvas } = project;
   const ranged = settings.kind === 'sequence' || settings.kind === 'sheet';
-  const unavailable = renderer === 'unavailable' && !isRecipe;
+  const unavailable = renderer === 'unavailable' && !isData;
   const warnings: string[] = [];
-  if (raster && !isRecipe) {
+  if (raster && !isData) {
     if (raster.layout && raster.layout.sheets > 1) warnings.push(t.export.split(raster.layout.sheets));
     if (!settings.smoothing && !Number.isInteger(settings.scale)) warnings.push(t.export.unevenPixels);
     if (settings.kind === 'image' && currentStep === 0) warnings.push(t.export.emptyInstant);
@@ -288,13 +298,13 @@ export function ExportDialog(props: {
               return [];
             }}
           />
-          {!isRecipe && blending.recommended === 'add' && (
+          {!isData && blending.recommended === 'add' && (
             <CheckField label={t.export.previewAdditive} checked={additive} onApply={setAdditive} />
           )}
         </section>
 
         <fieldset className="fields export-options" disabled={busy}>
-          {!isRecipe && (
+          {!isData && (
             <>
               <div className="group" role="group" aria-label={t.export.scale}>
                 {QUICK_SCALES.map((scale) => (
@@ -358,90 +368,94 @@ export function ExportDialog(props: {
               )}
             </>
           )}
-          <details className="field-group">
-            <summary>{t.advanced}</summary>
-            <div className="fields">
-              <TextField label={t.export.prefix} value={settings.prefix} onApply={(prefix) => {
-                const valid = /^[A-Za-z0-9_-]{1,64}$/.test(prefix);
-                return valid ? set({ prefix }) : [{ path: 'prefix', message: t.export.prefixProblem }];
-              }} />
-              {ranged && (
-                <div className="pair">
-                  <NumberField
-                    text={{ label: t.export.start, unit: 'ms' }}
-                    value={settings.startMs}
-                    spec={{ kind: 'number', min: 0, max: project.durationMs }}
-                    gesture={NO_GESTURE}
-                    onApply={(startMs) => set({ startMs })}
-                  />
-                  <NumberField
-                    text={{ label: t.export.end, unit: 'ms' }}
-                    value={settings.endMs}
-                    spec={{ kind: 'number', min: 0, max: project.durationMs }}
-                    gesture={NO_GESTURE}
-                    onApply={(endMs) => set({ endMs })}
-                  />
-                </div>
-              )}
-              {settings.kind === 'sequence' && (
-                <div className="pair">
-                  <NumberField
-                    text={{ label: t.export.firstNumber }}
-                    value={settings.firstNumber}
-                    spec={integer(0, 9999)}
-                    gesture={NO_GESTURE}
-                    onApply={(firstNumber) => set({ firstNumber })}
-                  />
-                  <NumberField
-                    text={{ label: t.export.digits }}
-                    value={settings.digits}
-                    spec={integer(1, 8)}
-                    gesture={NO_GESTURE}
-                    onApply={(digits) => set({ digits })}
-                  />
-                </div>
-              )}
-              {settings.kind === 'sheet' && (
-                <>
+          {isPublication ? (
+            <PublicationFields value={settings.publication} onChange={(publication) => void set({ publication })} />
+          ) : (
+            <details className="field-group">
+              <summary>{t.advanced}</summary>
+              <div className="fields">
+                <TextField label={t.export.prefix} value={settings.prefix} onApply={(prefix) => {
+                  const valid = /^[A-Za-z0-9_-]{1,64}$/.test(prefix);
+                  return valid ? set({ prefix }) : [{ path: 'prefix', message: t.export.prefixProblem }];
+                }} />
+                {ranged && (
                   <div className="pair">
-                    {(['columns', 'rows'] as const).map((field) => (
-                      <NumberField
-                        key={field}
-                        text={{ label: t[field], unit: t.export.automatic }}
-                        value={settings[field]}
-                        spec={integer(0, EXPORT_LIMITS.columns)}
-                        gesture={NO_GESTURE}
-                        onApply={(value) => set({ [field]: value })}
-                      />
-                    ))}
-                    {(['spacing', 'padding'] as const).map((field) => (
-                      <NumberField
-                        key={field}
-                        text={{ label: t.export[field], unit: 'px' }}
-                        value={settings[field]}
-                        spec={integer(0, EXPORT_LIMITS.gapPx)}
-                        gesture={NO_GESTURE}
-                        onApply={(value) => set({ [field]: value })}
-                      />
-                    ))}
+                    <NumberField
+                      text={{ label: t.export.start, unit: 'ms' }}
+                      value={settings.startMs}
+                      spec={{ kind: 'number', min: 0, max: project.durationMs }}
+                      gesture={NO_GESTURE}
+                      onApply={(startMs) => set({ startMs })}
+                    />
+                    <NumberField
+                      text={{ label: t.export.end, unit: 'ms' }}
+                      value={settings.endMs}
+                      spec={{ kind: 'number', min: 0, max: project.durationMs }}
+                      gesture={NO_GESTURE}
+                      onApply={(endMs) => set({ endMs })}
+                    />
                   </div>
-                  <SelectField
-                    text={{ label: t.export.order }}
-                    value={settings.order}
-                    options={FRAME_ORDERS}
-                    labels={t.export.orders}
-                    onApply={(order) => set({ order })}
-                  />
-                  <SelectField
-                    text={{ label: t.export.maxSide, unit: 'px' }}
-                    value={String(settings.maxSidePx) as (typeof SHEET_SIDES)[number]}
-                    options={SHEET_SIDES}
-                    onApply={(side) => set({ maxSidePx: Number(side) })}
-                  />
-                </>
-              )}
-            </div>
-          </details>
+                )}
+                {settings.kind === 'sequence' && (
+                  <div className="pair">
+                    <NumberField
+                      text={{ label: t.export.firstNumber }}
+                      value={settings.firstNumber}
+                      spec={integer(0, 9999)}
+                      gesture={NO_GESTURE}
+                      onApply={(firstNumber) => set({ firstNumber })}
+                    />
+                    <NumberField
+                      text={{ label: t.export.digits }}
+                      value={settings.digits}
+                      spec={integer(1, 8)}
+                      gesture={NO_GESTURE}
+                      onApply={(digits) => set({ digits })}
+                    />
+                  </div>
+                )}
+                {settings.kind === 'sheet' && (
+                  <>
+                    <div className="pair">
+                      {(['columns', 'rows'] as const).map((field) => (
+                        <NumberField
+                          key={field}
+                          text={{ label: t[field], unit: t.export.automatic }}
+                          value={settings[field]}
+                          spec={integer(0, EXPORT_LIMITS.columns)}
+                          gesture={NO_GESTURE}
+                          onApply={(value) => set({ [field]: value })}
+                        />
+                      ))}
+                      {(['spacing', 'padding'] as const).map((field) => (
+                        <NumberField
+                          key={field}
+                          text={{ label: t.export[field], unit: 'px' }}
+                          value={settings[field]}
+                          spec={integer(0, EXPORT_LIMITS.gapPx)}
+                          gesture={NO_GESTURE}
+                          onApply={(value) => set({ [field]: value })}
+                        />
+                      ))}
+                    </div>
+                    <SelectField
+                      text={{ label: t.export.order }}
+                      value={settings.order}
+                      options={FRAME_ORDERS}
+                      labels={t.export.orders}
+                      onApply={(order) => set({ order })}
+                    />
+                    <SelectField
+                      text={{ label: t.export.maxSide, unit: 'px' }}
+                      value={String(settings.maxSidePx) as (typeof SHEET_SIDES)[number]}
+                      options={SHEET_SIDES}
+                      onApply={(side) => set({ maxSidePx: Number(side) })}
+                    />
+                  </>
+                )}
+              </div>
+            </details>
+          )}
         </fieldset>
       </div>
 
@@ -452,11 +466,17 @@ export function ExportDialog(props: {
           </p>
         ) : (
           <p>
-            {isRecipe
+            {isData
               ? t.export.recipeSummary(project.layers.filter((layer) => layer.visible).length, usedAssets(project).length)
               : t.export.summary(planned)}
           </p>
         )}
+        {nothingToPublish && (
+          <p className="field-error" role="alert">
+            {t.export.impossible(t.export.publication.nothingVisible)}
+          </p>
+        )}
+        {isPublication && identityIssues.length > 0 && <p className="hint">{t.export.publication.incomplete}</p>}
         {warnings.map((warning) => (
           <p key={warning} className="hint">
             {warning}
@@ -487,7 +507,7 @@ export function ExportDialog(props: {
           <button
             type="button"
             className="primary"
-            disabled={busy || !raster || unavailable || (!isRecipe && !renderer)}
+            disabled={busy || !raster || (isPublication && identityIssues.length > 0) || nothingToPublish || unavailable || (!isData && !renderer)}
             onClick={() => void run()}
           >
             {t.export.run}
