@@ -21,6 +21,7 @@
     "evidence": "npm run build && playwright test --config playwright.evidence.config.ts captures",
     "gallery": "npm run build && playwright test --config playwright.evidence.config.ts library --project chrome --workers 2 --fully-parallel",
     "measure": "npm run build && playwright test --config playwright.evidence.config.ts performance --headed",
+    "interop": "node scripts/make-interop.mjs",
     "notices": "node scripts/make-notices.mjs",
     "validate": "npm test && npm run build && npm run test:build && npm run test:e2e"
   },

@@ -1,0 +1,33 @@
+{
+  "format": "vfx-studio-publication",
+  "formatVersion": 1,
+  "effectId": "dispersao-leve",
+  "consumer": "exemplo",
+  "revision": 1,
+  "baseRevision": 0,
+  "publishedAt": "2026-12-24T00:00:00.000Z",
+  "playback": "oneShot",
+  "source": {
+    "file": "source.vfxproj",
+    "schemaVersion": 2,
+    "contentSha256": "463c3aff50051434568e543bfde670aee147f54b8008502373d3a4371bd1bcda"
+  },
+  "recipe": {
+    "file": "recipe.json",
+    "formatVersion": 1,
+    "sha256": "1be43ee06db1201e2c0bf049561256d595d7c52a419cfb058090c99dc8769e49"
+  },
+  "resources": [
+    {
+      "file": "images/particula.png",
+      "bytes": 1373,
+      "sha256": "3f562e773f57d738cbdd1dc12d863efd5d93a882755d1a0c2e940cd841d42ff2"
+    }
+  ],
+  "compatibility": {
+    "stepsPerSecond": 120,
+    "random": "sfc32-splitmix32-fnv1a/1",
+    "integration": "semi-implicit-euler/1",
+    "requires": []
+  }
+}
