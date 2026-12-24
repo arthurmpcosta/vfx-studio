@@ -12,6 +12,7 @@ A exportação usa a mesma simulação e o mesmo desenho do preview. Ela não al
 | Uma imagem parada | **Quadro atual** | Um PNG |
 | Animação para vídeo ou para montar em outro programa | **Sequência** | ZIP com um PNG por quadro e um JSON |
 | Animação para um jogo | **Spritesheet** | ZIP com uma ou mais folhas PNG e um JSON |
+| Entregar o efeito a um programa que o reproduz, com revisão e fonte | **Publicação** | ZIP com o projeto editável, a receita, as imagens e um manifesto; o programa precisa saber usá-lo |
 | Recriar as partículas em tempo real, por programação | **Receita** | ZIP com um JSON e as imagens originais; exige escrever um adaptador |
 
 ## Passo a passo
@@ -38,6 +39,18 @@ Se a engine suaviza as imagens, deixe 1 ou 2 px **Entre quadros**, para que um q
 ## Usar o spritesheet
 
 Importe o PNG com alfa comum (em inglês, *straight*, ou *not premultiplied*), corte pela lista `frames` do JSON e avance um quadro a cada `durationMs`. A âncora marca a origem do efeito e é igual em todos os quadros. Os campos estão em [`formats/frames.md`](formats/frames.md).
+
+## Publicar para outro programa
+
+**Publicação** é para um programa que já tem o leitor do VFX Studio; veja [Usar os efeitos em outro programa](interop.md).
+
+1. Em **Identificador do efeito**, digite o nome que esse programa usa, só com letras minúsculas sem acento, dígitos e `-`. Ele continua o mesmo em todas as revisões, mesmo que o projeto mude de nome.
+2. Em **Programa que vai usar**, identifique o programa, no mesmo formato.
+3. Em **Revisão ativa lá**, informe a revisão em uso; `0` se for a primeira.
+4. Em **Nova revisão**, use um número maior que **todos** os já publicados para esse efeito, inclusive os que foram abandonados.
+5. Clique em **Exportar** e instale o ZIP com a ferramenta do programa. Exportar não altera nada nele.
+
+O pacote leva uma cópia da fonte, mas não substitui **Salvar**. O efeito toca uma vez, mesmo com **Repetir** ligado no projeto.
 
 ## Mistura normal e aditiva
 

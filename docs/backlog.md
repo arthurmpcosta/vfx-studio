@@ -20,7 +20,7 @@ Itens registrados para o futuro. **Nada aqui está implementado, prometido ou au
 
 ## VFX-INTEROP-001 — Uso dos efeitos em engines
 
-**Estado:** pesquisa futura. O interesse principal é a Unity.
+**Estado:** pesquisa futura. O interesse principal é a Unity. O P01.A já oferece o [leitor de receita e o núcleo copiável](interop.md) para programas em JavaScript; nenhum adaptador que desenhe está incluído.
 
 | Opção | O que seria | Base existente |
 |---|---|---|

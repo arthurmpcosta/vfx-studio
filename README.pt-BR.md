@@ -35,7 +35,8 @@ Foi pensado para:
 - **Uma biblioteca de 30 presets originais**, com pesquisa, todos editáveis. Veja a [Starter Library](#starter-library) abaixo.
 - **Projetos portáteis:** salve tudo, com as imagens, em um único arquivo `.vfxproj`, ou em JSON puro.
 - **Exportação:** quadro atual, sequência de PNGs ou spritesheet, com transparência, de 1 a 120 quadros por segundo, e um JSON com posições, tempos e âncoras. Uma prévia real mostra o resultado sobre fundos escuros e claros.
-- **Receitas de efeito:** uma descrição documentada em JSON, com camadas, curvas e seed, para quem programa e quer recriar as partículas em tempo real. Exige um adaptador; nenhum está incluído.
+- **Receitas de efeito:** uma descrição documentada em JSON, com camadas, curvas e seed, para quem programa e quer recriar as partículas em tempo real. Exige um adaptador que desenhe; nenhum está incluído. Programas em JavaScript podem [copiar o leitor e a simulação](docs/interop.md).
+- **Publicações:** receita, projeto editável e imagens em um pacote com identidade, revisão e hashes, para um programa que reproduz o efeito.
 - **Edição segura:** desfazer e refazer, aviso de alterações não salvas e recusa de arquivos inválidos sem afetar o projeto aberto. Projetos de versões anteriores continuam abrindo.
 
 | Pixel art animada e seus frames | Rastros |
@@ -98,7 +99,7 @@ Depois abra http://127.0.0.1:5176.
 5. Abra **Avançado** para curvas, rastros, rotação e transformações.
 6. Guarde o estado atual com **Fixar atual como B**, continue editando e compare as duas versões.
 7. Guarde o projeto editável com **Salvar** e reabra quando quiser com **Abrir…**.
-8. Clique em **Exportar…**, escolha quadro atual, sequência, spritesheet ou receita, confira a prévia e exporte.
+8. Clique em **Exportar…**, escolha quadro atual, sequência, spritesheet, receita ou publicação, confira a prévia e exporte.
 
 Espaço reproduz e pausa, B alterna A/B, Ctrl+Z desfaz, Ctrl+S salva.
 
@@ -121,10 +122,11 @@ O modelo do projeto e a simulação são TypeScript puro, sem depender de React,
 |---|---|
 | `src/model` | Formato do projeto, limites e validação |
 | `src/core` | Simulação determinística |
+| `src/interop` | Contrato com outros programas: leitor de receita, manifesto e conformidade |
 | `src/presets` | Presets originais |
 | `src/persistence` | Pacotes de projeto, JSON e acesso a arquivos |
 | `src/renderer` | Desenho com PixiJS / WebGL |
-| `src/export` | Quadros, folhas, metadados, receitas e codificação de PNG |
+| `src/export` | Quadros, folhas, metadados, receitas, publicações e codificação de PNG |
 | `src/editor` | Comandos, histórico, reprodução e interface |
 
 Os documentos detalhados estão em [`docs/`](docs/), inclusive os [formatos de arquivo](docs/formats/).
@@ -137,6 +139,7 @@ Os documentos detalhados estão em [`docs/`](docs/), inclusive os [formatos de a
 | V0.1B | Composição por camadas, sprites, curvas, rastros, timeline, comparação A/B | Concluída |
 | V0.1C | Pacotes de projeto, exportação de PNG e spritesheet, receitas de efeito | Concluída |
 | V0.2A | Starter Library: 24 presets, pesquisa e galeria | Concluída |
+| P01.A | Contrato para outros programas reproduzirem os efeitos | Em homologação |
 | V0.2+ | Keyframes gerais, máscaras, subemissores, shaders, adaptadores para engines | Em estudo |
 
 ## Limitações atuais

@@ -35,7 +35,8 @@ It is meant for:
 - **A library of 30 original presets**, searchable, all fully editable. See the [starter library](#starter-library) below.
 - **Portable projects:** save everything, images included, in one `.vfxproj` file, or as plain JSON.
 - **Export:** the current frame, a PNG sequence or a spritesheet, with transparency, any frame rate from 1 to 120 fps and a JSON file with positions, timing and anchors. A live preview shows the result over dark and light backgrounds.
-- **Effect recipes:** a documented JSON description of layers, curves and seed, for programmers who want to rebuild the particles in real time. It needs an adapter; none is included.
+- **Effect recipes:** a documented JSON description of layers, curves and seed, for programmers who want to rebuild the particles in real time. It needs an adapter that draws; none is included. JavaScript programs can [copy the reader and the simulation](docs/interop.md) (guide in Portuguese).
+- **Publications:** recipe, editable project and images in one package with identity, revision and hashes, for a program that plays the effect.
 - **Safe editing:** undo and redo, unsaved-changes warnings, and invalid files refused without touching your open project. Projects from earlier versions still open.
 
 | Animated pixel art and its frames | Trails |
@@ -98,7 +99,7 @@ Then open http://127.0.0.1:5176.
 5. Open **Avançado** (Advanced) for curves, trails, rotation and transforms.
 6. Pin the current state with **Fixar atual como B**, keep editing, and compare both versions.
 7. Save the editable project with **Salvar** and reopen it any time with **Abrir…**.
-8. Click **Exportar…** (Export), choose the current frame, a sequence, a spritesheet or a recipe, check the preview and export.
+8. Click **Exportar…** (Export), choose the current frame, a sequence, a spritesheet, a recipe or a publication, check the preview and export.
 
 Space plays and pauses, B switches A/B, Ctrl+Z undoes, Ctrl+S saves.
 
@@ -121,10 +122,11 @@ The project model and the simulation are plain TypeScript, with no dependency on
 |---|---|
 | `src/model` | Project format, limits and validation |
 | `src/core` | Deterministic simulation |
+| `src/interop` | Contract with other programs: recipe reader, manifest and conformance |
 | `src/presets` | Original presets |
 | `src/persistence` | Project packages, JSON and file access |
 | `src/renderer` | PixiJS / WebGL drawing |
-| `src/export` | Frames, sheets, metadata, recipes and PNG encoding |
+| `src/export` | Frames, sheets, metadata, recipes, publications and PNG encoding |
 | `src/editor` | Commands, history, playback and interface |
 
 Detailed documents are in [`docs/`](docs/), in Portuguese, including the [file formats](docs/formats/).
@@ -137,6 +139,7 @@ Detailed documents are in [`docs/`](docs/), in Portuguese, including the [file f
 | V0.1B | Layer composition, sprites, curves, trails, timeline, A/B comparison | Done |
 | V0.1C | Project packages, PNG and spritesheet export, effect recipes | Done |
 | V0.2A | Starter library: 24 presets, search and gallery | Done |
+| P01.A | Contract for other programs to play the effects | Awaiting approval |
 | V0.2+ | General keyframes, masks, sub-emitters, shaders, engine adapters | Being explored |
 
 ## Current limitations

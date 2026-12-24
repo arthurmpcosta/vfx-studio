@@ -51,3 +51,11 @@ Requisitos: sliders e campos numéricos sincronizados, foco e seleção preserva
 - **Um só preview animado por vez.** O preview do editor pausa com a janela aberta e volta depois. Com movimento reduzido no sistema, a janela mostra um quadro parado e o botão Reproduzir.
 - **Abrir preset** (ou duplo clique) pede confirmação se houver alterações não salvas. Cancelar volta à biblioteca, com pesquisa e escolha preservadas.
 - **Adicionar ao projeto** soma as camadas por cima das atuais, em um só Desfazer. Um aviso informa se a duração mudou ou se o preset é maior que o canvas. Uma recusa explica o motivo na própria janela.
+
+## Implementado no P01.A
+
+- **Exportar** ganhou um quinto tipo, **Publicação**. O restante do layout não mudou.
+- **Campos:** identificador do efeito, programa que vai usar, revisão ativa lá e nova revisão. O identificador começa vazio, para ser uma escolha e não uma cópia do nome do projeto. **Exportar** só fica disponível com os quatro válidos.
+- Mudar a revisão ativa sugere a seguinte, sem diminuir um número já digitado. Uma nota lembra que números de revisão não se repetem.
+- A janela informa que o efeito toca uma vez, seja qual for o ajuste **Repetir** do projeto, e que publicar não substitui **Salvar**.
+- A identidade vale para a sessão, como as demais opções de exportação.

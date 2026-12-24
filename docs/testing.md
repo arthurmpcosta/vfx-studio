@@ -12,6 +12,7 @@
 | `npm run validate` | Unitários, build, teste da build e E2E | não |
 | `npm run evidence` | Refaz as capturas da versão atual em `docs/evidence/v0.2a/` e os arquivos de `examples/v0.2a/` | não |
 | `npm run gallery` | Refaz as miniaturas da biblioteca e a galeria; exige `ffmpeg`; cerca de 1 minuto | não |
+| `npm run interop` | Refaz a fixture, os vetores de conformidade e a lista de arquivos em `interop/` | não |
 | `npm run notices` | Refaz os avisos de licença das dependências, após mudar uma delas | não |
 | `npm run test:e2e:headed` | Os mesmos E2E, um por vez, para depurar ou homologar | **sim** |
 | `npm run measure` | Mede desempenho; deixe o computador ocioso | **sim** |
@@ -36,6 +37,12 @@ Durante a V0.1A, janelas de teste abrindo e fechando atrapalharam quem usava o c
 - **Os 24 da Starter Library** são abertos pela janela, no navegador, e percorridos do início ao fim: precisam desenhar, terminar vazios, não descartar partículas e não tocar a borda do canvas (tolerância de 16 em 255). Os instantes conferidos são cerca de 24 por preset.
 - **Mudou um preset?** Rode `npm run gallery`. Um teste unitário compara cada projeto com o que gerou a miniatura e falha se ela estiver velha.
 - Testes que precisam de um preset usam `openPreset`, de `tests/e2e/support.ts`, que passa pela janela como uma pessoa faria.
+
+## Interoperabilidade
+
+- `tests/unit/interop.test.ts` simula os 30 presets pela receita e pelo projeto, em todos os passos, e testa as recusas do leitor, do manifesto e do pacote.
+- Os vetores são gerados em Node e conferidos também no Chrome e no Edge, por `tests/e2e/interop.spec.ts`.
+- **Mudou um arquivo listado em `interop/consumer-files.json`?** O teste falha até rodar `npm run interop`. Antes, confirme que a mudança pode chegar a quem copiou o código. Se `vectors.json` mudar, os números mudaram e o contrato foi quebrado.
 
 ## WebGL
 

@@ -52,3 +52,14 @@ Core: PRNG, emissão, tempo, pause/reset/step, vida e limite, seed independente,
 - Documentação pública atualizada, sem anunciar presets que não existem.
 - Testes em headless, WebGL real, console limpo, build de produção e instalação a partir de clone limpo.
 - Avaliação artística e homologação humana do Diretor antes de qualquer merge ou expansão.
+
+## CP-INT-P01A (P01.A, contrato de interoperabilidade)
+
+- Leitor de receita validado, sem DOM, React ou PixiJS, que recusa versões, algoritmos, campos e capacidades desconhecidos.
+- Os 30 presets simulados pela receita dão o mesmo estado que pelo projeto, em todos os passos. Receitas da V0.1C continuam legíveis.
+- Núcleo copiável com lista de arquivos e hashes; a cópia compila sozinha e reproduz os vetores de conformidade.
+- Publicação com fonte, receita, imagens e manifesto coerentes entre si; pacote inválido é recusado inteiro e nunca é gerado.
+- Identidade e revisão independentes do projeto; `oneShot` independente do `loop` do preview.
+- Fixture original e neutra, sem referência a jogos.
+- Projeto, histórico e dirty intactos ao publicar. V0.2A, formatos e projetos anteriores preservados.
+- Homologação conjunta com o primeiro consumidor antes de qualquer merge ou etapa seguinte.
