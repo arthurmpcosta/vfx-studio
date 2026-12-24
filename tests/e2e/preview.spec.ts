@@ -1,5 +1,5 @@
 import { emitterLayer, fade, haloLayer, line, project } from '../fixtures/projects';
-import { expect, goToStep, openEditor, openProject, readEffect, rendererStats, test } from './support';
+import { expect, goToStep, openEditor, openPreset, openProject, readEffect, rendererStats, test } from './support';
 
 test('draws two different, animated presets with WebGL', async ({ page }, info) => {
   await openEditor(page);
@@ -18,7 +18,7 @@ test('draws two different, animated presets with WebGL', async ({ page }, info) 
   expect(plasma.lit).toBeGreaterThan(5000);
   expect(later.hash).not.toBe(plasma.hash);
 
-  await page.getByRole('button', { name: 'Impacto', exact: true }).click();
+  await openPreset(page, 'Impacto');
   await goToStep(page, 14);
   const impact = await readEffect(page);
   expect(impact.lit).toBeGreaterThan(5000);
@@ -140,12 +140,10 @@ test('zoom keeps the logical resolution; nearest neighbour keeps hard pixels', a
 
 test('replacing projects does not accumulate GPU resources', async ({ page }) => {
   await openEditor(page);
-  const plasma = page.getByRole('button', { name: 'Plasma', exact: true });
-  const impact = page.getByRole('button', { name: 'Impacto', exact: true });
   const visit = async () => {
-    await impact.click();
+    await openPreset(page, 'Impacto');
     await goToStep(page, 20);
-    await plasma.click();
+    await openPreset(page, 'Plasma');
     await goToStep(page, 200);
     return rendererStats(page);
   };

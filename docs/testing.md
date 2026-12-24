@@ -10,7 +10,8 @@
 | `npm run test:e2e` | Testes no Chrome e no Edge instalados | não |
 | `npm run test:build` | Abre a build de produção e confere que ela desenha | não |
 | `npm run validate` | Unitários, build, teste da build e E2E | não |
-| `npm run evidence` | Refaz as capturas da versão atual em `docs/evidence/v0.1c/` e os arquivos de `examples/v0.1c/` | não |
+| `npm run evidence` | Refaz as capturas da versão atual em `docs/evidence/v0.2a/` e os arquivos de `examples/v0.2a/` | não |
+| `npm run gallery` | Refaz as miniaturas da biblioteca e a galeria; exige `ffmpeg`; cerca de 1 minuto | não |
 | `npm run notices` | Refaz os avisos de licença das dependências, após mudar uma delas | não |
 | `npm run test:e2e:headed` | Os mesmos E2E, um por vez, para depurar ou homologar | **sim** |
 | `npm run measure` | Mede desempenho; deixe o computador ocioso | **sim** |
@@ -23,11 +24,18 @@ Durante a V0.1A, janelas de teste abrindo e fechando atrapalharam quem usava o c
 
 1. **Sem janelas por padrão.** Vale também para scripts temporários de diagnóstico.
 2. **Janelas só por comando explícito**, com aviso prévio da duração. Medição de ritmo de quadros exige janela; em headless ela é pulada.
-3. **No máximo dois navegadores ao mesmo tempo**; um nos comandos com janela e nas capturas.
+3. **No máximo dois navegadores ao mesmo tempo**; um nos comandos com janela e nas capturas, exceto `npm run gallery`, que usa dois.
 4. **Contextos isolados.** Cada teste recebe um contexto novo, em perfil temporário do Playwright. Nunca o perfil ou a sessão de alguém.
 5. **Portas próprias.** E2E na 5177; capturas e medição na 4176. A 5176 fica livre para `npm run dev`.
 6. **Encerrar só o que o teste iniciou.** O Playwright fecha os próprios processos. Se algo restar, encerrar por PID após conferir a linha de comando, nunca pelo nome do programa.
 7. **Sem repetir benchmarks** sem uma mudança que os justifique.
+
+## Biblioteca de presets
+
+- **Todos os presets** passam pelos testes unitários de determinismo, validação, pacote, JSON e receita.
+- **Os 24 da Starter Library** são abertos pela janela, no navegador, e percorridos do início ao fim: precisam desenhar, terminar vazios, não descartar partículas e não tocar a borda do canvas (tolerância de 16 em 255). Os instantes conferidos são cerca de 24 por preset.
+- **Mudou um preset?** Rode `npm run gallery`. Um teste unitário compara cada projeto com o que gerou a miniatura e falha se ela estiver velha.
+- Testes que precisam de um preset usam `openPreset`, de `tests/e2e/support.ts`, que passa pela janela como uma pessoa faria.
 
 ## WebGL
 

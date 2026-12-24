@@ -85,6 +85,7 @@ export class EditorStore {
     this.commit({
       project: result.project,
       ...(command.type === 'addLayer' && { selectedLayerId: command.layer.id }),
+      ...(command.type === 'addEffect' && { selectedLayerId: command.layers.at(-1)?.id }),
     });
     return [];
   }

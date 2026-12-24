@@ -53,8 +53,8 @@ describe('PRNG', () => {
 
 describe('determinism', () => {
   it.each(PRESETS)('replays preset $name identically, also through seek and reset', ({ project: preset }) => {
-    const target = 70;
     const stepped = new Simulation(preset);
+    const target = Math.min(70, Math.floor(stepped.durationSteps * 0.4)); // the shortest are over by step 70
     for (let i = 0; i < target; i++) stepped.step();
     const expected = capture(stepped);
     expect(particlesAlive(expected)).toBeGreaterThan(0);

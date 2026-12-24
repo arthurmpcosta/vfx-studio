@@ -1,0 +1,337 @@
+{
+  "format": "vfx-studio-frames",
+  "formatVersion": 1,
+  "generator": "VFX Studio",
+  "kind": "spritesheet",
+  "effect": {
+    "id": "8e823b22-1c26-4787-8f37-59085b324bc3",
+    "name": "Estacas de gelo",
+    "author": "VFX Studio"
+  },
+  "fps": 10,
+  "frameCount": 23,
+  "durationMs": 2300,
+  "loop": true,
+  "frameSize": {
+    "width": 352,
+    "height": 224
+  },
+  "anchor": {
+    "x": 176,
+    "y": 112,
+    "normalizedX": 0.5,
+    "normalizedY": 0.5
+  },
+  "alpha": "straight",
+  "blending": {
+    "layers": "mixed",
+    "recommended": "normal",
+    "exact": false
+  },
+  "images": [
+    {
+      "file": "estacas-de-gelo.png",
+      "width": 1408,
+      "height": 1344
+    }
+  ],
+  "sheet": {
+    "columns": 4,
+    "rows": 6,
+    "spacing": 0,
+    "padding": 0,
+    "order": "rows"
+  },
+  "frames": [
+    {
+      "index": 0,
+      "image": 0,
+      "x": 0,
+      "y": 0,
+      "width": 352,
+      "height": 224,
+      "timeMs": 0,
+      "durationMs": 100,
+      "step": 1
+    },
+    {
+      "index": 1,
+      "image": 0,
+      "x": 352,
+      "y": 0,
+      "width": 352,
+      "height": 224,
+      "timeMs": 100,
+      "durationMs": 100,
+      "step": 13
+    },
+    {
+      "index": 2,
+      "image": 0,
+      "x": 704,
+      "y": 0,
+      "width": 352,
+      "height": 224,
+      "timeMs": 200,
+      "durationMs": 100,
+      "step": 25
+    },
+    {
+      "index": 3,
+      "image": 0,
+      "x": 1056,
+      "y": 0,
+      "width": 352,
+      "height": 224,
+      "timeMs": 300,
+      "durationMs": 100,
+      "step": 37
+    },
+    {
+      "index": 4,
+      "image": 0,
+      "x": 0,
+      "y": 224,
+      "width": 352,
+      "height": 224,
+      "timeMs": 400,
+      "durationMs": 100,
+      "step": 49
+    },
+    {
+      "index": 5,
+      "image": 0,
+      "x": 352,
+      "y": 224,
+      "width": 352,
+      "height": 224,
+      "timeMs": 500,
+      "durationMs": 100,
+      "step": 61
+    },
+    {
+      "index": 6,
+      "image": 0,
+      "x": 704,
+      "y": 224,
+      "width": 352,
+      "height": 224,
+      "timeMs": 600,
+      "durationMs": 100,
+      "step": 73
+    },
+    {
+      "index": 7,
+      "image": 0,
+      "x": 1056,
+      "y": 224,
+      "width": 352,
+      "height": 224,
+      "timeMs": 700,
+      "durationMs": 100,
+      "step": 85
+    },
+    {
+      "index": 8,
+      "image": 0,
+      "x": 0,
+      "y": 448,
+      "width": 352,
+      "height": 224,
+      "timeMs": 800,
+      "durationMs": 100,
+      "step": 97
+    },
+    {
+      "index": 9,
+      "image": 0,
+      "x": 352,
+      "y": 448,
+      "width": 352,
+      "height": 224,
+      "timeMs": 900,
+      "durationMs": 100,
+      "step": 109
+    },
+    {
+      "index": 10,
+      "image": 0,
+      "x": 704,
+      "y": 448,
+      "width": 352,
+      "height": 224,
+      "timeMs": 1000,
+      "durationMs": 100,
+      "step": 121
+    },
+    {
+      "index": 11,
+      "image": 0,
+      "x": 1056,
+      "y": 448,
+      "width": 352,
+      "height": 224,
+      "timeMs": 1100,
+      "durationMs": 100,
+      "step": 133
+    },
+    {
+      "index": 12,
+      "image": 0,
+      "x": 0,
+      "y": 672,
+      "width": 352,
+      "height": 224,
+      "timeMs": 1200,
+      "durationMs": 100,
+      "step": 145
+    },
+    {
+      "index": 13,
+      "image": 0,
+      "x": 352,
+      "y": 672,
+      "width": 352,
+      "height": 224,
+      "timeMs": 1300,
+      "durationMs": 100,
+      "step": 157
+    },
+    {
+      "index": 14,
+      "image": 0,
+      "x": 704,
+      "y": 672,
+      "width": 352,
+      "height": 224,
+      "timeMs": 1400,
+      "durationMs": 100,
+      "step": 169
+    },
+    {
+      "index": 15,
+      "image": 0,
+      "x": 1056,
+      "y": 672,
+      "width": 352,
+      "height": 224,
+      "timeMs": 1500,
+      "durationMs": 100,
+      "step": 181
+    },
+    {
+      "index": 16,
+      "image": 0,
+      "x": 0,
+      "y": 896,
+      "width": 352,
+      "height": 224,
+      "timeMs": 1600,
+      "durationMs": 100,
+      "step": 193
+    },
+    {
+      "index": 17,
+      "image": 0,
+      "x": 352,
+      "y": 896,
+      "width": 352,
+      "height": 224,
+      "timeMs": 1700,
+      "durationMs": 100,
+      "step": 205
+    },
+    {
+      "index": 18,
+      "image": 0,
+      "x": 704,
+      "y": 896,
+      "width": 352,
+      "height": 224,
+      "timeMs": 1800,
+      "durationMs": 100,
+      "step": 217
+    },
+    {
+      "index": 19,
+      "image": 0,
+      "x": 1056,
+      "y": 896,
+      "width": 352,
+      "height": 224,
+      "timeMs": 1900,
+      "durationMs": 100,
+      "step": 229
+    },
+    {
+      "index": 20,
+      "image": 0,
+      "x": 0,
+      "y": 1120,
+      "width": 352,
+      "height": 224,
+      "timeMs": 2000,
+      "durationMs": 100,
+      "step": 241
+    },
+    {
+      "index": 21,
+      "image": 0,
+      "x": 352,
+      "y": 1120,
+      "width": 352,
+      "height": 224,
+      "timeMs": 2100,
+      "durationMs": 100,
+      "step": 253
+    },
+    {
+      "index": 22,
+      "image": 0,
+      "x": 704,
+      "y": 1120,
+      "width": 352,
+      "height": 224,
+      "timeMs": 2200,
+      "durationMs": 100,
+      "step": 265
+    }
+  ],
+  "source": {
+    "schemaVersion": 2,
+    "canvas": {
+      "width": 704,
+      "height": 448
+    },
+    "projectDurationMs": 2300,
+    "startMs": 0,
+    "endMs": 2300,
+    "seed": 701,
+    "simulationHz": 120,
+    "scale": 0.5,
+    "scaling": "linear",
+    "background": null
+  },
+  "credits": [
+    {
+      "name": "Estacas de gelo",
+      "author": "VFX Studio",
+      "license": "Original do projeto"
+    },
+    {
+      "name": "Cristais",
+      "author": "VFX Studio",
+      "license": "Original do projeto"
+    },
+    {
+      "name": "Fumaça",
+      "author": "VFX Studio",
+      "license": "Original do projeto"
+    },
+    {
+      "name": "Estrela de impacto",
+      "author": "VFX Studio",
+      "license": "Original do projeto"
+    }
+  ]
+}
