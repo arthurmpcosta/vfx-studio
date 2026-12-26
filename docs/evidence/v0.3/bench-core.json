@@ -1,0 +1,427 @@
+{
+  "measuredAt": "2026-12-26T06:45:09.565Z",
+  "environment": "Node v26.15.0, 12th Gen Intel(R) Core(TM) i5-12400, Windows_NT 10.0.26300",
+  "unit": "ms",
+  "scenarios": {
+    "particulas-1000": {
+      "layers": 1,
+      "stepMs": {
+        "p50": 0.0109,
+        "p95": 0.0123,
+        "max": 0.3492
+      },
+      "snapshotMs": {
+        "p50": 0.045,
+        "p95": 0.0481,
+        "max": 0.0915
+      },
+      "replayToEndMs": {
+        "p50": 43.0545,
+        "p95": 55.3954,
+        "max": 55.3954
+      },
+      "seekBackOneStepMs": {
+        "p50": 46.4465,
+        "p95": 108.6664,
+        "max": 108.6664
+      },
+      "editCommandMs": {
+        "p50": 0.0208,
+        "p95": 0.0446,
+        "max": 0.7793
+      }
+    },
+    "composicao-pesada": {
+      "layers": 5,
+      "stepMs": {
+        "p50": 0.0184,
+        "p95": 0.0199,
+        "max": 0.0692
+      },
+      "snapshotMs": {
+        "p50": 0.8858,
+        "p95": 0.9455,
+        "max": 1.5221
+      },
+      "replayToEndMs": {
+        "p50": 71.3429,
+        "p95": 72.7899,
+        "max": 72.7899
+      },
+      "seekBackOneStepMs": {
+        "p50": 70.4687,
+        "p95": 131.298,
+        "max": 131.298
+      },
+      "editCommandMs": {
+        "p50": 0.049,
+        "p95": 0.0907,
+        "max": 0.6426
+      }
+    },
+    "extremo-10000-particulas-30s": {
+      "layers": 1,
+      "stepMs": {
+        "p50": 0.1077,
+        "p95": 0.1204,
+        "max": 0.2494
+      },
+      "snapshotMs": {
+        "p50": 0.5382,
+        "p95": 0.6526,
+        "max": 1.2871
+      },
+      "replayToEndMs": {
+        "p50": 440.2822,
+        "p95": 521.7574,
+        "max": 521.7574
+      },
+      "seekBackOneStepMs": {
+        "p50": 428.6586,
+        "p95": 738.2367,
+        "max": 738.2367
+      },
+      "editCommandMs": {
+        "p50": 0.0146,
+        "p95": 0.0249,
+        "max": 0.0911
+      }
+    },
+    "extremo-4000-rastros-30s": {
+      "layers": 1,
+      "stepMs": {
+        "p50": 0.0489,
+        "p95": 0.0957,
+        "max": 0.196
+      },
+      "snapshotMs": {
+        "p50": 3.4955,
+        "p95": 5.3815,
+        "max": 8.7501
+      },
+      "replayToEndMs": {
+        "p50": 172.855,
+        "p95": 182.4465,
+        "max": 182.4465
+      },
+      "seekBackOneStepMs": {
+        "p50": 173.4222,
+        "p95": 315.5591,
+        "max": 315.5591
+      },
+      "editCommandMs": {
+        "p50": 0.0138,
+        "p95": 0.0259,
+        "max": 0.1829
+      }
+    },
+    "preset-onda-carregada": {
+      "layers": 12,
+      "stepMs": {
+        "p50": 0.0009,
+        "p95": 0.0018,
+        "max": 0.0449
+      },
+      "snapshotMs": {
+        "p50": 0.0115,
+        "p95": 0.0163,
+        "max": 0.0299
+      },
+      "replayToEndMs": {
+        "p50": 0.3915,
+        "p95": 0.4755,
+        "max": 0.4755
+      },
+      "seekBackOneStepMs": {
+        "p50": 0.3064,
+        "p95": 0.3544,
+        "max": 0.3544
+      },
+      "editCommandMs": {
+        "p50": 0.5888,
+        "p95": 0.8883,
+        "max": 1.4176
+      }
+    },
+    "v03-128-formas-2048-keyframes": {
+      "layers": 128,
+      "stepMs": {
+        "p50": 0.0002,
+        "p95": 0.0007,
+        "max": 0.0133
+      },
+      "snapshotMs": {
+        "p50": 0.5033,
+        "p95": 0.8666,
+        "max": 1.2782
+      },
+      "replayToEndMs": {
+        "p50": 0.3518,
+        "p95": 0.5191,
+        "max": 0.5191
+      },
+      "seekBackOneStepMs": {
+        "p50": 0.0059,
+        "p95": 0.0084,
+        "max": 0.0084
+      },
+      "editCommandMs": {
+        "p50": 2.3414,
+        "p95": 3.9658,
+        "max": 5.9678
+      }
+    },
+    "v03-triangulos-no-limite": {
+      "layers": 64,
+      "stepMs": {
+        "p50": 0.0006,
+        "p95": 0.0016,
+        "max": 0.0207
+      },
+      "snapshotMs": {
+        "p50": 3.6751,
+        "p95": 4.4974,
+        "max": 7.1518
+      },
+      "replayToEndMs": {
+        "p50": 0.0528,
+        "p95": 0.1018,
+        "max": 0.1018
+      },
+      "seekBackOneStepMs": {
+        "p50": 0.001,
+        "p95": 0.0032,
+        "max": 0.0032
+      },
+      "editCommandMs": {
+        "p50": 0.4788,
+        "p95": 0.6096,
+        "max": 0.7883
+      }
+    },
+    "v03-grupos-em-4-niveis": {
+      "layers": 128,
+      "stepMs": {
+        "p50": 0.0001,
+        "p95": 0.0001,
+        "max": 0.0003
+      },
+      "snapshotMs": {
+        "p50": 0.0406,
+        "p95": 0.0505,
+        "max": 0.2065
+      },
+      "replayToEndMs": {
+        "p50": 0.0513,
+        "p95": 0.075,
+        "max": 0.075
+      },
+      "seekBackOneStepMs": {
+        "p50": 0.001,
+        "p95": 0.0023,
+        "max": 0.0023
+      },
+      "editCommandMs": {
+        "p50": 0.613,
+        "p95": 0.8216,
+        "max": 1.219
+      }
+    },
+    "v03-2000-rastros-de-4-faixas": {
+      "layers": 1,
+      "stepMs": {
+        "p50": 0.0245,
+        "p95": 0.0287,
+        "max": 0.1521
+      },
+      "snapshotMs": {
+        "p50": 2.1743,
+        "p95": 2.3315,
+        "max": 3.0703
+      },
+      "replayToEndMs": {
+        "p50": 4.9762,
+        "p95": 5.0618,
+        "max": 5.0618
+      },
+      "seekBackOneStepMs": {
+        "p50": 4.6304,
+        "p95": 4.6672,
+        "max": 4.6672
+      },
+      "editCommandMs": {
+        "p50": 0.0128,
+        "p95": 0.0139,
+        "max": 0.1294
+      }
+    },
+    "v03-exemplo-fragmento-com-rastro": {
+      "layers": 5,
+      "stepMs": {
+        "p50": 0.0003,
+        "p95": 0.0003,
+        "max": 0.0042
+      },
+      "snapshotMs": {
+        "p50": 0.0165,
+        "p95": 0.0179,
+        "max": 0.0703
+      },
+      "replayToEndMs": {
+        "p50": 0.0401,
+        "p95": 0.0861,
+        "max": 0.0861
+      },
+      "seekBackOneStepMs": {
+        "p50": 0.0199,
+        "p95": 0.0211,
+        "max": 0.0211
+      },
+      "editCommandMs": {
+        "p50": 0.0432,
+        "p95": 0.0597,
+        "max": 0.2423
+      }
+    },
+    "v03-exemplo-estrela-de-impacto": {
+      "layers": 6,
+      "stepMs": {
+        "p50": 0.0003,
+        "p95": 0.0004,
+        "max": 0.0033
+      },
+      "snapshotMs": {
+        "p50": 0.0185,
+        "p95": 0.0449,
+        "max": 0.0881
+      },
+      "replayToEndMs": {
+        "p50": 0.0312,
+        "p95": 0.0513,
+        "max": 0.0513
+      },
+      "seekBackOneStepMs": {
+        "p50": 0.0137,
+        "p95": 0.0148,
+        "max": 0.0148
+      },
+      "editCommandMs": {
+        "p50": 0.0589,
+        "p95": 0.0748,
+        "max": 0.2611
+      }
+    },
+    "v03-exemplo-onda-expansiva": {
+      "layers": 12,
+      "stepMs": {
+        "p50": 0.0003,
+        "p95": 0.0005,
+        "max": 0.0046
+      },
+      "snapshotMs": {
+        "p50": 0.0583,
+        "p95": 0.1334,
+        "max": 0.2912
+      },
+      "replayToEndMs": {
+        "p50": 0.0822,
+        "p95": 0.1413,
+        "max": 0.1413
+      },
+      "seekBackOneStepMs": {
+        "p50": 0.026,
+        "p95": 0.0267,
+        "max": 0.0267
+      },
+      "editCommandMs": {
+        "p50": 0.115,
+        "p95": 0.1282,
+        "max": 0.3161
+      }
+    },
+    "v03-exemplo-impacto-energetico": {
+      "layers": 28,
+      "stepMs": {
+        "p50": 0.0002,
+        "p95": 0.0004,
+        "max": 0.003
+      },
+      "snapshotMs": {
+        "p50": 0.0587,
+        "p95": 0.09,
+        "max": 0.2552
+      },
+      "replayToEndMs": {
+        "p50": 0.0342,
+        "p95": 0.0808,
+        "max": 0.0808
+      },
+      "seekBackOneStepMs": {
+        "p50": 0.0143,
+        "p95": 0.0145,
+        "max": 0.0145
+      },
+      "editCommandMs": {
+        "p50": 0.1989,
+        "p95": 0.2822,
+        "max": 0.5713
+      }
+    },
+    "v03-exemplo-projetil-energetico": {
+      "layers": 8,
+      "stepMs": {
+        "p50": 0.0004,
+        "p95": 0.0005,
+        "max": 0.0006
+      },
+      "snapshotMs": {
+        "p50": 0.0061,
+        "p95": 0.0068,
+        "max": 0.0151
+      },
+      "replayToEndMs": {
+        "p50": 0.0476,
+        "p95": 0.0642,
+        "max": 0.0642
+      },
+      "seekBackOneStepMs": {
+        "p50": 0.0282,
+        "p95": 0.0286,
+        "max": 0.0286
+      },
+      "editCommandMs": {
+        "p50": 0.145,
+        "p95": 0.2343,
+        "max": 0.4468
+      }
+    },
+    "v03-exemplo-disparo-completo": {
+      "layers": 42,
+      "stepMs": {
+        "p50": 0.0002,
+        "p95": 0.0006,
+        "max": 0.0029
+      },
+      "snapshotMs": {
+        "p50": 0.0411,
+        "p95": 0.0696,
+        "max": 0.2942
+      },
+      "replayToEndMs": {
+        "p50": 0.0823,
+        "p95": 0.1356,
+        "max": 0.1356
+      },
+      "seekBackOneStepMs": {
+        "p50": 0.0324,
+        "p95": 0.0353,
+        "max": 0.0353
+      },
+      "editCommandMs": {
+        "p50": 0.3916,
+        "p95": 0.5415,
+        "max": 0.618
+      }
+    }
+  }
+}

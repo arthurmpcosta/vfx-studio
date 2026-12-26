@@ -3,7 +3,7 @@ import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { serializeProject } from '../../src/persistence/projectJson';
 import { readZip } from '../../src/persistence/zip';
-import { goToStep, openEditor, openText, runExport, test } from '../e2e/support';
+import { expect, goToStep, openEditor, openGroup, openText, runExport, selectLayer, test } from '../e2e/support';
 import { EXAMPLES, type Example } from '../fixtures/advanced';
 
 /**
@@ -87,4 +87,59 @@ test('animations', async ({ page }, info) => {
     ]);
     await rm(frames, { recursive: true });
   }
+});
+
+test('captures', async ({ page }, info) => {
+  const shot = async (name: string) => {
+    await page.mouse.move(0, 0); // no hover highlight
+    await page.screenshot({ path: `${EVIDENCE}/${info.project.name}-${name}.png` });
+  };
+  const open = async (id: string, step: number) => {
+    const { project } = EXAMPLES.find((example) => idOf(example) === id)!;
+    await openText(page, 'exemplo.vfx.json', serializeProject(project));
+    await page.waitForFunction((opened) => window.__VFX_DEBUG__.store.getState().project.projectId === opened, project.projectId);
+    await goToStep(page, step);
+  };
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  await openEditor(page);
+  await open('impacto-energetico', 14);
+  await selectLayer(page, 'Anel');
+  await button('Animação').click();
+  await shot('animacao');
+  if (info.project.name !== 'chrome') return;
+
+  await button('Fixar atual como B').click();
+  await page.getByLabel('Valor do keyframe 2').first().fill('230');
+  await page.keyboard.press('Enter');
+  await page.getByRole('button', { name: 'Fechar aviso' }).click();
+  await button('Lado a lado').click();
+  await page.getByLabel('Fundo').selectOption('both');
+  await goToStep(page, 26);
+  await shot('lado-a-lado');
+  await button('Quadros…').click();
+  await expect(page.getByRole('dialog').getByText(/^Desenhando/)).toHaveCount(0);
+  await shot('quadros');
+  await page.keyboard.press('Escape');
+  await button('Remover referência B').click();
+  await page.evaluate(() => window.__VFX_DEBUG__.store.markSaved(window.__VFX_DEBUG__.store.getState().project));
+
+  await page.getByLabel('Fundo').selectOption('dark');
+  await open('fragmento-com-rastro', 40);
+  await selectLayer(page, 'Estilhaços com rastro de luz');
+  await button('Avançado').click();
+  await openGroup(page, 'Material do rastro');
+  await page.getByText('Faixa 1', { exact: true }).scrollIntoViewIfNeeded();
+  await shot('material-do-rastro');
+
+  await open('projetil-energetico', 40);
+  await selectLayer(page, 'Chama externa');
+  await button('Básico').click();
+  await shot('forma-livre');
+
+  await open('impacto-energetico', 14);
+  await button('Exportar…').click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Publicação' }).click();
+  await page.getByRole('dialog').getByLabel('Versão do contrato').selectOption('1');
+  await page.waitForTimeout(300);
+  await shot('contrato');
 });

@@ -16,10 +16,10 @@ const vite = await createServer({
 });
 try {
   if (at > 0) {
-    const { sharedScenarios } = await vite.ssrLoadModule('/tests/bench/scenarios.ts');
+    const { advancedScenarios, sharedScenarios } = await vite.ssrLoadModule('/tests/bench/scenarios.ts');
     const { PRESETS } = await vite.ssrLoadModule('/src/presets/presets.ts');
     mkdirSync(process.argv[at + 1], { recursive: true });
-    const all = { ...sharedScenarios(), ...Object.fromEntries(PRESETS.map(({ id, project }) => [`biblioteca-${id}`, project])) };
+    const all = { ...sharedScenarios(), ...advancedScenarios(), ...Object.fromEntries(PRESETS.map(({ id, project }) => [`biblioteca-${id}`, project])) };
     for (const [name, project] of Object.entries(all)) {
       writeFileSync(`${process.argv[at + 1]}/${name}.vfx.json`, JSON.stringify(project));
     }

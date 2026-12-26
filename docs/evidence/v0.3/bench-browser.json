@@ -1,0 +1,593 @@
+{
+  "environment": "Chrome headless, build de produção, GeForce RTX 3060 Ti (ANGLE, Direct3D 11)",
+  "instants": 12,
+  "shared": {
+    "biblioteca-aura-de-poder": {
+      "baseline": {
+        "drawCallsPerFrame": 5,
+        "renderCpuMs": 0.408,
+        "managedTextures": 7,
+        "layerViews": 6
+      },
+      "v03": {
+        "drawCallsPerFrame": 5,
+        "renderCpuMs": 0.3,
+        "managedTextures": 7,
+        "layerViews": 6
+      },
+      "framesWithDifferentPixels": 0
+    },
+    "biblioteca-aura-do-despertar": {
+      "baseline": {
+        "drawCallsPerFrame": 9,
+        "renderCpuMs": 0.442,
+        "managedTextures": 12,
+        "layerViews": 12
+      },
+      "v03": {
+        "drawCallsPerFrame": 9,
+        "renderCpuMs": 0.325,
+        "managedTextures": 12,
+        "layerViews": 12
+      },
+      "framesWithDifferentPixels": 0
+    },
+    "biblioteca-bola-de-fogo-explosiva": {
+      "baseline": {
+        "drawCallsPerFrame": 10,
+        "renderCpuMs": 0.55,
+        "managedTextures": 8,
+        "layerViews": 8
+      },
+      "v03": {
+        "drawCallsPerFrame": 10,
+        "renderCpuMs": 0.358,
+        "managedTextures": 8,
+        "layerViews": 8
+      },
+      "framesWithDifferentPixels": 0
+    },
+    "biblioteca-bola-de-fogo": {
+      "baseline": {
+        "drawCallsPerFrame": 7,
+        "renderCpuMs": 0.458,
+        "managedTextures": 8,
+        "layerViews": 6
+      },
+      "v03": {
+        "drawCallsPerFrame": 7,
+        "renderCpuMs": 0.258,
+        "managedTextures": 8,
+        "layerViews": 6
+      },
+      "framesWithDifferentPixels": 0
+    },
+    "biblioteca-chama": {
+      "baseline": {
+        "drawCallsPerFrame": 7,
+        "renderCpuMs": 0.442,
+        "managedTextures": 9,
+        "layerViews": 5
+      },
+      "v03": {
+        "drawCallsPerFrame": 7,
+        "renderCpuMs": 0.35,
+        "managedTextures": 9,
+        "layerViews": 5
+      },
+      "framesWithDifferentPixels": 0
+    },
+    "biblioteca-ciclone": {
+      "baseline": {
+        "drawCallsPerFrame": 6,
+        "renderCpuMs": 0.367,
+        "managedTextures": 10,
+        "layerViews": 5
+      },
+      "v03": {
+        "drawCallsPerFrame": 6,
+        "renderCpuMs": 0.292,
+        "managedTextures": 10,
+        "layerViews": 5
+      },
+      "framesWithDifferentPixels": 0
+    },
+    "biblioteca-corte-pesado": {
+      "baseline": {
+        "drawCallsPerFrame": 9,
+        "renderCpuMs": 0.408,
+        "managedTextures": 12,
+        "layerViews": 8
+      },
+      "v03": {
+        "drawCallsPerFrame": 9,
+        "renderCpuMs": 0.3,
+        "managedTextures": 12,
+        "layerViews": 8
+      },
+      "framesWithDifferentPixels": 0
+    },
+    "biblioteca-corte-rapido": {
+      "baseline": {
+        "drawCallsPerFrame": 5,
+        "renderCpuMs": 0.275,
+        "managedTextures": 9,
+        "layerViews": 4
+      },
+      "v03": {
+        "drawCallsPerFrame": 5,
+        "renderCpuMs": 0.233,
+        "managedTextures": 9,
+        "layerViews": 4
+      },
+      "framesWithDifferentPixels": 0
+    },
+    "biblioteca-energia-estilhacada": {
+      "baseline": {
+        "drawCallsPerFrame": 8,
+        "renderCpuMs": 0.433,
+        "managedTextures": 9,
+        "layerViews": 7
+      },
+      "v03": {
+        "drawCallsPerFrame": 8,
+        "renderCpuMs": 0.383,
+        "managedTextures": 9,
+        "layerViews": 7
+      },
+      "framesWithDifferentPixels": 0
+    },
+    "biblioteca-estacas-de-gelo": {
+      "baseline": {
+        "drawCallsPerFrame": 9,
+        "renderCpuMs": 0.383,
+        "managedTextures": 11,
+        "layerViews": 10
+      },
+      "v03": {
+        "drawCallsPerFrame": 9,
+        "renderCpuMs": 0.283,
+        "managedTextures": 11,
+        "layerViews": 10
+      },
+      "framesWithDifferentPixels": 0
+    },
+    "biblioteca-explosao-gelida": {
+      "baseline": {
+        "drawCallsPerFrame": 9,
+        "renderCpuMs": 0.442,
+        "managedTextures": 11,
+        "layerViews": 7
+      },
+      "v03": {
+        "drawCallsPerFrame": 9,
+        "renderCpuMs": 0.242,
+        "managedTextures": 11,
+        "layerViews": 7
+      },
+      "framesWithDifferentPixels": 0
+    },
+    "biblioteca-explosao-trovejante": {
+      "baseline": {
+        "drawCallsPerFrame": 8,
+        "renderCpuMs": 0.342,
+        "managedTextures": 10,
+        "layerViews": 9
+      },
+      "v03": {
+        "drawCallsPerFrame": 8,
+        "renderCpuMs": 0.25,
+        "managedTextures": 10,
+        "layerViews": 9
+      },
+      "framesWithDifferentPixels": 0
+    },
+    "biblioteca-explosao": {
+      "baseline": {
+        "drawCallsPerFrame": 8,
+        "renderCpuMs": 0.35,
+        "managedTextures": 8,
+        "layerViews": 6
+      },
+      "v03": {
+        "drawCallsPerFrame": 8,
+        "renderCpuMs": 0.25,
+        "managedTextures": 8,
+        "layerViews": 6
+      },
+      "framesWithDifferentPixels": 0
+    },
+    "biblioteca-faiscas-de-metal": {
+      "baseline": {
+        "drawCallsPerFrame": 7,
+        "renderCpuMs": 0.433,
+        "managedTextures": 9,
+        "layerViews": 5
+      },
+      "v03": {
+        "drawCallsPerFrame": 7,
+        "renderCpuMs": 0.333,
+        "managedTextures": 9,
+        "layerViews": 5
+      },
+      "framesWithDifferentPixels": 0
+    },
+    "biblioteca-faiscas": {
+      "baseline": {
+        "drawCallsPerFrame": 5,
+        "renderCpuMs": 0.475,
+        "managedTextures": 7,
+        "layerViews": 3
+      },
+      "v03": {
+        "drawCallsPerFrame": 5,
+        "renderCpuMs": 0.4,
+        "managedTextures": 7,
+        "layerViews": 3
+      },
+      "framesWithDifferentPixels": 0
+    },
+    "biblioteca-feixe-de-energia": {
+      "baseline": {
+        "drawCallsPerFrame": 8,
+        "renderCpuMs": 0.317,
+        "managedTextures": 8,
+        "layerViews": 7
+      },
+      "v03": {
+        "drawCallsPerFrame": 8,
+        "renderCpuMs": 0.242,
+        "managedTextures": 8,
+        "layerViews": 7
+      },
+      "framesWithDifferentPixels": 0
+    },
+    "biblioteca-feixe-supremo": {
+      "baseline": {
+        "drawCallsPerFrame": 11,
+        "renderCpuMs": 0.308,
+        "managedTextures": 12,
+        "layerViews": 12
+      },
+      "v03": {
+        "drawCallsPerFrame": 11,
+        "renderCpuMs": 0.275,
+        "managedTextures": 12,
+        "layerViews": 12
+      },
+      "framesWithDifferentPixels": 0
+    },
+    "biblioteca-impacto-esmagador": {
+      "baseline": {
+        "drawCallsPerFrame": 9,
+        "renderCpuMs": 0.3,
+        "managedTextures": 12,
+        "layerViews": 9
+      },
+      "v03": {
+        "drawCallsPerFrame": 9,
+        "renderCpuMs": 0.183,
+        "managedTextures": 12,
+        "layerViews": 9
+      },
+      "framesWithDifferentPixels": 0
+    },
+    "biblioteca-impacto-leve": {
+      "baseline": {
+        "drawCallsPerFrame": 5,
+        "renderCpuMs": 0.242,
+        "managedTextures": 8,
+        "layerViews": 4
+      },
+      "v03": {
+        "drawCallsPerFrame": 5,
+        "renderCpuMs": 0.192,
+        "managedTextures": 8,
+        "layerViews": 4
+      },
+      "framesWithDifferentPixels": 0
+    },
+    "biblioteca-impacto": {
+      "baseline": {
+        "drawCallsPerFrame": 6,
+        "renderCpuMs": 0.292,
+        "managedTextures": 9,
+        "layerViews": 5
+      },
+      "v03": {
+        "drawCallsPerFrame": 6,
+        "renderCpuMs": 0.192,
+        "managedTextures": 9,
+        "layerViews": 5
+      },
+      "framesWithDifferentPixels": 0
+    },
+    "biblioteca-onda-carregada": {
+      "baseline": {
+        "drawCallsPerFrame": 7,
+        "renderCpuMs": 0.308,
+        "managedTextures": 14,
+        "layerViews": 12
+      },
+      "v03": {
+        "drawCallsPerFrame": 7,
+        "renderCpuMs": 0.233,
+        "managedTextures": 14,
+        "layerViews": 12
+      },
+      "framesWithDifferentPixels": 0
+    },
+    "biblioteca-onda-de-energia": {
+      "baseline": {
+        "drawCallsPerFrame": 6,
+        "renderCpuMs": 0.242,
+        "managedTextures": 11,
+        "layerViews": 6
+      },
+      "v03": {
+        "drawCallsPerFrame": 6,
+        "renderCpuMs": 0.175,
+        "managedTextures": 11,
+        "layerViews": 6
+      },
+      "framesWithDifferentPixels": 0
+    },
+    "biblioteca-pedra-estilhacada": {
+      "baseline": {
+        "drawCallsPerFrame": 5,
+        "renderCpuMs": 0.217,
+        "managedTextures": 12,
+        "layerViews": 6
+      },
+      "v03": {
+        "drawCallsPerFrame": 5,
+        "renderCpuMs": 0.217,
+        "managedTextures": 12,
+        "layerViews": 6
+      },
+      "framesWithDifferentPixels": 0
+    },
+    "biblioteca-pilar-de-chamas": {
+      "baseline": {
+        "drawCallsPerFrame": 6,
+        "renderCpuMs": 0.258,
+        "managedTextures": 11,
+        "layerViews": 6
+      },
+      "v03": {
+        "drawCallsPerFrame": 6,
+        "renderCpuMs": 0.258,
+        "managedTextures": 11,
+        "layerViews": 6
+      },
+      "framesWithDifferentPixels": 0
+    },
+    "biblioteca-pilar-infernal": {
+      "baseline": {
+        "drawCallsPerFrame": 9,
+        "renderCpuMs": 0.25,
+        "managedTextures": 14,
+        "layerViews": 11
+      },
+      "v03": {
+        "drawCallsPerFrame": 9,
+        "renderCpuMs": 0.258,
+        "managedTextures": 14,
+        "layerViews": 11
+      },
+      "framesWithDifferentPixels": 0
+    },
+    "biblioteca-plasma": {
+      "baseline": {
+        "drawCallsPerFrame": 5,
+        "renderCpuMs": 0.192,
+        "managedTextures": 9,
+        "layerViews": 4
+      },
+      "v03": {
+        "drawCallsPerFrame": 5,
+        "renderCpuMs": 0.183,
+        "managedTextures": 9,
+        "layerViews": 4
+      },
+      "framesWithDifferentPixels": 0
+    },
+    "biblioteca-queda-de-raio": {
+      "baseline": {
+        "drawCallsPerFrame": 9,
+        "renderCpuMs": 0.342,
+        "managedTextures": 13,
+        "layerViews": 10
+      },
+      "v03": {
+        "drawCallsPerFrame": 9,
+        "renderCpuMs": 0.333,
+        "managedTextures": 13,
+        "layerViews": 10
+      },
+      "framesWithDifferentPixels": 0
+    },
+    "biblioteca-reator": {
+      "baseline": {
+        "drawCallsPerFrame": 8,
+        "renderCpuMs": 0.367,
+        "managedTextures": 9,
+        "layerViews": 6
+      },
+      "v03": {
+        "drawCallsPerFrame": 8,
+        "renderCpuMs": 0.367,
+        "managedTextures": 9,
+        "layerViews": 6
+      },
+      "framesWithDifferentPixels": 0
+    },
+    "biblioteca-ricochete": {
+      "baseline": {
+        "drawCallsPerFrame": 9,
+        "renderCpuMs": 0.333,
+        "managedTextures": 10,
+        "layerViews": 8
+      },
+      "v03": {
+        "drawCallsPerFrame": 9,
+        "renderCpuMs": 0.317,
+        "managedTextures": 10,
+        "layerViews": 8
+      },
+      "framesWithDifferentPixels": 0
+    },
+    "biblioteca-vortice-de-vento": {
+      "baseline": {
+        "drawCallsPerFrame": 6,
+        "renderCpuMs": 0.183,
+        "managedTextures": 12,
+        "layerViews": 5
+      },
+      "v03": {
+        "drawCallsPerFrame": 6,
+        "renderCpuMs": 0.25,
+        "managedTextures": 12,
+        "layerViews": 5
+      },
+      "framesWithDifferentPixels": 0
+    },
+    "composicao-pesada": {
+      "baseline": {
+        "drawCallsPerFrame": 5,
+        "renderCpuMs": 1.925,
+        "managedTextures": 10,
+        "layerViews": 5
+      },
+      "v03": {
+        "drawCallsPerFrame": 5,
+        "renderCpuMs": 1.8,
+        "managedTextures": 10,
+        "layerViews": 5
+      },
+      "framesWithDifferentPixels": 0
+    },
+    "extremo-10000-particulas-30s": {
+      "baseline": {
+        "drawCallsPerFrame": 2,
+        "renderCpuMs": 0.867,
+        "managedTextures": 9,
+        "layerViews": 1
+      },
+      "v03": {
+        "drawCallsPerFrame": 2,
+        "renderCpuMs": 0.908,
+        "managedTextures": 9,
+        "layerViews": 1
+      },
+      "framesWithDifferentPixels": 0
+    },
+    "extremo-4000-rastros-30s": {
+      "baseline": {
+        "drawCallsPerFrame": 3,
+        "renderCpuMs": 4.942,
+        "managedTextures": 9,
+        "layerViews": 1
+      },
+      "v03": {
+        "drawCallsPerFrame": 3,
+        "renderCpuMs": 4.617,
+        "managedTextures": 9,
+        "layerViews": 1
+      },
+      "framesWithDifferentPixels": 0
+    },
+    "particulas-1000": {
+      "baseline": {
+        "drawCallsPerFrame": 2,
+        "renderCpuMs": 0.242,
+        "managedTextures": 9,
+        "layerViews": 1
+      },
+      "v03": {
+        "drawCallsPerFrame": 2,
+        "renderCpuMs": 0.275,
+        "managedTextures": 9,
+        "layerViews": 1
+      },
+      "framesWithDifferentPixels": 0
+    },
+    "preset-onda-carregada": {
+      "baseline": {
+        "drawCallsPerFrame": 7,
+        "renderCpuMs": 0.233,
+        "managedTextures": 14,
+        "layerViews": 12
+      },
+      "v03": {
+        "drawCallsPerFrame": 7,
+        "renderCpuMs": 0.242,
+        "managedTextures": 14,
+        "layerViews": 12
+      },
+      "framesWithDifferentPixels": 0
+    }
+  },
+  "v03": {
+    "v03-128-formas-2048-keyframes": {
+      "drawCallsPerFrame": 129,
+      "renderCpuMs": 1.683,
+      "managedTextures": 6,
+      "layerViews": 128
+    },
+    "v03-2000-rastros-de-4-faixas": {
+      "drawCallsPerFrame": 3,
+      "renderCpuMs": 5.675,
+      "managedTextures": 7,
+      "layerViews": 1
+    },
+    "v03-exemplo-disparo-completo": {
+      "drawCallsPerFrame": 8,
+      "renderCpuMs": 0.492,
+      "managedTextures": 7,
+      "layerViews": 32
+    },
+    "v03-exemplo-estrela-de-impacto": {
+      "drawCallsPerFrame": 5,
+      "renderCpuMs": 0.292,
+      "managedTextures": 7,
+      "layerViews": 6
+    },
+    "v03-exemplo-fragmento-com-rastro": {
+      "drawCallsPerFrame": 6,
+      "renderCpuMs": 0.358,
+      "managedTextures": 8,
+      "layerViews": 4
+    },
+    "v03-exemplo-impacto-energetico": {
+      "drawCallsPerFrame": 7,
+      "renderCpuMs": 0.383,
+      "managedTextures": 8,
+      "layerViews": 19
+    },
+    "v03-exemplo-onda-expansiva": {
+      "drawCallsPerFrame": 4,
+      "renderCpuMs": 0.367,
+      "managedTextures": 8,
+      "layerViews": 11
+    },
+    "v03-exemplo-projetil-energetico": {
+      "drawCallsPerFrame": 6,
+      "renderCpuMs": 0.267,
+      "managedTextures": 8,
+      "layerViews": 7
+    },
+    "v03-grupos-em-4-niveis": {
+      "drawCallsPerFrame": 2,
+      "renderCpuMs": 0.325,
+      "managedTextures": 8,
+      "layerViews": 64
+    },
+    "v03-triangulos-no-limite": {
+      "drawCallsPerFrame": 2,
+      "renderCpuMs": 1.317,
+      "managedTextures": 8,
+      "layerViews": 64
+    }
+  }
+}

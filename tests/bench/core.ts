@@ -1,7 +1,7 @@
 import { Simulation } from '../../src/core/simulation/simulation';
 import { applyCommand } from '../../src/editor/commands';
 import type { Project } from '../../src/model/project';
-import { sharedScenarios } from './scenarios';
+import { advancedScenarios, sharedScenarios } from './scenarios';
 
 const round = (ms: number) => Number(ms.toFixed(4));
 
@@ -54,8 +54,8 @@ export function measure(source: Project) {
   };
 }
 
-export function measureAll(more: Record<string, Project> = {}) {
+export function measureAll() {
   return Object.fromEntries(
-    Object.entries({ ...sharedScenarios(), ...more }).map(([name, source]) => [name, measure(source)]),
+    Object.entries({ ...sharedScenarios(), ...advancedScenarios() }).map(([name, source]) => [name, measure(source)]),
   );
 }
