@@ -63,3 +63,18 @@ Core: PRNG, emissão, tempo, pause/reset/step, vida e limite, seed independente,
 - Fixture original e neutra, sem referência a jogos.
 - Projeto, histórico e dirty intactos ao publicar. V0.2A, formatos e projetos anteriores preservados.
 - Homologação conjunta com o primeiro consumidor antes de qualquer merge ou etapa seguinte.
+
+## VFX-STUDIO-CP-005 (V0.3, autoria avançada)
+
+- Rastro com cor, opacidade, largura, mistura, ordem, pontas e faixas próprias, independente da partícula, sobre fundos claros e escuros.
+- Keyframes de transformação, opacidade e medidas, com o mesmo valor ao reproduzir, voltar, repetir e saltar.
+- Nove primitivas com gradiente e contorno; forma livre editável; casos degenerados sem erro.
+- Grupos com herança de transformação e opacidade, matriz completa, ordem preservada e pontos de composição.
+- Revisão do movimento sem alterar projeto, histórico, dirty ou duração exportada.
+- Limites explícitos para vértices, triângulos, keyframes, gradientes, faixas e profundidade, conferidos ao abrir.
+- Contrato v2 com capacidades declaradas e conferidas; contrato v1 preservado e testado com o código original de `a69cd16`; nenhum downgrade silencioso.
+- Projetos anteriores com os mesmos estados e pixels.
+- Desempenho comparado com o da versão anterior e medido nos novos limites.
+- Seis exemplos públicos originais, abertos, exportados e desenhados sobre os dois fundos.
+- Testes em headless, WebGL real, console limpo, build de produção, cópia isolada do núcleo e clone limpo.
+- Avaliação artística e homologação humana do Diretor antes de qualquer merge ou etapa seguinte.

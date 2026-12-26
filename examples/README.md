@@ -1,5 +1,20 @@
 # Exemplos
 
+## Autoria avançada (V0.3)
+
+Seis efeitos originais, no formato de **Salvar JSON** (schema v3). Abra-os com **Abrir…**. A [galeria](../docs/galeria-v0.3.md) mostra todos em movimento. Versões anteriores do Studio não os abrem.
+
+| Arquivo em `v0.3/` | Mostra |
+|---|---|
+| `fragmento-com-rastro.vfx.json` | Fragmentos opacos com rastro de luz independente |
+| `estrela-de-impacto.vfx.json` | Formas com raio, rotação e opacidade animados |
+| `onda-expansiva.vfx.json` | Anéis em raiz quadrada, achatados por um grupo |
+| `impacto-energetico.vfx.json` | Estilhaços facetados e luz em grupos com pontos de composição |
+| `projetil-energetico.vfx.json` | Corpo de projétil em formas livres, em ciclo sem emenda |
+| `disparo-completo.vfx.json` | Carga, disparo, voo e impacto, um grupo por etapa |
+
+São gerados de [`tests/fixtures/advanced.ts`](../tests/fixtures/advanced.ts) por `npm run examples`; um teste confere que continuam iguais. Não usam nenhuma imagem.
+
 ## Projetos editáveis
 
 São os seis presets do MVP, categoria Base da biblioteca, no formato de **Salvar JSON** (schema v2). Abra-os com **Abrir…**.

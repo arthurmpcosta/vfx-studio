@@ -26,12 +26,16 @@ Foi pensado para:
 
 ## O que já funciona
 
-- **Camadas:** até 16 por projeto. Adicione, renomeie, duplique, reordene, oculte e remova emissores de partículas, halos e sprites, cada um com posição, rotação, escala e mistura (normal ou aditiva).
+- **Camadas:** até 128 por projeto. Adicione, renomeie, duplique, reordene, bloqueie, oculte e remova emissores de partículas, halos, sprites e formas, cada um com posição, rotação, escala, opacidade e mistura (normal ou aditiva).
+- **Grupos:** reúna camadas e mova, gire, escale ou esmaeça todas juntas, em até quatro níveis.
+- **Formas:** retângulo, elipse, círculo, polígono, estrela, anel, arco, segmento e forma livre, com preenchimento sólido ou em gradiente e contorno.
+- **Keyframes:** anime posição, rotação, escala, opacidade e as medidas das formas, com curvas prontas ou desenhadas por você.
 - **Suas imagens:** importe arquivos PNG, corte uma folha em frames e use como sprites ou como partículas, com pixels nítidos ou suavizados. As imagens ficam dentro do arquivo do projeto.
 - **Mudança ao longo da vida:** curvas de tamanho e opacidade e rampas de cor com até oito pontos.
-- **Rastros:** comprimento, persistência, opacidade, espessura, afinamento e dissipação.
+- **Rastros:** comprimento, persistência, opacidade, espessura, afinamento e dissipação. Podem ter material próprio: cor, mistura e até quatro faixas luminosas, sem depender da partícula.
 - **Timeline:** arraste as camadas para mudar início e duração, navegue pelo tempo ou avance passo a passo. A mesma seed sempre dá o mesmo resultado.
-- **Comparação A/B:** fixe uma versão, ou abra outro arquivo, e alterne entre as duas no mesmo instante.
+- **Comparação A/B:** fixe uma versão, ou abra outro arquivo, e alterne entre as duas ou veja-as lado a lado, no mesmo instante.
+- **Revisão do movimento:** câmera lenta, avanço por quadro, zoom de até 16×, fundo escuro e claro ao mesmo tempo e uma folha de instantes representativos.
 - **Uma biblioteca de 30 presets originais**, com pesquisa, todos editáveis. Veja a [Starter Library](#starter-library) abaixo.
 - **Projetos portáteis:** salve tudo, com as imagens, em um único arquivo `.vfxproj`, ou em JSON puro.
 - **Exportação:** quadro atual, sequência de PNGs ou spritesheet, com transparência, de 1 a 120 quadros por segundo, e um JSON com posições, tempos e âncoras. Uma prévia real mostra o resultado sobre fundos escuros e claros.
@@ -50,6 +54,20 @@ Foi pensado para:
 | Exportação de spritesheet |
 |---|
 | ![Diálogo de exportação com prévia do quadro, ajustes da folha e estimativas de tamanho](docs/evidence/v0.1c/chrome-exportar-spritesheet.png) |
+
+## Autoria avançada
+
+Seis efeitos originais feitos com grupos, keyframes, formas e material de rastro. A [galeria](docs/galeria-v0.3.md) mostra todos, e os projetos estão em [`examples/v0.3/`](examples/v0.3/).
+
+| Fragmento com rastro | Estrela de impacto | Impacto energético |
+|---|---|---|
+| ![Fragmento com rastro](docs/evidence/v0.3/animacoes/fragmento-com-rastro.webp) | ![Estrela de impacto](docs/evidence/v0.3/animacoes/estrela-de-impacto.webp) | ![Impacto energético](docs/evidence/v0.3/animacoes/impacto-energetico.webp) |
+
+| Onda expansiva | Projétil energético | Disparo completo |
+|---|---|---|
+| ![Onda expansiva](docs/evidence/v0.3/animacoes/onda-expansiva.webp) | ![Projétil energético](docs/evidence/v0.3/animacoes/projetil-energetico.webp) | ![Disparo completo](docs/evidence/v0.3/animacoes/disparo-completo.webp) |
+
+![Keyframes de uma forma no inspector e na timeline](docs/evidence/v0.3/chrome-animacao.png)
 
 ## Starter Library
 
@@ -93,10 +111,10 @@ Depois abra http://127.0.0.1:5176.
 ## Fluxo básico
 
 1. Abra a **Biblioteca…**, escolha um preset e clique em **Abrir preset**, ou comece com **Em branco**.
-2. Selecione uma camada para ver os ajustes dela à direita, ou adicione uma com **+ Emissor**, **+ Halo** ou **+ Sprite…** (escolha um PNG).
+2. Selecione uma camada para ver os ajustes dela à direita, ou adicione uma com **+ Emissor**, **+ Halo**, **+ Forma** ou **+ Sprite…** (escolha um PNG).
 3. Em **Básico**, mude cor, velocidade, vida útil ou tamanho e veja o efeito mudar durante a reprodução.
 4. Arraste as barras da timeline para decidir quando cada camada começa e termina.
-5. Abra **Avançado** para curvas, rastros, rotação e transformações.
+5. Abra **Avançado** para curvas, rastros, rotação e transformações, e **Animação** para keyframes.
 6. Guarde o estado atual com **Fixar atual como B**, continue editando e compare as duas versões.
 7. Guarde o projeto editável com **Salvar** e reabra quando quiser com **Abrir…**.
 8. Clique em **Exportar…**, escolha quadro atual, sequência, spritesheet, receita ou publicação, confira a prévia e exporte.
@@ -140,7 +158,8 @@ Os documentos detalhados estão em [`docs/`](docs/), inclusive os [formatos de a
 | V0.1C | Pacotes de projeto, exportação de PNG e spritesheet, receitas de efeito | Concluída |
 | V0.2A | Starter Library: 24 presets, pesquisa e galeria | Concluída |
 | P01.A | Contrato para outros programas reproduzirem os efeitos | Em homologação |
-| V0.2+ | Keyframes gerais, máscaras, subemissores, shaders, adaptadores para engines | Em estudo |
+| V0.3 | Autoria avançada: grupos, keyframes, formas, material de rastro e contrato v2 | Em homologação |
+| Futuro | Máscaras, subemissores, shaders, adaptadores para engines | Em estudo |
 
 ## Limitações atuais
 
@@ -148,10 +167,12 @@ Os documentos detalhados estão em [`docs/`](docs/), inclusive os [formatos de a
 - Um PNG não representa por completo efeitos que combinam camadas normais e aditivas: sobre fundos claros, eles ficam diferentes do preview.
 - Efeitos contínuos começam vazios, e a repetição do material exportado pode mostrar a emenda.
 - Exportações ampliadas aumentam a imagem pronta, sem criar detalhes.
-- Arquivos `.vfxproj` não abrem na V0.1B nem em versões anteriores. O JSON puro abre na V0.1B.
+- Projetos salvos pela V0.3 não abrem em versões anteriores. Os antigos abrem na V0.3.
+- Grupos multiplicam a opacidade das camadas, sem achatá-las: em um grupo meio transparente, uma camada aparece através da outra.
+- Cores, gradientes e vértices não são animados, e formas e grupos não deixam rastro.
 - Uma animação vem de uma única folha PNG com grade regular. Arquivos separados não são reunidos em sequência.
-- A comparação A/B mostra uma versão por vez, não lado a lado, e a referência se perde ao recarregar a página.
-- As camadas são reordenadas por botões, e o preview não tem deslocamento.
+- A referência B da comparação se perde ao recarregar a página.
+- As camadas são reordenadas por botões, sem arrastar.
 - Com suavização, frames vizinhos podem vazar um no outro nas bordas.
 - Testado apenas no Windows, em Chrome e Edge, em uma máquina com GPU dedicada. Firefox, Safari e GPUs integradas não foram testados.
 - A maioria dos presets brilha com mistura aditiva e perde contraste sobre fundos claros.

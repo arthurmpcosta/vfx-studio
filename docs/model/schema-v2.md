@@ -1,5 +1,7 @@
 # Schema v2 — contrato implementado na V0.1B
 
+> Substituído pela [v3](schema-v3.md) na V0.3. Projetos v2 continuam abrindo, com o mesmo resultado.
+
 Fonte de verdade: [`src/model/project.ts`](../../src/model/project.ts) (campos e limites), [`validate.ts`](../../src/model/validate.ts) e [`migrate.ts`](../../src/model/migrate.ts). Exemplos: [`examples/`](../../examples/). As convenções da [v1](schema-v1.md) continuam valendo (espaço, ângulos, tempo, cor, ordem); este documento descreve o que mudou.
 
 ## Estrutura

@@ -166,14 +166,14 @@ test('reviewing the motion changes neither the project nor its history', async (
 
   await page.getByLabel('Quadros por segundo para avançar').selectOption('24');
   await button(page, 'Próximo quadro a 24 fps').click();
-  expect(await step()).toBe(1); // the first frame of an export
+  await expect.poll(step).toBe(1); // the first frame of an export
   await button(page, 'Próximo quadro a 24 fps').click();
-  expect(await step()).toBe(6);
+  await expect.poll(step).toBe(6);
   await button(page, 'Quadro anterior a 24 fps').click();
-  expect(await step()).toBe(1);
+  await expect.poll(step).toBe(1);
   await page.getByLabel('Tempo exato').fill('250');
   await page.keyboard.press('Enter');
-  expect(await step()).toBe(30);
+  await expect.poll(step).toBe(30);
 
   await page.getByLabel('Velocidade do preview').selectOption('0.25');
   await button(page, 'Reiniciar').click();
@@ -196,7 +196,7 @@ test('reviewing the motion changes neither the project nor its history', async (
   expect(varied).toBeGreaterThan(20);
   await dialog.getByRole('button', { name: /^Ir para 0,250/ }).first().click();
   await expect(dialog).toHaveCount(0);
-  expect(await step()).toBe(30);
+  await expect.poll(step).toBe(30);
 
   expect(await currentProject(page)).toEqual(before);
   await expect(page.getByText('Sem alterações pendentes')).toBeVisible();

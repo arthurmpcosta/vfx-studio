@@ -26,12 +26,16 @@ It is meant for:
 
 ## What works today
 
-- **Layers:** up to 16 per project. Add, rename, duplicate, reorder, hide and remove particle emitters, halos and sprites, each with its own position, rotation, scale and blending (normal or additive).
+- **Layers:** up to 128 per project. Add, rename, duplicate, reorder, lock, hide and remove particle emitters, halos, sprites and shapes, each with its own position, rotation, scale, opacity and blending (normal or additive).
+- **Groups:** gather layers and move, rotate, scale or fade them together, up to four levels deep.
+- **Shapes:** rectangle, ellipse, circle, polygon, star, ring, arc, segment and free-form, with solid or gradient fills and outlines.
+- **Keyframes:** animate position, rotation, scale, opacity and shape dimensions, with ready-made curves or your own.
 - **Your own images:** import PNG files, slice a sheet into frames, and use them as sprites or as particles, with crisp or smooth scaling. Images are stored inside the project file.
 - **Change over life:** size and opacity curves and colour ramps with up to eight points.
-- **Trails:** length, persistence, opacity, thickness, taper and fade.
+- **Trails:** length, persistence, opacity, thickness, taper and fade. They can have a material of their own: colour, blending and up to four glowing strands, independent of the particle.
 - **Timeline:** drag layers to change when they start and how long they last, scrub, or step frame by frame. The same seed always gives the same result.
-- **A/B comparison:** pin a version, or open another file, and switch between both at the same instant.
+- **A/B comparison:** pin a version, or open another file, and switch between both, or see them side by side, at the same instant.
+- **Motion review:** slow motion, frame stepping, zoom up to 16×, dark and light backgrounds at once, and a sheet of representative frames.
 - **A library of 30 original presets**, searchable, all fully editable. See the [starter library](#starter-library) below.
 - **Portable projects:** save everything, images included, in one `.vfxproj` file, or as plain JSON.
 - **Export:** the current frame, a PNG sequence or a spritesheet, with transparency, any frame rate from 1 to 120 fps and a JSON file with positions, timing and anchors. A live preview shows the result over dark and light backgrounds.
@@ -50,6 +54,20 @@ It is meant for:
 | Spritesheet export |
 |---|
 | ![Export dialog with the frame preview, sheet settings and size estimates](docs/evidence/v0.1c/chrome-exportar-spritesheet.png) |
+
+## Advanced authoring
+
+Six original effects made with groups, keyframes, shapes and trail materials. The [gallery](docs/galeria-v0.3.md) (in Portuguese) shows them all, and the projects are in [`examples/v0.3/`](examples/v0.3/).
+
+| Fragment with trail | Impact star | Energy impact |
+|---|---|---|
+| ![Fragment with trail](docs/evidence/v0.3/animacoes/fragmento-com-rastro.webp) | ![Impact star](docs/evidence/v0.3/animacoes/estrela-de-impacto.webp) | ![Energy impact](docs/evidence/v0.3/animacoes/impacto-energetico.webp) |
+
+| Expanding wave | Energy projectile | Complete shot |
+|---|---|---|
+| ![Expanding wave](docs/evidence/v0.3/animacoes/onda-expansiva.webp) | ![Energy projectile](docs/evidence/v0.3/animacoes/projetil-energetico.webp) | ![Complete shot](docs/evidence/v0.3/animacoes/disparo-completo.webp) |
+
+![Keyframes of a shape in the inspector and on the timeline](docs/evidence/v0.3/chrome-animacao.png)
 
 ## Starter library
 
@@ -93,10 +111,10 @@ Then open http://127.0.0.1:5176.
 ## Basic workflow
 
 1. Open **Biblioteca…** (Library), choose a preset and click **Abrir preset**, or start blank with **Em branco**.
-2. Select a layer (**Camadas**) to see its settings on the right, or add one with **+ Emissor**, **+ Halo** or **+ Sprite…** (choose a PNG).
+2. Select a layer (**Camadas**) to see its settings on the right, or add one with **+ Emissor**, **+ Halo**, **+ Forma** (shape) or **+ Sprite…** (choose a PNG).
 3. In **Básico** (Basic), change colour, speed, lifetime or size and watch the effect update as it plays.
 4. Drag the bars on the timeline to decide when each layer starts and ends.
-5. Open **Avançado** (Advanced) for curves, trails, rotation and transforms.
+5. Open **Avançado** (Advanced) for curves, trails, rotation and transforms, and **Animação** (Animation) for keyframes.
 6. Pin the current state with **Fixar atual como B**, keep editing, and compare both versions.
 7. Save the editable project with **Salvar** and reopen it any time with **Abrir…**.
 8. Click **Exportar…** (Export), choose the current frame, a sequence, a spritesheet, a recipe or a publication, check the preview and export.
@@ -140,7 +158,8 @@ Detailed documents are in [`docs/`](docs/), in Portuguese, including the [file f
 | V0.1C | Project packages, PNG and spritesheet export, effect recipes | Done |
 | V0.2A | Starter library: 24 presets, search and gallery | Done |
 | P01.A | Contract for other programs to play the effects | Awaiting approval |
-| V0.2+ | General keyframes, masks, sub-emitters, shaders, engine adapters | Being explored |
+| V0.3 | Advanced authoring: groups, keyframes, shapes, trail materials and contract v2 | Awaiting approval |
+| Future | Masks, sub-emitters, shaders, engine adapters | Being explored |
 
 ## Current limitations
 
@@ -148,10 +167,12 @@ Detailed documents are in [`docs/`](docs/), in Portuguese, including the [file f
 - A PNG cannot fully represent effects that mix normal and additive layers: over light backgrounds they look different from the preview.
 - Continuous effects start empty, so a looping export may show a seam.
 - Enlarged exports scale the finished image; they do not add detail.
-- `.vfxproj` files do not open in V0.1B or earlier. Plain JSON opens in V0.1B.
+- Projects saved by V0.3 do not open in earlier versions. Older projects open in V0.3.
+- Groups multiply the opacity of their layers without flattening them: in a half-transparent group, one layer shows through another.
+- Colours, gradients and vertices cannot be animated, and shapes and groups do not leave trails.
 - An animation comes from a single PNG sheet with a regular grid. Separate files are not combined into a sequence.
-- A/B shows one version at a time, not side by side, and the reference is lost when the page is reloaded.
-- Layers are reordered with buttons, and the preview cannot be panned.
+- The A/B reference is lost when the page is reloaded.
+- Layers are reordered with buttons, not by dragging.
 - With smooth scaling, neighbouring frames may bleed into each other at the edges.
 - Tested only on Windows, in Chrome and Edge, on one machine with a dedicated GPU. Firefox, Safari and integrated GPUs are untested.
 - Most presets glow with additive blending and lose contrast over light backgrounds.

@@ -19,7 +19,7 @@
     "test:e2e:headed": "playwright test --headed --workers=1",
     "test:build": "playwright test --config playwright.evidence.config.ts smoke",
     "evidence": "npm run build && playwright test --config playwright.evidence.config.ts captures",
-    "gallery": "npm run build && playwright test --config playwright.evidence.config.ts library --project chrome --workers 2 --fully-parallel",
+    "gallery": "npm run build && playwright test --config playwright.evidence.config.ts library advanced --project chrome --workers 2 --fully-parallel",
     "measure": "npm run build && playwright test --config playwright.evidence.config.ts performance --headed",
     "bench": "node scripts/bench.mjs",
     "examples": "node scripts/make-examples.mjs",

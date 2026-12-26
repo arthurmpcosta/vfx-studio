@@ -59,3 +59,17 @@ Requisitos: sliders e campos numéricos sincronizados, foco e seleção preserva
 - Mudar a revisão ativa sugere a seguinte, sem diminuir um número já digitado. Uma nota lembra que números de revisão não se repetem.
 - A janela informa que o efeito toca uma vez, seja qual for o ajuste **Repetir** do projeto, e que publicar não substitui **Salvar**.
 - A identidade vale para a sessão, como as demais opções de exportação.
+
+## Implementado na V0.3
+
+- **Camadas em árvore:** grupos recolhíveis, seleção múltipla com Ctrl+clique, Agrupar, Desagrupar, Mover para e bloqueio. Uma camada bloqueada mostra os ajustes, mas não aceita mudanças.
+- **Formas:** botão `+ Forma`. O Básico traz tipo, medidas e preenchimento; a forma livre tem vértices arrastáveis e lista de coordenadas.
+- **Aba Animação** no inspector: escolher a propriedade, animar, editar tempo, valor e curva de cada keyframe. As curvas têm nomes, como “Expansão em raiz quadrada”; a personalizada tem alças.
+- **Keyframes na timeline**, só da camada selecionada: arrastar move, setas ajustam, Delete remove, Enter leva o cursor até ele. Cada arraste é um só Desfazer. Arrastar a barra de um grupo move as camadas dele.
+- **Material do rastro** no Avançado, dentro do emissor. As opções aparecem ao escolher “Próprio”.
+- **Revisão do movimento:** velocidade 1×, 0,5× e 0,25×; quadro anterior e próximo a 60, 30, 24 ou 12 por segundo; tempo exato em ms.
+- **Lado a lado:** A e B no mesmo instante, com a mesma posição e zoom. O fundo “Escuro e claro” divide a tela para ver os dois juntos.
+- **Preview:** zoom de até 16×, botão 100%, deslocamento por arraste ou setas, roda do mouse para o zoom.
+- **Quadros…:** instantes representativos sobre os dois fundos, com B embaixo, se houver. Clicar leva o cursor até o quadro.
+- **Exportar** receita e publicação mostra a versão do contrato e permite trocá-la. Se a versão 1 não serve, explica por quê. A última identidade publicada é sugerida e pode ser esquecida.
+- Nada da revisão altera projeto, histórico, dirty ou exportação. Os avisos passaram a ficar acima dos controles de reprodução.

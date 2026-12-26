@@ -14,7 +14,7 @@ project.json         o projeto
 assets/<id>.png      as imagens originais, byte a byte
 ```
 
-`project.json` segue o [schema v2](../model/schema-v2.md), com uma diferença: cada recurso tem `file` (caminho da imagem no pacote) no lugar de `data` (a imagem em base64).
+`project.json` segue o [schema v3](../model/schema-v3.md); versões anteriores do Studio gravavam o v2. Há uma diferença: cada recurso tem `file` (caminho da imagem no pacote) no lugar de `data` (a imagem em base64).
 
 `manifest.json`:
 
@@ -45,6 +45,7 @@ O hash detecta dano e edição acidental. **Não é assinatura:** não prova que
 
 ## Compatibilidade
 
+- A V0.3 abre todos os formatos anteriores e grava o schema 3, que **a V0.2A e as versões anteriores recusam** com explicação. O pacote em si continua na versão 1.
 - A V0.1C abre `.vfxproj`, JSON da V0.1B e JSON da V0.1A.
 - O JSON salvo pela V0.1C abre na V0.1B, porque o schema não mudou. O `.vfxproj` não abre em versões anteriores.
 - Uma versão de pacote diferente de `1` é recusada com explicação.

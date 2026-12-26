@@ -16,7 +16,9 @@ Itens registrados para o futuro. **Nada aqui está implementado, prometido ou au
 - Na parada de 1 s, um contador independente do editor também parou. Isso sugere uma pausa do navegador ou do sistema, sem confirmação.
 - A V0.1C não mediu nem otimizou estes casos.
 
-**Antes de otimizar:** repetir a medição com `npm run measure` e identificar a causa.
+**Medido na V0.3,** em Node e com a máquina ociosa ([dados](evidence/v0.3/bench-core.json)): refazer 30 s com 10.000 partículas até o fim leva cerca de 440 ms, igual antes e depois da V0.3. É o custo de simular 3.600 passos, e não uma falha pontual: a edição perto do fim de um projeto extremo continua esperando isso. Guardar estados intermediários resolveria, com mais memória.
+
+**Antes de otimizar:** decidir se projetos desse tamanho são um caso real. Os presets e exemplos refazem tudo em menos de 1 ms.
 
 ## VFX-INTEROP-001 — Uso dos efeitos em engines
 
@@ -40,12 +42,25 @@ Itens registrados para o futuro. **Nada aqui está implementado, prometido ou au
 
 | Limite atual | Onde apareceu | Contorno na V0.2A | Evolução possível |
 |---|---|---|---|
-| Camadas não mudam de posição, escala ou rotação ao longo do tempo | Projéteis, ondas, estacas | Uma partícula única, cujas curvas de vida fazem o papel de keyframes | Keyframes de camada |
 | Partículas nascem só em um ponto ou disco | Estacas, brasas de pilares, poeira do Impacto esmagador | Várias camadas com posições diferentes | Origem em linha, anel e retângulo |
 | A direção não depende do lugar de nascimento | Cargas da Onda carregada, do Feixe supremo e do Despertar | Uma imagem de linhas que encolhe | Emissão para dentro ou para fora do centro |
 | Partículas não giram em torno de um ponto | Folhas do Vórtice, pedras do Ciclone | Anéis que giram no lugar; folhas e pedras só sobem | Movimento orbital |
 | Sem resistência do ar | Explosões, poeira, neve | Velocidade menor desde o início | Amortecimento da velocidade |
 | Uma partícula não cria outras | Ricochete, Bola de fogo explosiva | Camadas atrasadas na timeline, com o ponto calculado à mão | Subemissores |
-| O rastro termina em corte reto | Feixes | Brilhos por cima das pontas | Pontas arredondadas |
 
-Se só um puder avançar, os keyframes de camada atendem a mais famílias. A escolha é do Diretor.
+Os keyframes de camada e as pontas arredondadas de rastro, que estavam nesta lista, foram feitos na V0.3.
+
+## Extensões da autoria avançada
+
+**Estado:** registrado durante a V0.3; fora do escopo dela.
+
+| Item | Contorno atual |
+|---|---|
+| Repetidor radial | Grupos copiados e girados à mão; um efeito com muitas lascas chega perto de 100 camadas |
+| Cor e gradiente animados | Duas camadas com opacidades cruzadas |
+| Vértices animados | Escala e medidas animadas |
+| Recorte e máscara | Ordem de camadas |
+| Rastro para camadas e grupos animados | Uma partícula invisível que voa junto e deixa o rastro, como em [Fragmento com rastro](galeria-v0.3.md) |
+| Partículas em espaço global | O efeito inteiro se move junto |
+| Modo sustentado | Só `oneShot` |
+| Estados intermediários para seek em projetos extremos | Ver VFX-STUDIO-PERF-001 |

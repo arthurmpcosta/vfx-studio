@@ -36,7 +36,8 @@ Composição: camadas independentes (emissor, sprite/flipbook, forma, halo aditi
 | V0.1C | MVP utilizável: pacote editável .vfxproj, PNG frames/spritesheet/metadados, receita JSON com recursos, importação atômica e validação de export | Homologada |
 | V0.2A | Starter Library: 24 presets em 12 famílias, biblioteca com pesquisa e preview, adicionar um preset ao projeto aberto, galeria | Homologada |
 | P01.A | Contrato de interoperabilidade: leitor de receita, núcleo copiável, publicação com fonte e hashes, vetores de conformidade | Implementada; aguarda homologação |
-| V0.2+ | Keyframes gerais, curvas avançadas, máscaras, afterimages contextuais, ondas especializadas, grupos/subemissores, shaders, adaptadores, GPU, desktop, 3D em pesquisa | Fora da primeira missão |
+| V0.3 | Autoria avançada: grupos, keyframes de camada, formas, material de rastro, revisão do movimento e contrato v2 | Implementada; aguarda homologação |
+| Futuro | Máscaras, afterimages contextuais, ondas especializadas, subemissores, shaders, adaptadores, GPU, desktop, 3D em pesquisa | Fora da primeira missão |
 
 ### Persistência
 
@@ -45,9 +46,19 @@ Composição: camadas independentes (emissor, sprite/flipbook, forma, halo aditi
 ### Exportação
 
 - **Imagens:** PNG transparente, sequência e spritesheet sem rotação, com metadados de retângulo, ordem, duração, âncora, dimensões e FPS ([`formats/frames.md`](formats/frames.md)). Preview e exportação usam o mesmo core e a mesma cena. Efeitos que combinam mistura normal e aditiva não têm PNG exato; medições e orientação no [guia](guia-exportacao.md).
-- **Receita:** descrição procedural versionada ([`formats/recipe.md`](formats/recipe.md)). Requer adaptador e não equivale a um runtime universal. Há um leitor validado, que recusa o que não conhece.
+- **Receita:** descrição procedural versionada ([versão 1](formats/recipe.md) e [versão 2](formats/recipe-v2.md)). A versão 1 é usada sempre que não há perda. Requer adaptador e não equivale a um runtime universal. Há um leitor validado, que recusa o que não conhece.
 - **Publicação:** pacote com fonte editável, receita, imagens e manifesto com identidade, revisão e hashes ([`formats/publication.md`](formats/publication.md)). É só um arquivo: instalar e ativar cabe ao programa que o usa. O código que ele pode copiar e a forma de conferir a cópia estão em [`interop.md`](interop.md).
 - Exportar não altera o projeto nem limpa o dirty. Não há integração automática com jogos. Adaptadores estão no [backlog](backlog.md), só como pesquisa.
+
+### Autoria avançada
+
+Regras completas no [schema v3](model/schema-v3.md).
+
+- **Grupos** de até quatro níveis, com transformação e opacidade herdadas e, opcionalmente, um ponto de composição para o programa consumidor.
+- **Keyframes** de posição, rotação, escala, opacidade e medidas das formas, com curvas exatas e reproduzíveis.
+- **Formas:** nove primitivas, inclusive forma livre, com preenchimento sólido ou em gradiente e contorno.
+- **Material de rastro** independente da partícula, com até quatro faixas luminosas.
+- **Limites** conferidos ao abrir, para nenhum projeto válido crescer sem teto em geometria, memória ou processamento.
 
 ### Biblioteca de presets
 

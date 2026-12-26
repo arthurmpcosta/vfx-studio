@@ -44,6 +44,10 @@ Importe o PNG com alfa comum (em inglês, *straight*, ou *not premultiplied*), c
 
 **Publicação** é para um programa que já tem o leitor do VFX Studio; veja [Usar os efeitos em outro programa](interop.md).
 
+Em **Versão do contrato**, deixe **Automática**. O editor usa a versão 1, que programas feitos para a V0.2A leem, sempre que ela representa o efeito inteiro. Grupos, keyframes, formas e material de rastro pedem a versão 2: confirme que o programa a conhece. Se você escolher a versão 1 para um efeito que não cabe nela, a janela lista o que impede e não exporta.
+
+Depois da primeira publicação, o editor sugere o mesmo identificador e a revisão seguinte, só naquele navegador. Confira com o programa que vai usar: quem decide é ele. **Esquecer** apaga a sugestão.
+
 1. Em **Identificador do efeito**, digite o nome que esse programa usa, só com letras minúsculas sem acento, dígitos e `-`. Ele continua o mesmo em todas as revisões, mesmo que o projeto mude de nome.
 2. Em **Programa que vai usar**, identifique o programa, no mesmo formato.
 3. Em **Revisão ativa lá**, informe a revisão em uso; `0` se for a primeira.

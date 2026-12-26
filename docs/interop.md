@@ -10,11 +10,23 @@ O caminho é copiar a leitura e a simulação deste repositório, em um commit f
 | Desenhar o estado, carregar texturas, avançar o relógio | Seu programa |
 | Instalar e ativar revisões, voltar atrás, decidir quando o efeito toca | Seu programa |
 
-Formatos: [receita](formats/recipe.md) e [publicação](formats/publication.md).
+Formatos: receita [versão 1](formats/recipe.md) e [versão 2](formats/recipe-v2.md), e [publicação](formats/publication.md).
+
+## Duas versões do contrato
+
+| | Versão 1 | Versão 2 |
+|---|---|---|
+| Pasta | [`interop/`](../interop/), **congelada** no commit `a69cd16` | [`interop/v2/`](../interop/v2/) |
+| Efeitos | Emissores, halos, sprites e rastros da V0.2A | Mais grupos, keyframes, formas e material de rastro |
+| Código a copiar | O do commit `a69cd16` | O da V0.3, que **lê as duas** |
+
+Quem já copiou a versão 1 não precisa fazer nada: as publicações na versão 1 feitas pela V0.3 continuam aceitas. Um teste extrai o código daquele commit e o executa contra as publicações atuais. Para receber efeitos da versão 2, troque a cópia inteira.
+
+O resto desta página vale para as duas, com os caminhos de `interop/v2/`.
 
 ## O que copiar
 
-[`interop/consumer-files.json`](../interop/consumer-files.json) lista os arquivos, com o SHA-256 de cada um e de cada grupo:
+[`interop/v2/consumer-files.json`](../interop/v2/consumer-files.json) lista os arquivos, com o SHA-256 de cada um e de cada grupo:
 
 | Grupo | Para quê | Requisitos |
 |---|---|---|
@@ -67,44 +79,59 @@ Este trecho não confere hashes. Faça isso ao instalar, com `unpackPublication`
 | Espaço | Pixels lógicos, origem no centro do efeito, +x à direita, +y para baixo. Posicione, gire e escale o efeito inteiro em um nó pai. |
 | Ângulos | O snapshot traz **radianos**, em sentido horário |
 | Ordem | Camadas na ordem da lista, a primeira atrás. Não agrupe por mistura: normal e aditiva podem se alternar. |
-| Camada | `transform`: escala, depois rotação, depois posição |
+| Camada | `matrix`, completa: `x' = a·x + c·y + tx`, `y' = b·x + d·y + ty`. Fora de grupos, equivale a `transform` (escala, depois rotação, depois posição). Dentro deles pode haver cisalhamento, que `transform` não mostra. |
+| Opacidade | Todo `alpha` já inclui a da camada e a dos grupos |
+| `slot` | Ponto de composição do grupo externo, ou `null`; ver [Profundidade](#profundidade) |
 | `particles` | Rastros atrás; depois as partículas, na ordem do vetor, centradas em `x`, `y`. `size` é o lado maior da forma ou do frame. Tamanho 0 significa partícula morta com rastro ainda visível. |
 | Formas | `shapePixels(forma)` dá a textura RGBA branca pré-multiplicada; a cor é multiplicada por cima |
 | `halo` | Textura `glow`, com diâmetro `2 × radius` |
 | `sprite` | Frame `frame` da imagem, com a âncora em fração do frame |
+| `shape` | `parts`, na ordem: triângulos nas coordenadas da camada, `paint` e `alpha`. Ver [Do passo ao desenho](formats/recipe-v2.md#do-passo-ao-desenho). |
 | Cores | `0xRRGGBB` em sRGB, sem alfa pré-multiplicado; `alpha` à parte. Mistura calculada em sRGB. |
 | Filtro | `filter` da imagem: `nearest` ou `linear` |
-| Rastros | 12 pontos por partícula, do mais novo ao mais antigo; geometria e perfil em [Rastro](formats/recipe.md#rastro) |
+| Rastros | 12 pontos por partícula, do mais novo ao mais antigo; geometria e perfil em [Rastro](formats/recipe.md#rastro). Com `material`, seguem mistura, ordem, pontas e faixas próprias. |
+
+### Profundidade
+
+Um grupo externo pode ter um **ponto de composição**, um rótulo como `corpo` ou `luz`. Seu programa decide o que ele significa, por exemplo a altura em que o grupo entra na cena. O Studio não conhece os rótulos do seu programa.
+
+- Trate cada sequência de camadas com o mesmo `slot` como um bloco e coloque-o na profundidade correspondente. Dentro do bloco, a ordem das camadas continua valendo.
+- Camadas com `slot: null` ficam no plano do efeito.
+- Se não conhecer um rótulo, recuse o efeito ou use o plano do efeito; combine isso com quem cria.
+- Ao separar blocos em profundidades diferentes, o que ficar entre eles na cena aparece no meio. É o objetivo, mas muda a mistura em relação ao preview.
 
 O canvas da receita é a área de autoria. O editor corta o que passa dela; seu programa não precisa cortar.
 
 ## Conferir a cópia
 
-[`interop/conformance/vectors.json`](../interop/conformance/vectors.json) guarda 11 casos, com receita, imagens e estados esperados. No seu framework de teste:
+[`interop/v2/conformance/vectors.json`](../interop/v2/conformance/vectors.json) guarda 6 casos da versão 2, e [`interop/conformance/vectors.json`](../interop/conformance/vectors.json), 11 da versão 1. A cópia da V0.3 deve passar nos dois. Cada caso traz receita, imagens e estados esperados. No seu framework de teste:
 
 ```ts
 import { checkConformance } from './vfx/src/interop/conformance';
-import vectors from './vfx/interop/conformance/vectors.json';
+import v1 from './vfx/interop/conformance/vectors.json';
+import v2 from './vfx/interop/v2/conformance/vectors.json';
 
-expect(checkConformance(vectors)).toEqual([]);
+expect(checkConformance(v1)).toEqual([]);
+expect(checkConformance(v2)).toEqual([]);
 ```
 
-Cobrem estado inicial, primeiro passo, burst, emissão contínua, cor, tamanho, opacidade, rotação, frames, halos, sprites, rastros, ordem, encerramento, descarte pelo limite e outra seed. Cada caso é percorrido para a frente e para trás. Inteiros e cores devem ser iguais; decimais têm tolerância de 10⁻⁶.
+Os da versão 2 cobrem keyframes, as nove primitivas, formas animadas, grupos com cisalhamento e opacidade, materiais de rastro e a fixture. Os da versão 1 cobrem estado inicial, primeiro passo, burst, emissão contínua, cor, tamanho, opacidade, rotação, frames, halos, sprites, rastros, ordem, encerramento, descarte pelo limite e outra seed. Cada caso é percorrido para a frente e para trás. Inteiros e cores devem ser iguais; decimais têm tolerância de 10⁻⁶.
 
 Os vetores comparam o estado calculado, **não os pixels**. A aparência precisa de comparação visual no seu programa.
 
 ## Fixture
 
-[`interop/fixture/`](../interop/fixture/) traz a **Dispersão leve**, original e neutra, no ZIP de publicação e extraída: oito partículas com imagem de quatro frames, uma só vez, em 400 ms. O projeto dela tem **Repetir** ligado de propósito, para testar se o consumidor obedece ao manifesto.
+[`interop/v2/fixture/`](../interop/v2/fixture/) traz o **Clarão composto**: dois grupos com pontos de composição, formas animadas e um emissor com rastro de duas faixas. [`interop/fixture/`](../interop/fixture/), da versão 1, traz a **Dispersão leve**, original e neutra, no ZIP de publicação e extraída: oito partículas com imagem de quatro frames, uma só vez, em 400 ms. O projeto dela tem **Repetir** ligado de propósito, para testar se o consumidor obedece ao manifesto.
 
 ## Limitações
 
-- O efeito inteiro se move junto: não há partículas que fiquem para trás de um emissor em movimento.
+- O efeito inteiro se move junto, inclusive o que está em um grupo animado: não há partículas que fiquem para trás de um emissor em movimento.
 - Não há modo sustentado nem "parar de emitir"; só `oneShot`.
+- As formas chegam em triângulos sem suavização de bordas. O preview usa MSAA; sem ele, as bordas ficam serrilhadas.
 - Os limites da receita são os do editor. Um jogo pode precisar de limites menores: some `maxParticles` das camadas e recuse o que não couber.
 - Custo de desenho e uso de memória dependem do seu programa e precisam ser medidos nele.
 - As mensagens de erro estão em português.
 
 ## Manter esta entrega
 
-Depois de mudar um arquivo listado, rode `npm run interop`. Um teste falha se a lista, os vetores ou a fixture ficarem desatualizados. Se os **vetores** mudarem, os números mudaram: isso quebra consumidores e exige novo nome de algoritmo ou nova versão.
+`interop/`, na raiz, é o registro da versão 1 e **não é regerada**. Depois de mudar um arquivo listado em `interop/v2/`, rode `npm run interop`, que só escreve nessa pasta. Um teste falha se a lista, os vetores ou a fixture ficarem desatualizados. Se os **vetores** mudarem, os números mudaram: isso quebra consumidores e exige novo nome de algoritmo ou nova versão.

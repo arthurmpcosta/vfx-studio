@@ -4,7 +4,7 @@ import { mkdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createServer } from 'vite';
 
-const [module = '/tests/fixtures/advanced.ts', folder = 'examples/v0.3'] = process.argv.slice(2);
+const [module = 'tests/fixtures/advanced.ts', folder = 'examples/v0.3'] = process.argv.slice(2);
 const vite = await createServer({
   root: realpathSync.native(process.cwd()),
   server: { middlewareMode: true, hmr: false, ws: false, watch: null },
@@ -13,7 +13,7 @@ const vite = await createServer({
   optimizeDeps: { noDiscovery: true },
 });
 try {
-  const { EXAMPLES } = await vite.ssrLoadModule(module);
+  const { EXAMPLES } = await vite.ssrLoadModule(`/${module}`);
   const { projectFileName, serializeProject } = await vite.ssrLoadModule('/src/persistence/projectJson.ts');
   mkdirSync(folder, { recursive: true });
   for (const { project } of EXAMPLES) {

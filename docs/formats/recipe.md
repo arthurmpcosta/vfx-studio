@@ -1,5 +1,7 @@
 # Receita de efeito `vfx-studio-recipe`, versão 1
 
+> Esta versão continua sendo gravada e lida, sem mudança. Grupos, keyframes, formas e material de rastro exigem a [versão 2](recipe-v2.md).
+
 Descrição do efeito para **outros programas** recriarem as partículas em tempo real, com a mistura de cada camada preservada.
 
 - **Não é o projeto editável.** Camadas ocultas, imagens sem uso e ajustes inativos ficam de fora, e o editor não reabre receitas. Para continuar editando, use [`.vfxproj`](vfxproj.md).
@@ -149,7 +151,7 @@ Uma receita sem camadas é recusada: não há o que reproduzir.
 
 ## Evolução
 
-A versão 1 não mudou desde a V0.1C: toda receita gravada pelo editor desde então, com ao menos uma camada visível, continua legível.
+Em 26/12/2026 saiu a [versão 2](recipe-v2.md). A versão 1 não mudou desde a V0.1C: toda receita gravada pelo editor desde então, com ao menos uma camada visível, continua legível.
 
 **Mudança de política em 24/12/2026.** Esta página recomendava ignorar campos desconhecidos. Agora eles devem ser **recusados**: um programa antigo que ignorasse um campo novo desenharia o efeito errado sem avisar. Quem acrescentou campos próprios a uma receita precisa guardá-los em outro arquivo.
 

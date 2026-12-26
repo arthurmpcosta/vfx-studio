@@ -10,9 +10,11 @@
 | `npm run test:e2e` | Testes no Chrome e no Edge instalados | não |
 | `npm run test:build` | Abre a build de produção e confere que ela desenha | não |
 | `npm run validate` | Unitários, build, teste da build e E2E | não |
-| `npm run evidence` | Refaz as capturas da versão atual em `docs/evidence/v0.2a/` e os arquivos de `examples/v0.2a/` | não |
-| `npm run gallery` | Refaz as miniaturas da biblioteca e a galeria; exige `ffmpeg`; cerca de 1 minuto | não |
-| `npm run interop` | Refaz a fixture, os vetores de conformidade e a lista de arquivos em `interop/` | não |
+| `npm run evidence` | Refaz as capturas em `docs/evidence/v0.2a/` e os arquivos de `examples/v0.2a/`. São registro da V0.2A: rodar hoje os troca pela interface e pelo formato atuais | não |
+| `npm run examples` | Refaz `examples/v0.3/` a partir de `tests/fixtures/advanced.ts` | não |
+| `npm run bench -- <arquivo>` | Custos da simulação, do snapshot e da edição, em Node; cerca de 25 segundos | não |
+| `npm run gallery` | Refaz as miniaturas da biblioteca, as duas galerias e as capturas da V0.3; exige `ffmpeg`; alguns minutos | não |
+| `npm run interop` | Refaz a fixture, os vetores de conformidade e a lista de arquivos em `interop/v2/`; não toca na versão 1 | não |
 | `npm run notices` | Refaz os avisos de licença das dependências, após mudar uma delas | não |
 | `npm run test:e2e:headed` | Os mesmos E2E, um por vez, para depurar ou homologar | **sim** |
 | `npm run measure` | Mede desempenho; deixe o computador ocioso | **sim** |
@@ -42,7 +44,22 @@ Durante a V0.1A, janelas de teste abrindo e fechando atrapalharam quem usava o c
 
 - `tests/unit/interop.test.ts` simula os 30 presets pela receita e pelo projeto, em todos os passos, e testa as recusas do leitor, do manifesto e do pacote.
 - Os vetores são gerados em Node e conferidos também no Chrome e no Edge, por `tests/e2e/interop.spec.ts`.
-- **Mudou um arquivo listado em `interop/consumer-files.json`?** O teste falha até rodar `npm run interop`. Antes, confirme que a mudança pode chegar a quem copiou o código. Se `vectors.json` mudar, os números mudaram e o contrato foi quebrado.
+- **Contrato v1 com o código original:** `tests/unit/contract-v1.test.ts` extrai `src/` do commit `a69cd16` pelo Git, para `.cache/`, e executa **aquele** código. Ele precisa instalar as publicações na versão 1 dos 30 presets, com estados iguais em todos os passos, e recusar a versão 2. Exige o histórico do Git: um clone raso não basta.
+- `tests/unit/contract-v2.test.ts` cobre receita, `requires`, manifesto e vetores da versão 2.
+- **Mudou um arquivo listado em `interop/v2/consumer-files.json`?** O teste falha até rodar `npm run interop`. Antes, confirme que a mudança pode chegar a quem copiou o código. Se `vectors.json` mudar, os números mudaram e o contrato foi quebrado.
+
+## Autoria avançada
+
+- `tests/e2e/authoring.spec.ts` compara formas em grupos girados e achatados com um desenho independente em Canvas 2D, confere rastro próprio sobre os dois fundos, exportação igual ao preview, edição com desfazer, e que revisar o movimento não altera projeto nem histórico.
+- `tests/unit/{animation,geometry,hierarchy,trail-material}.test.ts` conferem o núcleo contra valores analíticos.
+
+## Comparar o desempenho de duas versões
+
+1. `npm run bench -- <saída.json> --projects <pasta>` mede em Node e grava os cenários como projetos.
+2. Com a build pronta, `BENCH_PROJECTS=<pasta> BENCH_OUTPUT=<saída.json> npx playwright test --config playwright.evidence.config.ts bench --project chrome` mede CPU por quadro, draw calls, texturas e o hash dos pixels em 12 instantes de cada projeto.
+3. Repita na outra versão, com a **mesma** pasta e a máquina ociosa. Hashes só são comparáveis na mesma máquina.
+
+Os dois passos rodam sem janelas. Ritmo de quadros exige janela visível: `npm run measure`.
 
 ## WebGL
 
