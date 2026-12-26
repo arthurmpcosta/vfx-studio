@@ -22,16 +22,19 @@ void main() {
   vBand = aBand;
 }`;
 
-/** `distance` is 0 along the middle and 1 at the edge, also around a round end. */
-const FRAGMENT = `
+/**
+ * `radius` is 0 along the middle and 1 at the edge, also around a round end. The version
+ * line is what makes PixiJS compile it as WebGL 2, where fwidth() exists.
+ */
+const FRAGMENT = `#version 300 es
 in vec4 vColor;
 in vec3 vBand;
 out vec4 finalColor;
 void main() {
   float squared = dot(vBand.xy, vBand.xy);
   float edge = max(0.0, 1.0 - squared);
-  float distance = sqrt(squared);
-  float solid = clamp((1.0 - distance) / max(fwidth(distance), 1e-4) + 0.5, 0.0, 1.0);
+  float radius = sqrt(squared);
+  float solid = clamp((1.0 - radius) / max(fwidth(radius), 1e-4) + 0.5, 0.0, 1.0);
   finalColor = vColor * mix(edge * edge, solid, vBand.z);
 }`;
 

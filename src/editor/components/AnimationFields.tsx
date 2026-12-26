@@ -54,7 +54,7 @@ export function AnimationFields(props: {
     <div className="fields">
       <p className="hint">{t.animateHint}</p>
       {field && (
-        <div className="field-inline field">
+        <div className="animate-new">
           <SelectField
             text={{ label: t.animate }}
             value={field}

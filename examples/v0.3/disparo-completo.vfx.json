@@ -1,0 +1,4676 @@
+{
+  "schemaVersion": 3,
+  "projectId": "exemplo-disparo-completo",
+  "metadata": {
+    "name": "Disparo completo",
+    "author": "VFX Studio"
+  },
+  "canvas": {
+    "width": 640,
+    "height": 320
+  },
+  "durationMs": 1800,
+  "loop": true,
+  "seed": 77,
+  "simulationHz": 120,
+  "assets": [],
+  "layers": [
+    {
+      "id": "carga",
+      "type": "group",
+      "name": "Carga",
+      "visible": true,
+      "blend": "normal",
+      "x": -170,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 0,
+      "durationMs": 1000,
+      "opacity": 1,
+      "locked": false,
+      "parentId": null,
+      "animation": [],
+      "properties": {
+        "slot": null
+      }
+    },
+    {
+      "id": "carga-brilho",
+      "type": "halo",
+      "name": "Brilho da carga",
+      "visible": true,
+      "blend": "add",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 0,
+      "durationMs": 520,
+      "opacity": 1,
+      "locked": false,
+      "parentId": "carga",
+      "animation": [],
+      "properties": {
+        "color": "#2f86e8",
+        "opacity": 0.8,
+        "radiusStartPx": 12,
+        "radiusEndPx": 70,
+        "fadeInMs": 200,
+        "fadeOutMs": 40,
+        "pulseAmount": 0,
+        "pulseHz": 2
+      }
+    },
+    {
+      "id": "anel-carga-1",
+      "type": "shape",
+      "name": "Anel que fecha 1",
+      "visible": true,
+      "blend": "add",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 0,
+      "durationMs": 260,
+      "opacity": 1,
+      "locked": false,
+      "parentId": "carga",
+      "animation": [
+        {
+          "property": "radiusPx",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 74,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                0.3333333333333333
+              ]
+            },
+            {
+              "timeMs": 250,
+              "value": 6,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "property": "strokeWidthPx",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 1,
+              "easing": "linear"
+            },
+            {
+              "timeMs": 250,
+              "value": 6,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "property": "strokeOpacity",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 0,
+              "easing": "linear"
+            },
+            {
+              "timeMs": 120,
+              "value": 0.9,
+              "easing": "linear"
+            },
+            {
+              "timeMs": 250,
+              "value": 0.4,
+              "easing": "linear"
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "primitive": "circle",
+        "widthPx": 64,
+        "heightPx": 64,
+        "radiusPx": 32,
+        "innerRadiusPx": 16,
+        "sides": 5,
+        "startDeg": 0,
+        "sweepDeg": 180,
+        "lengthPx": 64,
+        "thicknessPx": 8,
+        "endThicknessPx": 8,
+        "cap": "flat",
+        "vertices": [
+          {
+            "x": -32,
+            "y": 0
+          },
+          {
+            "x": 8,
+            "y": -16
+          },
+          {
+            "x": 32,
+            "y": 0
+          },
+          {
+            "x": 8,
+            "y": 16
+          }
+        ],
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "fill": "none",
+        "fillColor": "#5aa9ff",
+        "fillGradient": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#ffffff",
+              "opacity": 1
+            },
+            {
+              "t": 1,
+              "color": "#5aa9ff",
+              "opacity": 0
+            }
+          ]
+        },
+        "fillAngleDeg": 0,
+        "fillCentreX": 0.5,
+        "fillCentreY": 0.5,
+        "fillRadius": 1,
+        "fillOpacity": 1,
+        "strokeEnabled": true,
+        "strokeColor": "#7fe9ff",
+        "strokeWidthPx": 2,
+        "strokeOpacity": 1
+      }
+    },
+    {
+      "id": "anel-carga-2",
+      "type": "shape",
+      "name": "Anel que fecha 2",
+      "visible": true,
+      "blend": "add",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 160,
+      "durationMs": 260,
+      "opacity": 1,
+      "locked": false,
+      "parentId": "carga",
+      "animation": [
+        {
+          "property": "radiusPx",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 74,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                0.3333333333333333
+              ]
+            },
+            {
+              "timeMs": 250,
+              "value": 6,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "property": "strokeWidthPx",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 1,
+              "easing": "linear"
+            },
+            {
+              "timeMs": 250,
+              "value": 6,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "property": "strokeOpacity",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 0,
+              "easing": "linear"
+            },
+            {
+              "timeMs": 120,
+              "value": 0.9,
+              "easing": "linear"
+            },
+            {
+              "timeMs": 250,
+              "value": 0.4,
+              "easing": "linear"
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "primitive": "circle",
+        "widthPx": 64,
+        "heightPx": 64,
+        "radiusPx": 32,
+        "innerRadiusPx": 16,
+        "sides": 5,
+        "startDeg": 0,
+        "sweepDeg": 180,
+        "lengthPx": 64,
+        "thicknessPx": 8,
+        "endThicknessPx": 8,
+        "cap": "flat",
+        "vertices": [
+          {
+            "x": -32,
+            "y": 0
+          },
+          {
+            "x": 8,
+            "y": -16
+          },
+          {
+            "x": 32,
+            "y": 0
+          },
+          {
+            "x": 8,
+            "y": 16
+          }
+        ],
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "fill": "none",
+        "fillColor": "#5aa9ff",
+        "fillGradient": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#ffffff",
+              "opacity": 1
+            },
+            {
+              "t": 1,
+              "color": "#5aa9ff",
+              "opacity": 0
+            }
+          ]
+        },
+        "fillAngleDeg": 0,
+        "fillCentreX": 0.5,
+        "fillCentreY": 0.5,
+        "fillRadius": 1,
+        "fillOpacity": 1,
+        "strokeEnabled": true,
+        "strokeColor": "#7fe9ff",
+        "strokeWidthPx": 2,
+        "strokeOpacity": 1
+      }
+    },
+    {
+      "id": "anel-carga-3",
+      "type": "shape",
+      "name": "Anel que fecha 3",
+      "visible": true,
+      "blend": "add",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 320,
+      "durationMs": 260,
+      "opacity": 1,
+      "locked": false,
+      "parentId": "carga",
+      "animation": [
+        {
+          "property": "radiusPx",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 74,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                0.3333333333333333
+              ]
+            },
+            {
+              "timeMs": 250,
+              "value": 6,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "property": "strokeWidthPx",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 1,
+              "easing": "linear"
+            },
+            {
+              "timeMs": 250,
+              "value": 6,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "property": "strokeOpacity",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 0,
+              "easing": "linear"
+            },
+            {
+              "timeMs": 120,
+              "value": 0.9,
+              "easing": "linear"
+            },
+            {
+              "timeMs": 250,
+              "value": 0.4,
+              "easing": "linear"
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "primitive": "circle",
+        "widthPx": 64,
+        "heightPx": 64,
+        "radiusPx": 32,
+        "innerRadiusPx": 16,
+        "sides": 5,
+        "startDeg": 0,
+        "sweepDeg": 180,
+        "lengthPx": 64,
+        "thicknessPx": 8,
+        "endThicknessPx": 8,
+        "cap": "flat",
+        "vertices": [
+          {
+            "x": -32,
+            "y": 0
+          },
+          {
+            "x": 8,
+            "y": -16
+          },
+          {
+            "x": 32,
+            "y": 0
+          },
+          {
+            "x": 8,
+            "y": 16
+          }
+        ],
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "fill": "none",
+        "fillColor": "#5aa9ff",
+        "fillGradient": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#ffffff",
+              "opacity": 1
+            },
+            {
+              "t": 1,
+              "color": "#5aa9ff",
+              "opacity": 0
+            }
+          ]
+        },
+        "fillAngleDeg": 0,
+        "fillCentreX": 0.5,
+        "fillCentreY": 0.5,
+        "fillRadius": 1,
+        "fillOpacity": 1,
+        "strokeEnabled": true,
+        "strokeColor": "#7fe9ff",
+        "strokeWidthPx": 2,
+        "strokeOpacity": 1
+      }
+    },
+    {
+      "id": "semente",
+      "type": "shape",
+      "name": "Semente",
+      "visible": true,
+      "blend": "normal",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 0,
+      "durationMs": 510,
+      "opacity": 1,
+      "locked": false,
+      "parentId": "carga",
+      "animation": [
+        {
+          "property": "radiusPx",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 0,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                0.3333333333333333
+              ]
+            },
+            {
+              "timeMs": 500,
+              "value": 15,
+              "easing": "linear"
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "primitive": "circle",
+        "widthPx": 64,
+        "heightPx": 64,
+        "radiusPx": 32,
+        "innerRadiusPx": 16,
+        "sides": 5,
+        "startDeg": 0,
+        "sweepDeg": 180,
+        "lengthPx": 64,
+        "thicknessPx": 8,
+        "endThicknessPx": 8,
+        "cap": "flat",
+        "vertices": [
+          {
+            "x": -32,
+            "y": 0
+          },
+          {
+            "x": 8,
+            "y": -16
+          },
+          {
+            "x": 32,
+            "y": 0
+          },
+          {
+            "x": 8,
+            "y": 16
+          }
+        ],
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "fill": "radial",
+        "fillColor": "#5aa9ff",
+        "fillGradient": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#ffffff",
+              "opacity": 1
+            },
+            {
+              "t": 0.6,
+              "color": "#f2fdff",
+              "opacity": 1
+            },
+            {
+              "t": 1,
+              "color": "#f2fdff",
+              "opacity": 0
+            }
+          ]
+        },
+        "fillAngleDeg": 0,
+        "fillCentreX": 0.5,
+        "fillCentreY": 0.5,
+        "fillRadius": 1,
+        "fillOpacity": 1,
+        "strokeEnabled": false,
+        "strokeColor": "#ffffff",
+        "strokeWidthPx": 2,
+        "strokeOpacity": 1
+      }
+    },
+    {
+      "id": "clarao-disparo",
+      "type": "shape",
+      "name": "Clarão do disparo",
+      "visible": true,
+      "blend": "add",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 0.6,
+      "startMs": 500,
+      "durationMs": 150,
+      "opacity": 1,
+      "locked": false,
+      "parentId": "carga",
+      "animation": [
+        {
+          "property": "radiusPx",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 30,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                1,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 60,
+              "value": 88,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                0.3333333333333333
+              ]
+            },
+            {
+              "timeMs": 140,
+              "value": 40,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "property": "opacity",
+          "keys": [
+            {
+              "timeMs": 40,
+              "value": 1,
+              "easing": "linear"
+            },
+            {
+              "timeMs": 140,
+              "value": 0,
+              "easing": "linear"
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "primitive": "star",
+        "widthPx": 64,
+        "heightPx": 64,
+        "radiusPx": 32,
+        "innerRadiusPx": 18,
+        "sides": 6,
+        "startDeg": 0,
+        "sweepDeg": 180,
+        "lengthPx": 64,
+        "thicknessPx": 8,
+        "endThicknessPx": 8,
+        "cap": "flat",
+        "vertices": [
+          {
+            "x": -32,
+            "y": 0
+          },
+          {
+            "x": 8,
+            "y": -16
+          },
+          {
+            "x": 32,
+            "y": 0
+          },
+          {
+            "x": 8,
+            "y": 16
+          }
+        ],
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "fill": "radial",
+        "fillColor": "#5aa9ff",
+        "fillGradient": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#ffffff",
+              "opacity": 1
+            },
+            {
+              "t": 0.5,
+              "color": "#7fe9ff",
+              "opacity": 0.8
+            },
+            {
+              "t": 1,
+              "color": "#2f86e8",
+              "opacity": 0
+            }
+          ]
+        },
+        "fillAngleDeg": 0,
+        "fillCentreX": 0.5,
+        "fillCentreY": 0.5,
+        "fillRadius": 1,
+        "fillOpacity": 1,
+        "strokeEnabled": false,
+        "strokeColor": "#ffffff",
+        "strokeWidthPx": 2,
+        "strokeOpacity": 1
+      }
+    },
+    {
+      "id": "voo",
+      "type": "group",
+      "name": "Voo",
+      "visible": true,
+      "blend": "normal",
+      "x": -170,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 0,
+      "durationMs": 1000,
+      "opacity": 1,
+      "locked": false,
+      "parentId": null,
+      "animation": [
+        {
+          "property": "x",
+          "keys": [
+            {
+              "timeMs": 500,
+              "value": -170,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                0.3333333333333333
+              ]
+            },
+            {
+              "timeMs": 980,
+              "value": 165,
+              "easing": "linear"
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "slot": null
+      }
+    },
+    {
+      "id": "aura",
+      "type": "halo",
+      "name": "Aura",
+      "visible": true,
+      "blend": "add",
+      "x": 4,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 500,
+      "durationMs": 480,
+      "opacity": 1,
+      "locked": false,
+      "parentId": "voo",
+      "animation": [],
+      "properties": {
+        "color": "#2f86e8",
+        "opacity": 0.55,
+        "radiusStartPx": 62,
+        "radiusEndPx": 62,
+        "fadeInMs": 0,
+        "fadeOutMs": 0,
+        "pulseAmount": 0.3,
+        "pulseHz": 4
+      }
+    },
+    {
+      "id": "chama-externa",
+      "type": "shape",
+      "name": "Chama externa",
+      "visible": true,
+      "blend": "add",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 500,
+      "durationMs": 480,
+      "opacity": 1,
+      "locked": false,
+      "parentId": "voo",
+      "animation": [
+        {
+          "property": "scaleX",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 0.92,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 125,
+              "value": 1.1,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 250,
+              "value": 0.92,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 375,
+              "value": 1.1,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 500,
+              "value": 0.92,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 625,
+              "value": 1.1,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 750,
+              "value": 0.92,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 875,
+              "value": 1.1,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 1000,
+              "value": 0.92,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "property": "scaleY",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 1.06,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 125,
+              "value": 0.94,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 250,
+              "value": 1.06,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 375,
+              "value": 0.94,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 500,
+              "value": 1.06,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 625,
+              "value": 0.94,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 750,
+              "value": 1.06,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 875,
+              "value": 0.94,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 1000,
+              "value": 1.06,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                1
+              ]
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "primitive": "path",
+        "widthPx": 64,
+        "heightPx": 64,
+        "radiusPx": 32,
+        "innerRadiusPx": 16,
+        "sides": 5,
+        "startDeg": 0,
+        "sweepDeg": 180,
+        "lengthPx": 64,
+        "thicknessPx": 8,
+        "endThicknessPx": 8,
+        "cap": "flat",
+        "vertices": [
+          {
+            "x": 25,
+            "y": 0
+          },
+          {
+            "x": 24.52,
+            "y": 4.88
+          },
+          {
+            "x": 23.1,
+            "y": 9.57
+          },
+          {
+            "x": 20.79,
+            "y": 13.89
+          },
+          {
+            "x": 17.68,
+            "y": 17.68
+          },
+          {
+            "x": 13.89,
+            "y": 20.79
+          },
+          {
+            "x": 9.57,
+            "y": 23.1
+          },
+          {
+            "x": 4.88,
+            "y": 24.52
+          },
+          {
+            "x": 0,
+            "y": 25
+          },
+          {
+            "x": -14.75,
+            "y": 20.88
+          },
+          {
+            "x": -29.5,
+            "y": 16.95
+          },
+          {
+            "x": -44.25,
+            "y": 13.25
+          },
+          {
+            "x": -59,
+            "y": 9.81
+          },
+          {
+            "x": -73.75,
+            "y": 6.65
+          },
+          {
+            "x": -88.5,
+            "y": 3.85
+          },
+          {
+            "x": -103.25,
+            "y": 1.51
+          },
+          {
+            "x": -118,
+            "y": 0
+          },
+          {
+            "x": -103.25,
+            "y": -1.51
+          },
+          {
+            "x": -88.5,
+            "y": -3.85
+          },
+          {
+            "x": -73.75,
+            "y": -6.65
+          },
+          {
+            "x": -59,
+            "y": -9.81
+          },
+          {
+            "x": -44.25,
+            "y": -13.25
+          },
+          {
+            "x": -29.5,
+            "y": -16.95
+          },
+          {
+            "x": -14.75,
+            "y": -20.88
+          },
+          {
+            "x": 0,
+            "y": -25
+          },
+          {
+            "x": 4.88,
+            "y": -24.52
+          },
+          {
+            "x": 9.57,
+            "y": -23.1
+          },
+          {
+            "x": 13.89,
+            "y": -20.79
+          },
+          {
+            "x": 17.68,
+            "y": -17.68
+          },
+          {
+            "x": 20.79,
+            "y": -13.89
+          },
+          {
+            "x": 23.1,
+            "y": -9.57
+          },
+          {
+            "x": 24.52,
+            "y": -4.88
+          }
+        ],
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "fill": "linear",
+        "fillColor": "#5aa9ff",
+        "fillGradient": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#1b3f8f",
+              "opacity": 0
+            },
+            {
+              "t": 0.55,
+              "color": "#2f86e8",
+              "opacity": 0.75
+            },
+            {
+              "t": 1,
+              "color": "#7fe9ff",
+              "opacity": 0.9
+            }
+          ]
+        },
+        "fillAngleDeg": 0,
+        "fillCentreX": 0.5,
+        "fillCentreY": 0.5,
+        "fillRadius": 1,
+        "fillOpacity": 1,
+        "strokeEnabled": false,
+        "strokeColor": "#ffffff",
+        "strokeWidthPx": 2,
+        "strokeOpacity": 1
+      }
+    },
+    {
+      "id": "chama-interna",
+      "type": "shape",
+      "name": "Chama interna",
+      "visible": true,
+      "blend": "add",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 500,
+      "durationMs": 480,
+      "opacity": 1,
+      "locked": false,
+      "parentId": "voo",
+      "animation": [
+        {
+          "property": "scaleX",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 1.1,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 100,
+              "value": 0.9,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 200,
+              "value": 1.1,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 300,
+              "value": 0.9,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 400,
+              "value": 1.1,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 500,
+              "value": 0.9,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 600,
+              "value": 1.1,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 700,
+              "value": 0.9,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 800,
+              "value": 1.1,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 900,
+              "value": 0.9,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 1000,
+              "value": 1.1,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                1
+              ]
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "primitive": "path",
+        "widthPx": 64,
+        "heightPx": 64,
+        "radiusPx": 32,
+        "innerRadiusPx": 16,
+        "sides": 5,
+        "startDeg": 0,
+        "sweepDeg": 180,
+        "lengthPx": 64,
+        "thicknessPx": 8,
+        "endThicknessPx": 8,
+        "cap": "flat",
+        "vertices": [
+          {
+            "x": 17,
+            "y": 0
+          },
+          {
+            "x": 16.67,
+            "y": 3.32
+          },
+          {
+            "x": 15.71,
+            "y": 6.51
+          },
+          {
+            "x": 14.13,
+            "y": 9.44
+          },
+          {
+            "x": 12.02,
+            "y": 12.02
+          },
+          {
+            "x": 9.44,
+            "y": 14.13
+          },
+          {
+            "x": 6.51,
+            "y": 15.71
+          },
+          {
+            "x": 3.32,
+            "y": 16.67
+          },
+          {
+            "x": 0,
+            "y": 17
+          },
+          {
+            "x": -9.75,
+            "y": 14.2
+          },
+          {
+            "x": -19.5,
+            "y": 11.53
+          },
+          {
+            "x": -29.25,
+            "y": 9.01
+          },
+          {
+            "x": -39,
+            "y": 6.67
+          },
+          {
+            "x": -48.75,
+            "y": 4.52
+          },
+          {
+            "x": -58.5,
+            "y": 2.62
+          },
+          {
+            "x": -68.25,
+            "y": 1.03
+          },
+          {
+            "x": -78,
+            "y": 0
+          },
+          {
+            "x": -68.25,
+            "y": -1.03
+          },
+          {
+            "x": -58.5,
+            "y": -2.62
+          },
+          {
+            "x": -48.75,
+            "y": -4.52
+          },
+          {
+            "x": -39,
+            "y": -6.67
+          },
+          {
+            "x": -29.25,
+            "y": -9.01
+          },
+          {
+            "x": -19.5,
+            "y": -11.53
+          },
+          {
+            "x": -9.75,
+            "y": -14.2
+          },
+          {
+            "x": 0,
+            "y": -17
+          },
+          {
+            "x": 3.32,
+            "y": -16.67
+          },
+          {
+            "x": 6.51,
+            "y": -15.71
+          },
+          {
+            "x": 9.44,
+            "y": -14.13
+          },
+          {
+            "x": 12.02,
+            "y": -12.02
+          },
+          {
+            "x": 14.13,
+            "y": -9.44
+          },
+          {
+            "x": 15.71,
+            "y": -6.51
+          },
+          {
+            "x": 16.67,
+            "y": -3.32
+          }
+        ],
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "fill": "linear",
+        "fillColor": "#5aa9ff",
+        "fillGradient": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#2f86e8",
+              "opacity": 0
+            },
+            {
+              "t": 0.5,
+              "color": "#7fe9ff",
+              "opacity": 0.8
+            },
+            {
+              "t": 1,
+              "color": "#ffffff",
+              "opacity": 1
+            }
+          ]
+        },
+        "fillAngleDeg": 0,
+        "fillCentreX": 0.5,
+        "fillCentreY": 0.5,
+        "fillRadius": 1,
+        "fillOpacity": 1,
+        "strokeEnabled": false,
+        "strokeColor": "#ffffff",
+        "strokeWidthPx": 2,
+        "strokeOpacity": 1
+      }
+    },
+    {
+      "id": "nucleo-disparo",
+      "type": "shape",
+      "name": "Núcleo",
+      "visible": true,
+      "blend": "normal",
+      "x": 3,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 500,
+      "durationMs": 480,
+      "opacity": 1,
+      "locked": false,
+      "parentId": "voo",
+      "animation": [],
+      "properties": {
+        "primitive": "ellipse",
+        "widthPx": 26,
+        "heightPx": 17,
+        "radiusPx": 32,
+        "innerRadiusPx": 16,
+        "sides": 5,
+        "startDeg": 0,
+        "sweepDeg": 180,
+        "lengthPx": 64,
+        "thicknessPx": 8,
+        "endThicknessPx": 8,
+        "cap": "flat",
+        "vertices": [
+          {
+            "x": -32,
+            "y": 0
+          },
+          {
+            "x": 8,
+            "y": -16
+          },
+          {
+            "x": 32,
+            "y": 0
+          },
+          {
+            "x": 8,
+            "y": 16
+          }
+        ],
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "fill": "radial",
+        "fillColor": "#5aa9ff",
+        "fillGradient": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#ffffff",
+              "opacity": 1
+            },
+            {
+              "t": 0.6,
+              "color": "#f2fdff",
+              "opacity": 1
+            },
+            {
+              "t": 1,
+              "color": "#f2fdff",
+              "opacity": 0
+            }
+          ]
+        },
+        "fillAngleDeg": 0,
+        "fillCentreX": 0.5,
+        "fillCentreY": 0.5,
+        "fillRadius": 1,
+        "fillOpacity": 1,
+        "strokeEnabled": false,
+        "strokeColor": "#ffffff",
+        "strokeWidthPx": 2,
+        "strokeOpacity": 1
+      }
+    },
+    {
+      "id": "espiral-1",
+      "type": "shape",
+      "name": "Espiral 1",
+      "visible": true,
+      "blend": "add",
+      "x": -6,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 0.5,
+      "startMs": 500,
+      "durationMs": 480,
+      "opacity": 1,
+      "locked": false,
+      "parentId": "voo",
+      "animation": [
+        {
+          "property": "rotationDeg",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 0,
+              "easing": "linear"
+            },
+            {
+              "timeMs": 1000,
+              "value": -1440,
+              "easing": "linear"
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "primitive": "arc",
+        "widthPx": 64,
+        "heightPx": 64,
+        "radiusPx": 36,
+        "innerRadiusPx": 32.5,
+        "sides": 5,
+        "startDeg": 0,
+        "sweepDeg": 130,
+        "lengthPx": 64,
+        "thicknessPx": 8,
+        "endThicknessPx": 8,
+        "cap": "flat",
+        "vertices": [
+          {
+            "x": -32,
+            "y": 0
+          },
+          {
+            "x": 8,
+            "y": -16
+          },
+          {
+            "x": 32,
+            "y": 0
+          },
+          {
+            "x": 8,
+            "y": 16
+          }
+        ],
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "fill": "linear",
+        "fillColor": "#5aa9ff",
+        "fillGradient": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#7fe9ff",
+              "opacity": 0
+            },
+            {
+              "t": 1,
+              "color": "#ffffff",
+              "opacity": 0.9
+            }
+          ]
+        },
+        "fillAngleDeg": 0,
+        "fillCentreX": 0.5,
+        "fillCentreY": 0.5,
+        "fillRadius": 1,
+        "fillOpacity": 1,
+        "strokeEnabled": false,
+        "strokeColor": "#ffffff",
+        "strokeWidthPx": 2,
+        "strokeOpacity": 1
+      }
+    },
+    {
+      "id": "espiral-2",
+      "type": "shape",
+      "name": "Espiral 2",
+      "visible": true,
+      "blend": "add",
+      "x": -6,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 0.5,
+      "startMs": 500,
+      "durationMs": 480,
+      "opacity": 1,
+      "locked": false,
+      "parentId": "voo",
+      "animation": [
+        {
+          "property": "rotationDeg",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 180,
+              "easing": "linear"
+            },
+            {
+              "timeMs": 1000,
+              "value": 1620,
+              "easing": "linear"
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "primitive": "arc",
+        "widthPx": 64,
+        "heightPx": 64,
+        "radiusPx": 36,
+        "innerRadiusPx": 32.5,
+        "sides": 5,
+        "startDeg": 0,
+        "sweepDeg": 130,
+        "lengthPx": 64,
+        "thicknessPx": 8,
+        "endThicknessPx": 8,
+        "cap": "flat",
+        "vertices": [
+          {
+            "x": -32,
+            "y": 0
+          },
+          {
+            "x": 8,
+            "y": -16
+          },
+          {
+            "x": 32,
+            "y": 0
+          },
+          {
+            "x": 8,
+            "y": 16
+          }
+        ],
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "fill": "linear",
+        "fillColor": "#5aa9ff",
+        "fillGradient": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#7fe9ff",
+              "opacity": 0
+            },
+            {
+              "t": 1,
+              "color": "#ffffff",
+              "opacity": 0.9
+            }
+          ]
+        },
+        "fillAngleDeg": 0,
+        "fillCentreX": 0.5,
+        "fillCentreY": 0.5,
+        "fillRadius": 1,
+        "fillOpacity": 1,
+        "strokeEnabled": false,
+        "strokeColor": "#ffffff",
+        "strokeWidthPx": 2,
+        "strokeOpacity": 1
+      }
+    },
+    {
+      "id": "centelhas",
+      "type": "emitter",
+      "name": "Centelhas da cauda",
+      "visible": true,
+      "blend": "add",
+      "x": -18,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 500,
+      "durationMs": 480,
+      "opacity": 1,
+      "locked": false,
+      "parentId": "voo",
+      "animation": [],
+      "properties": {
+        "shape": "glow",
+        "assetId": null,
+        "frameMode": "life",
+        "framesPerSecond": 12,
+        "emissionMode": "continuous",
+        "ratePerSecond": 46,
+        "burstCount": 40,
+        "maxParticles": 60,
+        "spawnRadiusPx": 9,
+        "lifeMs": 340,
+        "lifeVariation": 0.4,
+        "speedPxPerS": 120,
+        "speedVariation": 0.45,
+        "directionDeg": 180,
+        "spreadDeg": 34,
+        "accelXPxPerS2": 0,
+        "accelYPxPerS2": 0,
+        "orientation": "fixed",
+        "rotationDeg": 0,
+        "rotationVariationDeg": 0,
+        "spinDegPerS": 0,
+        "spinVariation": 0,
+        "sizeOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "value": 9
+            },
+            {
+              "t": 1,
+              "value": 1
+            }
+          ]
+        },
+        "sizeVariation": 0.2,
+        "colorOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#f2fdff"
+            },
+            {
+              "t": 0.5,
+              "color": "#7fe9ff"
+            },
+            {
+              "t": 1,
+              "color": "#1b3f8f"
+            }
+          ]
+        },
+        "opacityOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "value": 1
+            },
+            {
+              "t": 1,
+              "value": 0
+            }
+          ]
+        },
+        "trailEnabled": false,
+        "trailMs": 250,
+        "trailLengthPx": 160,
+        "trailOpacity": 0.6,
+        "trailWidth": 0.6,
+        "trailTaper": 0.8,
+        "trailFade": 1,
+        "trailMaterial": "particle",
+        "trailBlend": "add",
+        "trailColorAlong": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#ffffff"
+            },
+            {
+              "t": 1,
+              "color": "#5aa9ff"
+            }
+          ]
+        },
+        "trailOpacityAlong": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "value": 1
+            },
+            {
+              "t": 1,
+              "value": 0
+            }
+          ]
+        },
+        "trailWidthAlong": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "value": 1
+            },
+            {
+              "t": 1,
+              "value": 0.2
+            }
+          ]
+        },
+        "trailOpacityOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "value": 1
+            },
+            {
+              "t": 1,
+              "value": 1
+            }
+          ]
+        },
+        "trailWidthMode": "relative",
+        "trailWidthPx": 4,
+        "trailCap": "flat",
+        "trailOrder": "behind",
+        "trailStrands": [
+          {
+            "width": 1,
+            "opacity": 1,
+            "color": "#ffffff",
+            "profile": "soft"
+          }
+        ]
+      }
+    },
+    {
+      "id": "impacto",
+      "type": "group",
+      "name": "Impacto",
+      "visible": true,
+      "blend": "normal",
+      "x": 172,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 0,
+      "durationMs": 1000,
+      "opacity": 1,
+      "locked": false,
+      "parentId": null,
+      "animation": [],
+      "properties": {
+        "slot": null
+      }
+    },
+    {
+      "id": "lasca-1",
+      "type": "group",
+      "name": "Lasca 1",
+      "visible": true,
+      "blend": "normal",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": -90,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 980,
+      "durationMs": 1000,
+      "opacity": 1,
+      "locked": false,
+      "parentId": "impacto",
+      "animation": [
+        {
+          "property": "x",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 6.123233995736766e-16,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                1,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 520,
+              "value": 3.986225331224634e-15,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "property": "y",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": -10,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                1,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 520,
+              "value": -65.1,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "property": "rotationDeg",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": -90,
+              "easing": "linear"
+            },
+            {
+              "timeMs": 520,
+              "value": -150,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "property": "scaleX",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 0.3,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0.6666666666666666,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 90,
+              "value": 1,
+              "easing": "hold"
+            },
+            {
+              "timeMs": 300,
+              "value": 1,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                0.3333333333333333
+              ]
+            },
+            {
+              "timeMs": 560,
+              "value": 0,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "property": "scaleY",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 0.3,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0.6666666666666666,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 90,
+              "value": 1,
+              "easing": "hold"
+            },
+            {
+              "timeMs": 300,
+              "value": 1,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                0.3333333333333333
+              ]
+            },
+            {
+              "timeMs": 560,
+              "value": 0,
+              "easing": "linear"
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "slot": null
+      }
+    },
+    {
+      "id": "lasca-1-face",
+      "type": "shape",
+      "name": "Lasca 1: face clara",
+      "visible": true,
+      "blend": "normal",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 980,
+      "durationMs": 560,
+      "opacity": 1,
+      "locked": false,
+      "parentId": "lasca-1",
+      "animation": [],
+      "properties": {
+        "primitive": "path",
+        "widthPx": 64,
+        "heightPx": 64,
+        "radiusPx": 32,
+        "innerRadiusPx": 16,
+        "sides": 5,
+        "startDeg": 0,
+        "sweepDeg": 180,
+        "lengthPx": 64,
+        "thicknessPx": 8,
+        "endThicknessPx": 8,
+        "cap": "flat",
+        "vertices": [
+          {
+            "x": -18,
+            "y": 0
+          },
+          {
+            "x": -2.5,
+            "y": -9
+          },
+          {
+            "x": 21.5,
+            "y": 1
+          }
+        ],
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "fill": "linear",
+        "fillColor": "#5aa9ff",
+        "fillGradient": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#1d2c4d",
+              "opacity": 1
+            },
+            {
+              "t": 0.6,
+              "color": "#6e93c4",
+              "opacity": 1
+            },
+            {
+              "t": 1,
+              "color": "#ffffff",
+              "opacity": 1
+            }
+          ]
+        },
+        "fillAngleDeg": 20,
+        "fillCentreX": 0.5,
+        "fillCentreY": 0.5,
+        "fillRadius": 1,
+        "fillOpacity": 1,
+        "strokeEnabled": false,
+        "strokeColor": "#ffffff",
+        "strokeWidthPx": 2,
+        "strokeOpacity": 1
+      }
+    },
+    {
+      "id": "lasca-1-sombra",
+      "type": "shape",
+      "name": "Lasca 1: face escura",
+      "visible": true,
+      "blend": "normal",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 980,
+      "durationMs": 560,
+      "opacity": 1,
+      "locked": false,
+      "parentId": "lasca-1",
+      "animation": [],
+      "properties": {
+        "primitive": "path",
+        "widthPx": 64,
+        "heightPx": 64,
+        "radiusPx": 32,
+        "innerRadiusPx": 16,
+        "sides": 5,
+        "startDeg": 0,
+        "sweepDeg": 180,
+        "lengthPx": 64,
+        "thicknessPx": 8,
+        "endThicknessPx": 8,
+        "cap": "flat",
+        "vertices": [
+          {
+            "x": -18,
+            "y": 0
+          },
+          {
+            "x": 21.5,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 8
+          }
+        ],
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "fill": "solid",
+        "fillColor": "#1d2c4d",
+        "fillGradient": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#ffffff",
+              "opacity": 1
+            },
+            {
+              "t": 1,
+              "color": "#5aa9ff",
+              "opacity": 0
+            }
+          ]
+        },
+        "fillAngleDeg": 0,
+        "fillCentreX": 0.5,
+        "fillCentreY": 0.5,
+        "fillRadius": 1,
+        "fillOpacity": 1,
+        "strokeEnabled": false,
+        "strokeColor": "#ffffff",
+        "strokeWidthPx": 2,
+        "strokeOpacity": 1
+      }
+    },
+    {
+      "id": "lasca-2",
+      "type": "group",
+      "name": "Lasca 2",
+      "visible": true,
+      "blend": "normal",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": -19.571428571428584,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 980,
+      "durationMs": 1000,
+      "opacity": 1,
+      "locked": false,
+      "parentId": "impacto",
+      "animation": [
+        {
+          "property": "x",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 9.422246137758798,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                1,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 520,
+              "value": 74.20018833485054,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "property": "y",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": -3.3498175651055084,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                1,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 520,
+              "value": -26.37981332520588,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "property": "rotationDeg",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": -19.571428571428584,
+              "easing": "linear"
+            },
+            {
+              "timeMs": 520,
+              "value": 60.428571428571416,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "property": "scaleX",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 0.3,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0.6666666666666666,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 90,
+              "value": 1,
+              "easing": "hold"
+            },
+            {
+              "timeMs": 300,
+              "value": 1,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                0.3333333333333333
+              ]
+            },
+            {
+              "timeMs": 560,
+              "value": 0,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "property": "scaleY",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 0.3,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0.6666666666666666,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 90,
+              "value": 1,
+              "easing": "hold"
+            },
+            {
+              "timeMs": 300,
+              "value": 1,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                0.3333333333333333
+              ]
+            },
+            {
+              "timeMs": 560,
+              "value": 0,
+              "easing": "linear"
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "slot": null
+      }
+    },
+    {
+      "id": "lasca-2-face",
+      "type": "shape",
+      "name": "Lasca 2: face clara",
+      "visible": true,
+      "blend": "normal",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 980,
+      "durationMs": 560,
+      "opacity": 1,
+      "locked": false,
+      "parentId": "lasca-2",
+      "animation": [],
+      "properties": {
+        "primitive": "path",
+        "widthPx": 64,
+        "heightPx": 64,
+        "radiusPx": 32,
+        "innerRadiusPx": 16,
+        "sides": 5,
+        "startDeg": 0,
+        "sweepDeg": 180,
+        "lengthPx": 64,
+        "thicknessPx": 8,
+        "endThicknessPx": 8,
+        "cap": "flat",
+        "vertices": [
+          {
+            "x": -25,
+            "y": 0
+          },
+          {
+            "x": -3.5,
+            "y": -12.5
+          },
+          {
+            "x": 30,
+            "y": 1.5
+          }
+        ],
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "fill": "linear",
+        "fillColor": "#5aa9ff",
+        "fillGradient": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#1d2c4d",
+              "opacity": 1
+            },
+            {
+              "t": 0.6,
+              "color": "#6e93c4",
+              "opacity": 1
+            },
+            {
+              "t": 1,
+              "color": "#ffffff",
+              "opacity": 1
+            }
+          ]
+        },
+        "fillAngleDeg": 20,
+        "fillCentreX": 0.5,
+        "fillCentreY": 0.5,
+        "fillRadius": 1,
+        "fillOpacity": 1,
+        "strokeEnabled": false,
+        "strokeColor": "#ffffff",
+        "strokeWidthPx": 2,
+        "strokeOpacity": 1
+      }
+    },
+    {
+      "id": "lasca-2-sombra",
+      "type": "shape",
+      "name": "Lasca 2: face escura",
+      "visible": true,
+      "blend": "normal",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 980,
+      "durationMs": 560,
+      "opacity": 1,
+      "locked": false,
+      "parentId": "lasca-2",
+      "animation": [],
+      "properties": {
+        "primitive": "path",
+        "widthPx": 64,
+        "heightPx": 64,
+        "radiusPx": 32,
+        "innerRadiusPx": 16,
+        "sides": 5,
+        "startDeg": 0,
+        "sweepDeg": 180,
+        "lengthPx": 64,
+        "thicknessPx": 8,
+        "endThicknessPx": 8,
+        "cap": "flat",
+        "vertices": [
+          {
+            "x": -25,
+            "y": 0
+          },
+          {
+            "x": 30,
+            "y": 1.5
+          },
+          {
+            "x": 0,
+            "y": 11.5
+          }
+        ],
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "fill": "solid",
+        "fillColor": "#1d2c4d",
+        "fillGradient": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#ffffff",
+              "opacity": 1
+            },
+            {
+              "t": 1,
+              "color": "#5aa9ff",
+              "opacity": 0
+            }
+          ]
+        },
+        "fillAngleDeg": 0,
+        "fillCentreX": 0.5,
+        "fillCentreY": 0.5,
+        "fillRadius": 1,
+        "fillOpacity": 1,
+        "strokeEnabled": false,
+        "strokeColor": "#ffffff",
+        "strokeWidthPx": 2,
+        "strokeOpacity": 1
+      }
+    },
+    {
+      "id": "lasca-3",
+      "type": "group",
+      "name": "Lasca 3",
+      "visible": true,
+      "blend": "normal",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 12.857142857142847,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 980,
+      "durationMs": 1000,
+      "opacity": 1,
+      "locked": false,
+      "parentId": "impacto",
+      "animation": [
+        {
+          "property": "x",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 9.749279121818237,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                1,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 520,
+              "value": 90.08333908560051,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "property": "y",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 2.2252093395631425,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                1,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 520,
+              "value": 20.560934297563435,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "property": "rotationDeg",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 12.857142857142847,
+              "easing": "linear"
+            },
+            {
+              "timeMs": 520,
+              "value": -47.14285714285715,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "property": "scaleX",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 0.3,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0.6666666666666666,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 90,
+              "value": 1,
+              "easing": "hold"
+            },
+            {
+              "timeMs": 300,
+              "value": 1,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                0.3333333333333333
+              ]
+            },
+            {
+              "timeMs": 560,
+              "value": 0,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "property": "scaleY",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 0.3,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0.6666666666666666,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 90,
+              "value": 1,
+              "easing": "hold"
+            },
+            {
+              "timeMs": 300,
+              "value": 1,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                0.3333333333333333
+              ]
+            },
+            {
+              "timeMs": 560,
+              "value": 0,
+              "easing": "linear"
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "slot": null
+      }
+    },
+    {
+      "id": "lasca-3-face",
+      "type": "shape",
+      "name": "Lasca 3: face clara",
+      "visible": true,
+      "blend": "normal",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 980,
+      "durationMs": 560,
+      "opacity": 1,
+      "locked": false,
+      "parentId": "lasca-3",
+      "animation": [],
+      "properties": {
+        "primitive": "path",
+        "widthPx": 64,
+        "heightPx": 64,
+        "radiusPx": 32,
+        "innerRadiusPx": 16,
+        "sides": 5,
+        "startDeg": 0,
+        "sweepDeg": 180,
+        "lengthPx": 64,
+        "thicknessPx": 8,
+        "endThicknessPx": 8,
+        "cap": "flat",
+        "vertices": [
+          {
+            "x": -32,
+            "y": 0
+          },
+          {
+            "x": -5,
+            "y": -16
+          },
+          {
+            "x": 38.5,
+            "y": 1.5
+          }
+        ],
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "fill": "linear",
+        "fillColor": "#5aa9ff",
+        "fillGradient": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#1d2c4d",
+              "opacity": 1
+            },
+            {
+              "t": 0.6,
+              "color": "#6e93c4",
+              "opacity": 1
+            },
+            {
+              "t": 1,
+              "color": "#ffffff",
+              "opacity": 1
+            }
+          ]
+        },
+        "fillAngleDeg": 20,
+        "fillCentreX": 0.5,
+        "fillCentreY": 0.5,
+        "fillRadius": 1,
+        "fillOpacity": 1,
+        "strokeEnabled": false,
+        "strokeColor": "#ffffff",
+        "strokeWidthPx": 2,
+        "strokeOpacity": 1
+      }
+    },
+    {
+      "id": "lasca-3-sombra",
+      "type": "shape",
+      "name": "Lasca 3: face escura",
+      "visible": true,
+      "blend": "normal",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 980,
+      "durationMs": 560,
+      "opacity": 1,
+      "locked": false,
+      "parentId": "lasca-3",
+      "animation": [],
+      "properties": {
+        "primitive": "path",
+        "widthPx": 64,
+        "heightPx": 64,
+        "radiusPx": 32,
+        "innerRadiusPx": 16,
+        "sides": 5,
+        "startDeg": 0,
+        "sweepDeg": 180,
+        "lengthPx": 64,
+        "thicknessPx": 8,
+        "endThicknessPx": 8,
+        "cap": "flat",
+        "vertices": [
+          {
+            "x": -32,
+            "y": 0
+          },
+          {
+            "x": 38.5,
+            "y": 1.5
+          },
+          {
+            "x": 0,
+            "y": 14.5
+          }
+        ],
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "fill": "solid",
+        "fillColor": "#1d2c4d",
+        "fillGradient": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#ffffff",
+              "opacity": 1
+            },
+            {
+              "t": 1,
+              "color": "#5aa9ff",
+              "opacity": 0
+            }
+          ]
+        },
+        "fillAngleDeg": 0,
+        "fillCentreX": 0.5,
+        "fillCentreY": 0.5,
+        "fillRadius": 1,
+        "fillOpacity": 1,
+        "strokeEnabled": false,
+        "strokeColor": "#ffffff",
+        "strokeWidthPx": 2,
+        "strokeOpacity": 1
+      }
+    },
+    {
+      "id": "lasca-4",
+      "type": "group",
+      "name": "Lasca 4",
+      "visible": true,
+      "blend": "normal",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 83.28571428571428,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 980,
+      "durationMs": 1000,
+      "opacity": 1,
+      "locked": false,
+      "parentId": "impacto",
+      "animation": [
+        {
+          "property": "x",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 1.169183634397948,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                1,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 520,
+              "value": 7.6113854599306405,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "property": "y",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 9.931415288318982,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                1,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 520,
+              "value": 64.65351352695657,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "property": "rotationDeg",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 83.28571428571428,
+              "easing": "linear"
+            },
+            {
+              "timeMs": 520,
+              "value": 163.28571428571428,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "property": "scaleX",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 0.3,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0.6666666666666666,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 90,
+              "value": 1,
+              "easing": "hold"
+            },
+            {
+              "timeMs": 300,
+              "value": 1,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                0.3333333333333333
+              ]
+            },
+            {
+              "timeMs": 560,
+              "value": 0,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "property": "scaleY",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 0.3,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0.6666666666666666,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 90,
+              "value": 1,
+              "easing": "hold"
+            },
+            {
+              "timeMs": 300,
+              "value": 1,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                0.3333333333333333
+              ]
+            },
+            {
+              "timeMs": 560,
+              "value": 0,
+              "easing": "linear"
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "slot": null
+      }
+    },
+    {
+      "id": "lasca-4-face",
+      "type": "shape",
+      "name": "Lasca 4: face clara",
+      "visible": true,
+      "blend": "normal",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 980,
+      "durationMs": 560,
+      "opacity": 1,
+      "locked": false,
+      "parentId": "lasca-4",
+      "animation": [],
+      "properties": {
+        "primitive": "path",
+        "widthPx": 64,
+        "heightPx": 64,
+        "radiusPx": 32,
+        "innerRadiusPx": 16,
+        "sides": 5,
+        "startDeg": 0,
+        "sweepDeg": 180,
+        "lengthPx": 64,
+        "thicknessPx": 8,
+        "endThicknessPx": 8,
+        "cap": "flat",
+        "vertices": [
+          {
+            "x": -18,
+            "y": 0
+          },
+          {
+            "x": -2.5,
+            "y": -9
+          },
+          {
+            "x": 21.5,
+            "y": 1
+          }
+        ],
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "fill": "linear",
+        "fillColor": "#5aa9ff",
+        "fillGradient": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#1d2c4d",
+              "opacity": 1
+            },
+            {
+              "t": 0.6,
+              "color": "#6e93c4",
+              "opacity": 1
+            },
+            {
+              "t": 1,
+              "color": "#ffffff",
+              "opacity": 1
+            }
+          ]
+        },
+        "fillAngleDeg": 20,
+        "fillCentreX": 0.5,
+        "fillCentreY": 0.5,
+        "fillRadius": 1,
+        "fillOpacity": 1,
+        "strokeEnabled": false,
+        "strokeColor": "#ffffff",
+        "strokeWidthPx": 2,
+        "strokeOpacity": 1
+      }
+    },
+    {
+      "id": "lasca-4-sombra",
+      "type": "shape",
+      "name": "Lasca 4: face escura",
+      "visible": true,
+      "blend": "normal",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 980,
+      "durationMs": 560,
+      "opacity": 1,
+      "locked": false,
+      "parentId": "lasca-4",
+      "animation": [],
+      "properties": {
+        "primitive": "path",
+        "widthPx": 64,
+        "heightPx": 64,
+        "radiusPx": 32,
+        "innerRadiusPx": 16,
+        "sides": 5,
+        "startDeg": 0,
+        "sweepDeg": 180,
+        "lengthPx": 64,
+        "thicknessPx": 8,
+        "endThicknessPx": 8,
+        "cap": "flat",
+        "vertices": [
+          {
+            "x": -18,
+            "y": 0
+          },
+          {
+            "x": 21.5,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 8
+          }
+        ],
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "fill": "solid",
+        "fillColor": "#1d2c4d",
+        "fillGradient": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#ffffff",
+              "opacity": 1
+            },
+            {
+              "t": 1,
+              "color": "#5aa9ff",
+              "opacity": 0
+            }
+          ]
+        },
+        "fillAngleDeg": 0,
+        "fillCentreX": 0.5,
+        "fillCentreY": 0.5,
+        "fillRadius": 1,
+        "fillOpacity": 1,
+        "strokeEnabled": false,
+        "strokeColor": "#ffffff",
+        "strokeWidthPx": 2,
+        "strokeOpacity": 1
+      }
+    },
+    {
+      "id": "lasca-5",
+      "type": "group",
+      "name": "Lasca 5",
+      "visible": true,
+      "blend": "normal",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 115.7142857142857,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 980,
+      "durationMs": 1000,
+      "opacity": 1,
+      "locked": false,
+      "parentId": "impacto",
+      "animation": [
+        {
+          "property": "x",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": -4.338837391175577,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                1,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 520,
+              "value": -34.168344455507665,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "property": "y",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 9.009688679024194,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                1,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 520,
+              "value": 70.95129834731553,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "property": "rotationDeg",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 115.7142857142857,
+              "easing": "linear"
+            },
+            {
+              "timeMs": 520,
+              "value": 55.714285714285694,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "property": "scaleX",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 0.3,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0.6666666666666666,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 90,
+              "value": 1,
+              "easing": "hold"
+            },
+            {
+              "timeMs": 300,
+              "value": 1,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                0.3333333333333333
+              ]
+            },
+            {
+              "timeMs": 560,
+              "value": 0,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "property": "scaleY",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 0.3,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0.6666666666666666,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 90,
+              "value": 1,
+              "easing": "hold"
+            },
+            {
+              "timeMs": 300,
+              "value": 1,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                0.3333333333333333
+              ]
+            },
+            {
+              "timeMs": 560,
+              "value": 0,
+              "easing": "linear"
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "slot": null
+      }
+    },
+    {
+      "id": "lasca-5-face",
+      "type": "shape",
+      "name": "Lasca 5: face clara",
+      "visible": true,
+      "blend": "normal",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 980,
+      "durationMs": 560,
+      "opacity": 1,
+      "locked": false,
+      "parentId": "lasca-5",
+      "animation": [],
+      "properties": {
+        "primitive": "path",
+        "widthPx": 64,
+        "heightPx": 64,
+        "radiusPx": 32,
+        "innerRadiusPx": 16,
+        "sides": 5,
+        "startDeg": 0,
+        "sweepDeg": 180,
+        "lengthPx": 64,
+        "thicknessPx": 8,
+        "endThicknessPx": 8,
+        "cap": "flat",
+        "vertices": [
+          {
+            "x": -25,
+            "y": 0
+          },
+          {
+            "x": -3.5,
+            "y": -12.5
+          },
+          {
+            "x": 30,
+            "y": 1.5
+          }
+        ],
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "fill": "linear",
+        "fillColor": "#5aa9ff",
+        "fillGradient": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#1d2c4d",
+              "opacity": 1
+            },
+            {
+              "t": 0.6,
+              "color": "#6e93c4",
+              "opacity": 1
+            },
+            {
+              "t": 1,
+              "color": "#ffffff",
+              "opacity": 1
+            }
+          ]
+        },
+        "fillAngleDeg": 20,
+        "fillCentreX": 0.5,
+        "fillCentreY": 0.5,
+        "fillRadius": 1,
+        "fillOpacity": 1,
+        "strokeEnabled": false,
+        "strokeColor": "#ffffff",
+        "strokeWidthPx": 2,
+        "strokeOpacity": 1
+      }
+    },
+    {
+      "id": "lasca-5-sombra",
+      "type": "shape",
+      "name": "Lasca 5: face escura",
+      "visible": true,
+      "blend": "normal",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 980,
+      "durationMs": 560,
+      "opacity": 1,
+      "locked": false,
+      "parentId": "lasca-5",
+      "animation": [],
+      "properties": {
+        "primitive": "path",
+        "widthPx": 64,
+        "heightPx": 64,
+        "radiusPx": 32,
+        "innerRadiusPx": 16,
+        "sides": 5,
+        "startDeg": 0,
+        "sweepDeg": 180,
+        "lengthPx": 64,
+        "thicknessPx": 8,
+        "endThicknessPx": 8,
+        "cap": "flat",
+        "vertices": [
+          {
+            "x": -25,
+            "y": 0
+          },
+          {
+            "x": 30,
+            "y": 1.5
+          },
+          {
+            "x": 0,
+            "y": 11.5
+          }
+        ],
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "fill": "solid",
+        "fillColor": "#1d2c4d",
+        "fillGradient": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#ffffff",
+              "opacity": 1
+            },
+            {
+              "t": 1,
+              "color": "#5aa9ff",
+              "opacity": 0
+            }
+          ]
+        },
+        "fillAngleDeg": 0,
+        "fillCentreX": 0.5,
+        "fillCentreY": 0.5,
+        "fillRadius": 1,
+        "fillOpacity": 1,
+        "strokeEnabled": false,
+        "strokeColor": "#ffffff",
+        "strokeWidthPx": 2,
+        "strokeOpacity": 1
+      }
+    },
+    {
+      "id": "lasca-6",
+      "type": "group",
+      "name": "Lasca 6",
+      "visible": true,
+      "blend": "normal",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 186.14285714285717,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 980,
+      "durationMs": 1000,
+      "opacity": 1,
+      "locked": false,
+      "parentId": "impacto",
+      "animation": [
+        {
+          "property": "x",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": -9.942581806344139,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                1,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 520,
+              "value": -91.86945589061985,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "property": "y",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": -1.070078045824013,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                1,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 520,
+              "value": -9.88752114341388,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "property": "rotationDeg",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 186.14285714285717,
+              "easing": "linear"
+            },
+            {
+              "timeMs": 520,
+              "value": 266.14285714285717,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "property": "scaleX",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 0.3,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0.6666666666666666,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 90,
+              "value": 1,
+              "easing": "hold"
+            },
+            {
+              "timeMs": 300,
+              "value": 1,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                0.3333333333333333
+              ]
+            },
+            {
+              "timeMs": 560,
+              "value": 0,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "property": "scaleY",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 0.3,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0.6666666666666666,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 90,
+              "value": 1,
+              "easing": "hold"
+            },
+            {
+              "timeMs": 300,
+              "value": 1,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                0.3333333333333333
+              ]
+            },
+            {
+              "timeMs": 560,
+              "value": 0,
+              "easing": "linear"
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "slot": null
+      }
+    },
+    {
+      "id": "lasca-6-face",
+      "type": "shape",
+      "name": "Lasca 6: face clara",
+      "visible": true,
+      "blend": "normal",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 980,
+      "durationMs": 560,
+      "opacity": 1,
+      "locked": false,
+      "parentId": "lasca-6",
+      "animation": [],
+      "properties": {
+        "primitive": "path",
+        "widthPx": 64,
+        "heightPx": 64,
+        "radiusPx": 32,
+        "innerRadiusPx": 16,
+        "sides": 5,
+        "startDeg": 0,
+        "sweepDeg": 180,
+        "lengthPx": 64,
+        "thicknessPx": 8,
+        "endThicknessPx": 8,
+        "cap": "flat",
+        "vertices": [
+          {
+            "x": -32,
+            "y": 0
+          },
+          {
+            "x": -5,
+            "y": -16
+          },
+          {
+            "x": 38.5,
+            "y": 1.5
+          }
+        ],
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "fill": "linear",
+        "fillColor": "#5aa9ff",
+        "fillGradient": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#1d2c4d",
+              "opacity": 1
+            },
+            {
+              "t": 0.6,
+              "color": "#6e93c4",
+              "opacity": 1
+            },
+            {
+              "t": 1,
+              "color": "#ffffff",
+              "opacity": 1
+            }
+          ]
+        },
+        "fillAngleDeg": 20,
+        "fillCentreX": 0.5,
+        "fillCentreY": 0.5,
+        "fillRadius": 1,
+        "fillOpacity": 1,
+        "strokeEnabled": false,
+        "strokeColor": "#ffffff",
+        "strokeWidthPx": 2,
+        "strokeOpacity": 1
+      }
+    },
+    {
+      "id": "lasca-6-sombra",
+      "type": "shape",
+      "name": "Lasca 6: face escura",
+      "visible": true,
+      "blend": "normal",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 980,
+      "durationMs": 560,
+      "opacity": 1,
+      "locked": false,
+      "parentId": "lasca-6",
+      "animation": [],
+      "properties": {
+        "primitive": "path",
+        "widthPx": 64,
+        "heightPx": 64,
+        "radiusPx": 32,
+        "innerRadiusPx": 16,
+        "sides": 5,
+        "startDeg": 0,
+        "sweepDeg": 180,
+        "lengthPx": 64,
+        "thicknessPx": 8,
+        "endThicknessPx": 8,
+        "cap": "flat",
+        "vertices": [
+          {
+            "x": -32,
+            "y": 0
+          },
+          {
+            "x": 38.5,
+            "y": 1.5
+          },
+          {
+            "x": 0,
+            "y": 14.5
+          }
+        ],
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "fill": "solid",
+        "fillColor": "#1d2c4d",
+        "fillGradient": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#ffffff",
+              "opacity": 1
+            },
+            {
+              "t": 1,
+              "color": "#5aa9ff",
+              "opacity": 0
+            }
+          ]
+        },
+        "fillAngleDeg": 0,
+        "fillCentreX": 0.5,
+        "fillCentreY": 0.5,
+        "fillRadius": 1,
+        "fillOpacity": 1,
+        "strokeEnabled": false,
+        "strokeColor": "#ffffff",
+        "strokeWidthPx": 2,
+        "strokeOpacity": 1
+      }
+    },
+    {
+      "id": "lasca-7",
+      "type": "group",
+      "name": "Lasca 7",
+      "visible": true,
+      "blend": "normal",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 218.57142857142856,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 980,
+      "durationMs": 1000,
+      "opacity": 1,
+      "locked": false,
+      "parentId": "impacto",
+      "animation": [
+        {
+          "property": "x",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": -7.818314824680299,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                1,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 520,
+              "value": -50.897229508668744,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "property": "y",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": -6.234898018587334,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                1,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 520,
+              "value": -40.58918610100354,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "property": "rotationDeg",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 218.57142857142856,
+              "easing": "linear"
+            },
+            {
+              "timeMs": 520,
+              "value": 158.57142857142856,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "property": "scaleX",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 0.3,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0.6666666666666666,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 90,
+              "value": 1,
+              "easing": "hold"
+            },
+            {
+              "timeMs": 300,
+              "value": 1,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                0.3333333333333333
+              ]
+            },
+            {
+              "timeMs": 560,
+              "value": 0,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "property": "scaleY",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 0.3,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0.6666666666666666,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 90,
+              "value": 1,
+              "easing": "hold"
+            },
+            {
+              "timeMs": 300,
+              "value": 1,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                0.3333333333333333
+              ]
+            },
+            {
+              "timeMs": 560,
+              "value": 0,
+              "easing": "linear"
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "slot": null
+      }
+    },
+    {
+      "id": "lasca-7-face",
+      "type": "shape",
+      "name": "Lasca 7: face clara",
+      "visible": true,
+      "blend": "normal",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 980,
+      "durationMs": 560,
+      "opacity": 1,
+      "locked": false,
+      "parentId": "lasca-7",
+      "animation": [],
+      "properties": {
+        "primitive": "path",
+        "widthPx": 64,
+        "heightPx": 64,
+        "radiusPx": 32,
+        "innerRadiusPx": 16,
+        "sides": 5,
+        "startDeg": 0,
+        "sweepDeg": 180,
+        "lengthPx": 64,
+        "thicknessPx": 8,
+        "endThicknessPx": 8,
+        "cap": "flat",
+        "vertices": [
+          {
+            "x": -18,
+            "y": 0
+          },
+          {
+            "x": -2.5,
+            "y": -9
+          },
+          {
+            "x": 21.5,
+            "y": 1
+          }
+        ],
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "fill": "linear",
+        "fillColor": "#5aa9ff",
+        "fillGradient": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#1d2c4d",
+              "opacity": 1
+            },
+            {
+              "t": 0.6,
+              "color": "#6e93c4",
+              "opacity": 1
+            },
+            {
+              "t": 1,
+              "color": "#ffffff",
+              "opacity": 1
+            }
+          ]
+        },
+        "fillAngleDeg": 20,
+        "fillCentreX": 0.5,
+        "fillCentreY": 0.5,
+        "fillRadius": 1,
+        "fillOpacity": 1,
+        "strokeEnabled": false,
+        "strokeColor": "#ffffff",
+        "strokeWidthPx": 2,
+        "strokeOpacity": 1
+      }
+    },
+    {
+      "id": "lasca-7-sombra",
+      "type": "shape",
+      "name": "Lasca 7: face escura",
+      "visible": true,
+      "blend": "normal",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 980,
+      "durationMs": 560,
+      "opacity": 1,
+      "locked": false,
+      "parentId": "lasca-7",
+      "animation": [],
+      "properties": {
+        "primitive": "path",
+        "widthPx": 64,
+        "heightPx": 64,
+        "radiusPx": 32,
+        "innerRadiusPx": 16,
+        "sides": 5,
+        "startDeg": 0,
+        "sweepDeg": 180,
+        "lengthPx": 64,
+        "thicknessPx": 8,
+        "endThicknessPx": 8,
+        "cap": "flat",
+        "vertices": [
+          {
+            "x": -18,
+            "y": 0
+          },
+          {
+            "x": 21.5,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 8
+          }
+        ],
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "fill": "solid",
+        "fillColor": "#1d2c4d",
+        "fillGradient": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#ffffff",
+              "opacity": 1
+            },
+            {
+              "t": 1,
+              "color": "#5aa9ff",
+              "opacity": 0
+            }
+          ]
+        },
+        "fillAngleDeg": 0,
+        "fillCentreX": 0.5,
+        "fillCentreY": 0.5,
+        "fillRadius": 1,
+        "fillOpacity": 1,
+        "strokeEnabled": false,
+        "strokeColor": "#ffffff",
+        "strokeWidthPx": 2,
+        "strokeOpacity": 1
+      }
+    },
+    {
+      "id": "halo-impacto",
+      "type": "halo",
+      "name": "Clarão",
+      "visible": true,
+      "blend": "add",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 980,
+      "durationMs": 380,
+      "opacity": 1,
+      "locked": false,
+      "parentId": "impacto",
+      "animation": [],
+      "properties": {
+        "color": "#2f86e8",
+        "opacity": 0.85,
+        "radiusStartPx": 73.5,
+        "radiusEndPx": 110.25,
+        "fadeInMs": 0,
+        "fadeOutMs": 330,
+        "pulseAmount": 0,
+        "pulseHz": 2
+      }
+    },
+    {
+      "id": "cruz",
+      "type": "shape",
+      "name": "Estrela",
+      "visible": true,
+      "blend": "add",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 18,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 980,
+      "durationMs": 220,
+      "opacity": 1,
+      "locked": false,
+      "parentId": "impacto",
+      "animation": [
+        {
+          "property": "radiusPx",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 36.75,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                1,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 70,
+              "value": 105,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                0.3333333333333333
+              ]
+            },
+            {
+              "timeMs": 210,
+              "value": 57.75000000000001,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "property": "opacity",
+          "keys": [
+            {
+              "timeMs": 70,
+              "value": 1,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                0.3333333333333333
+              ]
+            },
+            {
+              "timeMs": 210,
+              "value": 0,
+              "easing": "linear"
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "primitive": "star",
+        "widthPx": 64,
+        "heightPx": 64,
+        "radiusPx": 32,
+        "innerRadiusPx": 13.65,
+        "sides": 4,
+        "startDeg": 0,
+        "sweepDeg": 180,
+        "lengthPx": 64,
+        "thicknessPx": 8,
+        "endThicknessPx": 8,
+        "cap": "flat",
+        "vertices": [
+          {
+            "x": -32,
+            "y": 0
+          },
+          {
+            "x": 8,
+            "y": -16
+          },
+          {
+            "x": 32,
+            "y": 0
+          },
+          {
+            "x": 8,
+            "y": 16
+          }
+        ],
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "fill": "radial",
+        "fillColor": "#5aa9ff",
+        "fillGradient": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#ffffff",
+              "opacity": 1
+            },
+            {
+              "t": 0.4,
+              "color": "#7fe9ff",
+              "opacity": 0.9
+            },
+            {
+              "t": 1,
+              "color": "#2f86e8",
+              "opacity": 0
+            }
+          ]
+        },
+        "fillAngleDeg": 0,
+        "fillCentreX": 0.5,
+        "fillCentreY": 0.5,
+        "fillRadius": 1,
+        "fillOpacity": 1,
+        "strokeEnabled": false,
+        "strokeColor": "#ffffff",
+        "strokeWidthPx": 2,
+        "strokeOpacity": 1
+      }
+    },
+    {
+      "id": "anel",
+      "type": "shape",
+      "name": "Anel",
+      "visible": true,
+      "blend": "add",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 980,
+      "durationMs": 420,
+      "opacity": 1,
+      "locked": false,
+      "parentId": "impacto",
+      "animation": [
+        {
+          "property": "radiusPx",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 10,
+              "easing": "bezier",
+              "curve": [
+                0,
+                0.3333333333333333,
+                0.3333333333333333,
+                0.6666666666666666
+              ]
+            },
+            {
+              "timeMs": 410,
+              "value": 120.74999999999999,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "property": "strokeWidthPx",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 12,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0.6666666666666666,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 410,
+              "value": 1,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "property": "strokeOpacity",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 1,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0.6666666666666666,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 410,
+              "value": 0,
+              "easing": "linear"
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "primitive": "circle",
+        "widthPx": 64,
+        "heightPx": 64,
+        "radiusPx": 32,
+        "innerRadiusPx": 16,
+        "sides": 5,
+        "startDeg": 0,
+        "sweepDeg": 180,
+        "lengthPx": 64,
+        "thicknessPx": 8,
+        "endThicknessPx": 8,
+        "cap": "flat",
+        "vertices": [
+          {
+            "x": -32,
+            "y": 0
+          },
+          {
+            "x": 8,
+            "y": -16
+          },
+          {
+            "x": 32,
+            "y": 0
+          },
+          {
+            "x": 8,
+            "y": 16
+          }
+        ],
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "fill": "none",
+        "fillColor": "#5aa9ff",
+        "fillGradient": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#ffffff",
+              "opacity": 1
+            },
+            {
+              "t": 1,
+              "color": "#5aa9ff",
+              "opacity": 0
+            }
+          ]
+        },
+        "fillAngleDeg": 0,
+        "fillCentreX": 0.5,
+        "fillCentreY": 0.5,
+        "fillRadius": 1,
+        "fillOpacity": 1,
+        "strokeEnabled": true,
+        "strokeColor": "#7fe9ff",
+        "strokeWidthPx": 2,
+        "strokeOpacity": 1
+      }
+    },
+    {
+      "id": "filamentos",
+      "type": "emitter",
+      "name": "Filamentos",
+      "visible": true,
+      "blend": "add",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 980,
+      "durationMs": 20,
+      "opacity": 1,
+      "locked": false,
+      "parentId": "impacto",
+      "animation": [],
+      "properties": {
+        "shape": "glow",
+        "assetId": null,
+        "frameMode": "life",
+        "framesPerSecond": 12,
+        "emissionMode": "burst",
+        "ratePerSecond": 60,
+        "burstCount": 10,
+        "maxParticles": 10,
+        "spawnRadiusPx": 8,
+        "lifeMs": 420,
+        "lifeVariation": 0.35,
+        "speedPxPerS": 273,
+        "speedVariation": 0.4,
+        "directionDeg": 0,
+        "spreadDeg": 360,
+        "accelXPxPerS2": 0,
+        "accelYPxPerS2": 0,
+        "orientation": "fixed",
+        "rotationDeg": 0,
+        "rotationVariationDeg": 0,
+        "spinDegPerS": 0,
+        "spinVariation": 0,
+        "sizeOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "value": 16
+            },
+            {
+              "t": 1,
+              "value": 4
+            }
+          ]
+        },
+        "sizeVariation": 0.2,
+        "colorOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#f2fdff"
+            },
+            {
+              "t": 1,
+              "color": "#7fe9ff"
+            }
+          ]
+        },
+        "opacityOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "value": 1
+            },
+            {
+              "t": 0.6,
+              "value": 0.8
+            },
+            {
+              "t": 1,
+              "value": 0
+            }
+          ]
+        },
+        "trailEnabled": true,
+        "trailMs": 170,
+        "trailLengthPx": 90,
+        "trailOpacity": 0.9,
+        "trailWidth": 0.6,
+        "trailTaper": 0.8,
+        "trailFade": 1,
+        "trailMaterial": "own",
+        "trailBlend": "add",
+        "trailColorAlong": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#f2fdff"
+            },
+            {
+              "t": 1,
+              "color": "#2f86e8"
+            }
+          ]
+        },
+        "trailOpacityAlong": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "value": 1
+            },
+            {
+              "t": 1,
+              "value": 0
+            }
+          ]
+        },
+        "trailWidthAlong": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "value": 1
+            },
+            {
+              "t": 1,
+              "value": 0.2
+            }
+          ]
+        },
+        "trailOpacityOverLife": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "value": 1
+            },
+            {
+              "t": 1,
+              "value": 0
+            }
+          ]
+        },
+        "trailWidthMode": "fixed",
+        "trailWidthPx": 4,
+        "trailCap": "round",
+        "trailOrder": "behind",
+        "trailStrands": [
+          {
+            "width": 3.5,
+            "opacity": 0.25,
+            "color": "#7fb8ff",
+            "profile": "soft"
+          },
+          {
+            "width": 0.7,
+            "opacity": 1,
+            "color": "#ffffff",
+            "profile": "solid"
+          }
+        ]
+      }
+    },
+    {
+      "id": "miolo",
+      "type": "shape",
+      "name": "Miolo",
+      "visible": true,
+      "blend": "normal",
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "startMs": 980,
+      "durationMs": 130,
+      "opacity": 1,
+      "locked": false,
+      "parentId": "impacto",
+      "animation": [
+        {
+          "property": "radiusPx",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 31.5,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                0,
+                0.6666666666666666,
+                0.3333333333333333
+              ]
+            },
+            {
+              "timeMs": 130,
+              "value": 0,
+              "easing": "linear"
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "primitive": "circle",
+        "widthPx": 64,
+        "heightPx": 64,
+        "radiusPx": 32,
+        "innerRadiusPx": 16,
+        "sides": 5,
+        "startDeg": 0,
+        "sweepDeg": 180,
+        "lengthPx": 64,
+        "thicknessPx": 8,
+        "endThicknessPx": 8,
+        "cap": "flat",
+        "vertices": [
+          {
+            "x": -32,
+            "y": 0
+          },
+          {
+            "x": 8,
+            "y": -16
+          },
+          {
+            "x": 32,
+            "y": 0
+          },
+          {
+            "x": 8,
+            "y": 16
+          }
+        ],
+        "anchorX": 0.5,
+        "anchorY": 0.5,
+        "fill": "radial",
+        "fillColor": "#5aa9ff",
+        "fillGradient": {
+          "interpolation": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "color": "#ffffff",
+              "opacity": 1
+            },
+            {
+              "t": 0.75,
+              "color": "#ffffff",
+              "opacity": 1
+            },
+            {
+              "t": 1,
+              "color": "#ffffff",
+              "opacity": 0
+            }
+          ]
+        },
+        "fillAngleDeg": 0,
+        "fillCentreX": 0.5,
+        "fillCentreY": 0.5,
+        "fillRadius": 1,
+        "fillOpacity": 1,
+        "strokeEnabled": false,
+        "strokeColor": "#ffffff",
+        "strokeWidthPx": 2,
+        "strokeOpacity": 1
+      }
+    }
+  ]
+}
