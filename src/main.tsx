@@ -20,13 +20,15 @@ const playback = new PlaybackController(initial, {
   cancel: (handle) => cancelAnimationFrame(handle),
 });
 
-let { shown: played, loadCount: loaded } = store.getState();
+let { shown: played, companion: accompanied, loadCount: loaded } = store.getState();
 store.subscribe(() => {
-  const { shown, loadCount } = store.getState();
+  const { shown, companion, loadCount } = store.getState();
   if (loadCount !== loaded) playback.load(shown, !reducedMotion);
   // Edits and the A/B switch keep the playhead where it is.
   else if (shown !== played) playback.edit(shown);
+  if (companion !== accompanied) playback.setCompanion(companion);
   played = shown;
+  accompanied = companion;
   loaded = loadCount;
 });
 

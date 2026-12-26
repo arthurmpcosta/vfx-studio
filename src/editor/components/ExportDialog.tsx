@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Simulation } from '../../core/simulation/simulation';
 import type { HexColor } from '../../model/fields';
+import type { RecipeVersion } from '../../interop/recipe';
 import { usedAssets, type Project } from '../../model/project';
 import { blendingOf } from '../../export/metadata';
 import {
+  contractVersion,
   EXPORT_KINDS,
   EXPORT_LIMITS,
   ExportError,
@@ -15,15 +17,19 @@ import {
   type RasterPlan,
 } from '../../export/plan';
 import { straightPixels, type PixelImage } from '../../export/png';
+import { publicationV1Blockers } from '../../export/publication';
+import { recipeLayers, recipeV1Blockers } from '../../export/recipe';
 import { exportPublication, exportRaster, exportRecipe, frameFormat, type ExportProgress } from '../../export/runExport';
 import { fileSlug } from '../../persistence/projectJson';
 import { saveFile, type OutputFile } from '../../persistence/projectFiles';
 import type { DecodedImages } from '../../renderer/assetTextures';
-import { FrameRenderer } from '../../renderer/frameRenderer';
+import type { FrameRenderer } from '../../renderer/frameRenderer';
 import type { PreviewBackground } from '../../renderer/previewRenderer';
+import { forget, recall, remember } from '../publicationMemory';
 import { t } from '../strings';
 import { CheckField, ColorField, NumberField, SelectField, TextField, type GestureHandlers, type NumberSpec } from './fields';
 import { PublicationFields } from './PublicationFields';
+import { useFrameRenderer } from './useFrameRenderer';
 
 /** Nothing here enters the history. */
 const NO_GESTURE: GestureHandlers = { begin: () => {}, end: () => {} };
@@ -36,6 +42,7 @@ const LARGE_EXPORT_BYTES = 2 ** 30;
 export function defaultSettings(project: Project): ExportSettings {
   return {
     kind: 'image',
+    contract: 'auto',
     scale: 1,
     smoothing: false,
     background: null,
@@ -68,32 +75,6 @@ function plan(project: Project, settings: ExportSettings, step: number): RasterP
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
 const integer = (min: number, max: number): NumberSpec => ({ kind: 'number', min, max, integer: true });
 
-/** Renderer that lives as long as the dialog; `null` while starting. */
-function useFrameRenderer(images: DecodedImages): FrameRenderer | 'unavailable' | null {
-  const [renderer, setRenderer] = useState<FrameRenderer | 'unavailable' | null>(null);
-  useEffect(() => {
-    let closed = false;
-    let created: FrameRenderer | null = null;
-    FrameRenderer.create(images).then(
-      (ready) => {
-        if (closed) return ready.destroy();
-        created = ready;
-        setRenderer(ready);
-      },
-      (error: unknown) => {
-        console.error('Falha ao iniciar o WebGL da exportação', error);
-        if (!closed) setRenderer('unavailable');
-      },
-    );
-    return () => {
-      closed = true;
-      setRenderer(null);
-      created?.destroy();
-    };
-  }, [images]);
-  return renderer;
-}
-
 export function ExportDialog(props: {
   project: Project;
   images: DecodedImages;
@@ -121,7 +102,16 @@ export function ExportDialog(props: {
   /** Kinds that describe the effect instead of drawing it. */
   const isData = settings.kind === 'recipe' || isPublication;
   const { identity, issues: identityIssues } = readIdentity(settings.publication);
-  const nothingToPublish = isPublication && !project.layers.some((layer) => layer.visible);
+  const drawn = useMemo(() => recipeLayers(project), [project]);
+  const nothingToPublish = isPublication && drawn.length === 0;
+  /** What version 1 of the contract cannot carry. */
+  const blockers = useMemo(
+    () => (isPublication ? publicationV1Blockers(project) : isData ? recipeV1Blockers(project) : []),
+    [project, isPublication, isData],
+  );
+  const version = contractVersion(settings.contract, blockers);
+  const refusedVersion = isData && version === 1 && blockers.length > 0;
+  const [remembered, setRemembered] = useState(() => recall(localStorage, project.projectId));
   const planned = useMemo(
     () => plan(project, isData ? { ...defaultSettings(project), kind: 'image' } : settings, currentStep),
     [project, settings, isData, currentStep],
@@ -176,6 +166,10 @@ export function ExportDialog(props: {
     try {
       const outcome = await saveFile(file);
       if (outcome === 'cancelled') return;
+      if (isPublication) {
+        remember(localStorage, project.projectId, identity, new Date().toISOString());
+        setRemembered(recall(localStorage, project.projectId));
+      }
       setResult(null);
       setMessage({ tone: 'info', text: outcome === 'written' ? t.export.written(file.name) : t.downloaded(file.name) });
     } catch (error) {
@@ -193,9 +187,9 @@ export function ExportDialog(props: {
     let file: OutputFile;
     try {
       file = isPublication
-        ? await exportPublication(project, identity)
+        ? await exportPublication(project, identity, version)
         : isData
-          ? await exportRecipe(project, settings.prefix)
+          ? await exportRecipe(project, settings.prefix, version)
           : await exportRaster(raster!, renderer as FrameRenderer, { signal: abort.signal, onProgress: setProgress });
       abort.signal.throwIfAborted();
     } catch (error) {
@@ -368,8 +362,36 @@ export function ExportDialog(props: {
               )}
             </>
           )}
+          {isData && (
+            <>
+              <SelectField
+                text={{ label: t.export.contract.label }}
+                value={String(settings.contract)}
+                options={['auto', '1', '2']}
+                labels={{ ...t.export.contract.options, auto: t.export.contract.automatic(blockers.length === 0 ? 1 : 2) }}
+                onApply={(value) => set({ contract: value === 'auto' ? value : (Number(value) as RecipeVersion) })}
+              />
+              <p className="hint">{t.export.contract.hints[version]}</p>
+            </>
+          )}
           {isPublication ? (
-            <PublicationFields value={settings.publication} onChange={(publication) => void set({ publication })} />
+            <>
+              <PublicationFields value={settings.publication} onChange={(publication) => void set({ publication })} />
+              {remembered && (
+                <div className="remembered">
+                  <p className="hint">{t.export.publication.remembered(remembered.effectId, remembered.consumer, remembered.revision)}</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      forget(localStorage, project.projectId);
+                      setRemembered(null);
+                    }}
+                  >
+                    {t.export.publication.forget}
+                  </button>
+                </div>
+              )}
+            </>
           ) : (
             <details className="field-group">
               <summary>{t.advanced}</summary>
@@ -467,7 +489,7 @@ export function ExportDialog(props: {
         ) : (
           <p>
             {isData
-              ? t.export.recipeSummary(project.layers.filter((layer) => layer.visible).length, usedAssets(project).length)
+              ? t.export.recipeSummary(version, drawn.filter((layer) => layer.type !== 'group').length, usedAssets(project).length)
               : t.export.summary(planned)}
           </p>
         )}
@@ -475,6 +497,17 @@ export function ExportDialog(props: {
           <p className="field-error" role="alert">
             {t.export.impossible(t.export.publication.nothingVisible)}
           </p>
+        )}
+        {refusedVersion && (
+          <div className="field-error" role="alert">
+            <p>{t.export.contract.refused}</p>
+            <ul>
+              {blockers.slice(0, 6).map((reason) => (
+                <li key={reason}>{reason}</li>
+              ))}
+              {blockers.length > 6 && <li>{t.moreIssues(blockers.length - 6)}</li>}
+            </ul>
+          </div>
         )}
         {isPublication && identityIssues.length > 0 && <p className="hint">{t.export.publication.incomplete}</p>}
         {warnings.map((warning) => (
@@ -507,7 +540,7 @@ export function ExportDialog(props: {
           <button
             type="button"
             className="primary"
-            disabled={busy || !raster || (isPublication && identityIssues.length > 0) || nothingToPublish || unavailable || (!isData && !renderer)}
+            disabled={busy || !raster || (isPublication && identityIssues.length > 0) || nothingToPublish || refusedVersion || unavailable || (!isData && !renderer)}
             onClick={() => void run()}
           >
             {t.export.run}

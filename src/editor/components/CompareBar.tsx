@@ -10,7 +10,7 @@ export function CompareBar(props: {
   onOpenReference: () => void;
 }) {
   const { state, store } = props;
-  const { reference, comparing } = state;
+  const { reference, comparing, sideBySide } = state;
   return (
     <div className="group compare" role="group" aria-label={t.compare}>
       {!reference && (
@@ -25,7 +25,7 @@ export function CompareBar(props: {
       )}
       {reference && (
         <>
-          <button type="button" aria-pressed={!comparing} onClick={() => store.compare(false)}>
+          <button type="button" aria-pressed={!comparing && !sideBySide} onClick={() => store.compare(false)}>
             {t.showCurrent}
           </button>
           <button
@@ -35,6 +35,9 @@ export function CompareBar(props: {
             onClick={() => store.compare(true)}
           >
             {t.showReference}
+          </button>
+          <button type="button" aria-pressed={sideBySide} onClick={() => store.compareSideBySide()}>
+            {t.sideBySide}
           </button>
           <CheckField
             label={t.matchSeed}

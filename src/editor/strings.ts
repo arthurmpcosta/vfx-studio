@@ -1,11 +1,16 @@
-import type { CurveInterpolation } from '../model/fields';
+import type { CurveInterpolation, TrailStrand } from '../model/fields';
 import type {
+  AnimatedField,
   AssetFilter,
   BlendMode,
+  Easing,
   EmitterProperties,
+  GroupProperties,
   HaloProperties,
   Layer,
   ParticleVisual,
+  Primitive,
+  ShapeProperties,
   SpriteProperties,
 } from '../model/project';
 import type { ExportKind, FrameOrder, PublicationDraft, RasterPlan } from '../export/plan';
@@ -37,12 +42,44 @@ export const t = {
   libraryFailed: 'Não foi possível carregar a biblioteca. Recarregue a página e tente de novo.',
   layers: 'Camadas',
   layersHint: 'A camada do topo da lista é desenhada por cima.',
-  layerTypes: { emitter: 'Emissor', halo: 'Halo', sprite: 'Sprite' } satisfies Record<Layer['type'], string>,
+  layerTypes: { emitter: 'Emissor', halo: 'Halo', sprite: 'Sprite', shape: 'Forma', group: 'Grupo' } satisfies Record<
+    Layer['type'],
+    string
+  >,
+  primitives: {
+    rectangle: 'Retângulo',
+    ellipse: 'Elipse',
+    circle: 'Círculo',
+    polygon: 'Polígono',
+    star: 'Estrela',
+    ring: 'Anel',
+    arc: 'Arco',
+    segment: 'Segmento',
+    path: 'Forma livre',
+  } satisfies Record<Primitive, string>,
   addLayer: 'Adicionar camada',
   addEmitter: '+ Emissor',
   addHalo: '+ Halo',
   addSprite: '+ Sprite…',
   addSpriteHint: 'Importar um PNG em uma nova camada',
+  addShape: '+ Forma',
+  addShapeHint: 'Adicionar uma forma geométrica. O tipo dela é a primeira opção do inspector.',
+  group: 'Agrupar',
+  groupButtonHint: 'Pôr as camadas selecionadas em um grupo. Ctrl+clique seleciona várias.',
+  ungroup: 'Desagrupar',
+  ungroupHint: 'Remover o grupo e manter as camadas, sem a transformação, a opacidade e os keyframes dele',
+  moveTo: 'Mover para',
+  moveToChoose: 'Escolher…',
+  selectedCount: (count: number) => `${count} camadas selecionadas`,
+  outsideGroups: 'Fora de grupos',
+  expandGroup: (name: string) => `Abrir o grupo ${name}`,
+  collapseGroup: (name: string) => `Recolher o grupo ${name}`,
+  lockLayer: (name: string) => `Bloquear ${name}`,
+  unlockLayer: (name: string) => `Desbloquear ${name}`,
+  locked: 'bloqueada',
+  lockedHint: 'Esta camada está bloqueada. Desbloqueie-a no painel de camadas para editar.',
+  lockedByGroup: (name: string) => `Bloqueada pelo grupo “${name}”.`,
+  slot: (name: string) => `ponto “${name}”`,
   duplicateLayer: 'Duplicar',
   removeLayer: 'Remover',
   layerUp: 'Mover para cima',
@@ -73,6 +110,10 @@ export const t = {
   zoomIn: 'Aumentar zoom',
   zoomOut: 'Diminuir zoom',
   zoomFit: 'Ajustar',
+  zoomActual: '100%',
+  zoomActualHint: 'Um pixel do efeito em cada pixel da tela',
+  previewArea: 'Área do preview: arraste ou use as setas para deslocar; a roda do mouse muda o zoom',
+  bothBackgrounds: 'Escuro e claro',
   background: 'Fundo',
   backgrounds: { checker: 'Xadrez', dark: 'Escuro', light: 'Claro' } satisfies Record<PreviewBackground, string>,
   smoothing: 'Suavizar',
@@ -80,18 +121,65 @@ export const t = {
   inspector: 'Inspector',
   basic: 'Básico',
   advanced: 'Avançado',
+  animation: 'Animação',
   project: 'Projeto',
   groups: {
     life: 'Ao longo da vida da partícula',
     motion: 'Movimento e emissão',
     look: 'Rotação e frames',
     trail: 'Rastro',
-    anim: 'Animação e âncora',
+    trailMaterial: 'Material do rastro',
+    anim: 'Frames e âncora',
+    outline: 'Contorno',
+    paint: 'Preenchimento',
+    place: 'Posição sobre a âncora',
     fades: 'Entrada, saída e pulso',
     transform: 'Transformação da camada',
     time: 'Tempo da camada',
   },
   lifeHint: 'Do nascimento (0%) à morte (100%) de cada partícula. O tempo da composição fica na timeline.',
+  trailMaterialHint:
+    'As curvas vão da cabeça (0%), junto à partícula, até a cauda (100%). Só a opacidade ao longo da vida acompanha o tempo da partícula.',
+  strand: (index: number) => `Faixa ${index}`,
+  strandsHint: 'As faixas dividem a mesma trajetória e são desenhadas da primeira para a última. Nenhuma cria partículas.',
+  strandFields: {
+    width: { label: 'Largura', unit: '×' },
+    opacity: { label: 'Opacidade', unit: '0–1' },
+    color: { label: 'Cor' },
+    profile: { label: 'Borda' },
+  } satisfies Record<keyof TrailStrand, FieldText>,
+  addStrand: 'Adicionar faixa',
+  removeStrand: (index: number) => `Remover faixa ${index}`,
+  strandForward: (index: number) => `Desenhar a faixa ${index} mais à frente`,
+  vertexList: 'Coordenadas dos vértices',
+  verticesHint: 'Arraste os vértices. Clique em um ponto menor, no meio de um lado, para criar outro.',
+  vertexX: (index: number) => `X do vértice ${index}`,
+  vertexY: (index: number) => `Y do vértice ${index}`,
+  removeVertex: (index: number) => `Remover vértice ${index}`,
+  vertexCount: (count: number, max: number) => `${count} de ${max} vértices`,
+  pointOpacity: (index: number) => `Opacidade do ponto ${index}`,
+  slotHint:
+    'Nome curto para o programa que vai tocar o efeito saber onde pôr este grupo, como “corpo” ou “luz”. O Studio só guarda o nome. Vazio: sem ponto.',
+  groupHint: 'O grupo move, gira, escala e esmaece as camadas dele em conjunto. Cada camada mantém a própria mistura.',
+  animate: 'Propriedade',
+  animateAdd: 'Animar',
+  animateHint:
+    'O tempo conta do início da camada, então mover a camada move os keyframes. Antes do primeiro e depois do último vale o valor deles.',
+  nothingAnimated: 'Nenhuma propriedade desta camada tem keyframes.',
+  animatedBy: (count: number) => `${plural(count, 'keyframe', 'keyframes')} na aba Animação`,
+  keyAtCursor: 'Keyframe no cursor',
+  keyAtCursorOf: (label: string) => `Adicionar keyframe de ${label} no cursor`,
+  removeTrack: 'Remover animação',
+  keyTime: (index: number) => `Tempo do keyframe ${index}`,
+  keyValue: (index: number) => `Valor do keyframe ${index}`,
+  keyEasing: (index: number) => `Curva depois do keyframe ${index}`,
+  removeKey: (index: number) => `Remover keyframe ${index}`,
+  goToKey: (index: number) => `Ir para o keyframe ${index}`,
+  keyMark: (label: string, time: string, value: string) =>
+    `${label}: keyframe em ${time} s, valor ${value}. Setas movem; Delete remove; Enter leva o cursor até ele.`,
+  easingPoint: ['X inicial', 'Y inicial', 'X final', 'Y final'],
+  easingShape: (label: string) => `Forma da curva: ${label}`,
+  tooManyKeys: (max: number) => `Cada propriedade aceita até ${max} keyframes.`,
   interpolation: 'Interpolação',
   addPoint: 'Adicionar ponto',
   addColor: 'Adicionar cor',
@@ -123,8 +211,28 @@ export const t = {
   stepTen: 'Avançar 10 passos',
   stepBack: 'Voltar 1 passo',
   stepBackTen: 'Voltar 10 passos',
+  rate: 'Velocidade do preview',
+  frameRate: 'Quadros por segundo para avançar',
+  nextFrame: (fps: number) => `Próximo quadro a ${fps} fps`,
+  previousFrame: (fps: number) => `Quadro anterior a ${fps} fps`,
+  exactTime: 'Tempo exato',
+  frames: {
+    open: 'Quadros…',
+    openHint: 'Ver instantes representativos lado a lado',
+    title: 'Quadros representativos',
+    count: 'Quantidade',
+    start: 'Do instante',
+    end: 'Ao instante',
+    hint: 'Clique em um quadro para levar o preview até ele. O tempo é o que o cursor mostra.',
+    row: (effect: string, background: string) => `${effect} · fundo ${background.toLowerCase()}`,
+    cell: (time: string) => `Ir para ${time} s`,
+    drawing: (done: number, total: number) => `Desenhando ${done} de ${total}…`,
+    invalidRange: 'O fim do intervalo deve vir depois do início.',
+  },
   timeline: 'Timeline',
   playhead: 'Cursor da timeline',
+  groupBar: (name: string, start: string, end: string) =>
+    `${name}: grupo de ${start} s a ${end} s. Setas movem todas as camadas dele.`,
   timeOf: (time: string) => `${time} segundos`,
   layerBar: (name: string, start: string, duration: string) =>
     `${name}: início em ${start} s, duração de ${duration} s. Setas movem; Shift e setas mudam a duração.`,
@@ -135,6 +243,7 @@ export const t = {
   openReference: 'Abrir B…',
   showCurrent: 'A · atual',
   showReference: 'B · referência',
+  sideBySide: 'Lado a lado',
   matchSeed: 'Mesma seed',
   clearReference: 'Remover referência B',
   pinned: 'Estado atual fixado como B nesta sessão. Edite e alterne com os botões A e B ou a tecla B.',
@@ -147,8 +256,8 @@ export const t = {
   dismiss: 'Fechar aviso',
   saved: (name: string) => `Projeto salvo como ${name}.`,
   downloaded: (name: string) => `Download de ${name} iniciado. Confira a pasta de downloads.`,
-  migrated: (name: string) =>
-    `${name} é da V0.1A e foi convertido para o formato atual. O arquivo original só muda se você salvar por cima.`,
+  migrated: (name: string, version: number) =>
+    `${name} é ${version === 1 ? 'da V0.1A' : 'de uma versão anterior do Studio'} e foi convertido para o formato atual, que as versões anteriores não abrem. O arquivo original só muda se você salvar por cima.`,
   saveFailed: 'Não foi possível gravar o arquivo. O projeto continua aberto e não salvo.',
   readFailed: 'Não foi possível ler o arquivo. O projeto aberto não foi alterado.',
   rejected: (name: string) => `${name} não foi aberto. O projeto atual não foi alterado.`,
@@ -207,7 +316,20 @@ export const t = {
       publication:
         'Receita, imagens e uma cópia editável do projeto, com revisão e verificação de integridade, em um ZIP. Serve a programas que já sabem reproduzir efeitos do VFX Studio. Não instala nada neles nem substitui Salvar.',
     } satisfies Record<ExportKind, string>,
+    contract: {
+      label: 'Versão do contrato',
+      automatic: (version: number) => `Automática (${version})`,
+      options: { '1': 'Versão 1', '2': 'Versão 2' },
+      hints: {
+        1: 'Versão 1: aceita também por programas feitos para a V0.2A do Studio.',
+        2: 'Versão 2: tem formas, grupos, keyframes e material de rastro. O programa que vai usar precisa conhecer essa versão.',
+      },
+      refused: 'A versão 1 não representa este efeito por completo. Escolha a versão 2 ou mude o que está na lista:',
+    },
     publication: {
+      remembered: (effectId: string, consumer: string, revision: number) =>
+        `Última publicação deste projeto neste navegador: ${effectId}, revisão ${revision}, para ${consumer}. A sugestão parte dela; quem decide a revisão ativa é o programa que vai usar.`,
+      forget: 'Esquecer',
       fields: {
         effectId: 'Identificador do efeito',
         consumer: 'Programa que vai usar',
@@ -261,8 +383,8 @@ export const t = {
       parts.push(`${megabytes(totalBytes)} sem compressão`, `${megabytes(peakBytes)} de memória para gerar`);
       return parts.join(' · ');
     },
-    recipeSummary: (layers: number, images: number) =>
-      `${plural(layers, 'camada visível', 'camadas visíveis')} · ${plural(images, 'imagem', 'imagens')}`,
+    recipeSummary: (version: number, layers: number, images: number) =>
+      `Contrato v${version} · ${plural(layers, 'camada visível', 'camadas visíveis')} · ${plural(images, 'imagem', 'imagens')}`,
     impossible: (reason: string) => `Não é possível exportar assim: ${reason}.`,
     split: (sheets: number) => `Os quadros não cabem em uma só folha: serão ${sheets} arquivos PNG do mesmo tamanho.`,
     unevenPixels: 'Com pixels nítidos, só escalas inteiras deixam todos os pixels do mesmo tamanho.',
@@ -287,6 +409,24 @@ export const t = {
     saveFile: (bytes: number) => `Salvar arquivo… (${bytes < 100_000 ? `${Math.ceil(bytes / 1024)} KB` : megabytes(bytes)})`,
   },
 } as const;
+
+/** Names of options whose meaning depends on the field. */
+export const FIELD_OPTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  primitive: t.primitives,
+  fill: { none: 'Sem preenchimento', solid: 'Cor sólida', linear: 'Gradiente linear', radial: 'Gradiente radial' },
+  cap: { flat: 'Retas', round: 'Redondas' },
+  trailCap: { flat: 'Retas', round: 'Redondas' },
+  trailMaterial: { particle: 'Igual ao da partícula', own: 'Próprio' },
+  trailWidthMode: { relative: 'Relativa à partícula', fixed: 'Fixa, em px' },
+  trailOrder: { behind: 'Atrás das partículas', front: 'À frente das partículas' },
+  profile: { soft: 'Suave', solid: 'Definida' } satisfies Record<TrailStrand['profile'], string>,
+};
+
+export const EASING_LABELS: Readonly<Record<Easing, string>> = {
+  linear: 'Linear',
+  hold: 'Manter até o próximo',
+  bezier: 'Curva',
+};
 
 export const OPTION_LABELS: Readonly<Record<string, string>> = {
   normal: 'Normal',
@@ -339,6 +479,7 @@ export const LAYER_TEXT = {
   scaleY: { label: 'Escala Y', unit: '×' },
   startMs: { label: 'Início', unit: 'ms' },
   durationMs: { label: 'Duração', unit: 'ms' },
+  opacity: { label: 'Opacidade da camada', unit: '0–1' },
 } satisfies Record<string, FieldText>;
 
 export const EMITTER_TEXT: Readonly<Record<keyof EmitterProperties, FieldText>> = {
@@ -375,6 +516,72 @@ export const EMITTER_TEXT: Readonly<Record<keyof EmitterProperties, FieldText>> 
   trailWidth: { label: 'Espessura', unit: '0–2' },
   trailTaper: { label: 'Afinamento', unit: '0–1' },
   trailFade: { label: 'Dissipação', unit: '0–1' },
+  trailMaterial: { label: 'Material' },
+  trailBlend: { label: 'Mistura do rastro' },
+  trailColorAlong: { label: 'Cor do rastro' },
+  trailOpacityAlong: { label: 'Opacidade ao longo do rastro', unit: '0–1' },
+  trailWidthAlong: { label: 'Perfil da largura', unit: '0–1' },
+  trailOpacityOverLife: { label: 'Opacidade ao longo da vida', unit: '0–1' },
+  trailWidthMode: { label: 'Largura' },
+  trailWidthPx: { label: 'Largura do rastro', unit: 'px' },
+  trailCap: { label: 'Pontas' },
+  trailOrder: { label: 'Ordem' },
+  trailStrands: { label: 'Faixas' },
+};
+
+export const SHAPE_TEXT: Readonly<Record<keyof ShapeProperties, FieldText>> = {
+  primitive: { label: 'Tipo de forma' },
+  widthPx: { label: 'Largura', unit: 'px' },
+  heightPx: { label: 'Altura', unit: 'px' },
+  radiusPx: { label: 'Raio', unit: 'px' },
+  innerRadiusPx: { label: 'Raio interno', unit: 'px' },
+  sides: { label: 'Lados ou pontas' },
+  startDeg: { label: 'Ângulo inicial', unit: '°' },
+  sweepDeg: { label: 'Abertura', unit: '°' },
+  lengthPx: { label: 'Comprimento', unit: 'px' },
+  thicknessPx: { label: 'Espessura inicial', unit: 'px' },
+  endThicknessPx: { label: 'Espessura final', unit: 'px' },
+  cap: { label: 'Pontas' },
+  vertices: { label: 'Vértices' },
+  anchorX: { label: 'Âncora X', unit: '0–1' },
+  anchorY: { label: 'Âncora Y', unit: '0–1' },
+  fill: { label: 'Preenchimento' },
+  fillColor: { label: 'Cor' },
+  fillGradient: { label: 'Gradiente' },
+  fillAngleDeg: { label: 'Ângulo do gradiente', unit: '°' },
+  fillCentreX: { label: 'Centro X do gradiente', unit: '0–1' },
+  fillCentreY: { label: 'Centro Y do gradiente', unit: '0–1' },
+  fillRadius: { label: 'Alcance do gradiente', unit: '×' },
+  fillOpacity: { label: 'Opacidade do preenchimento', unit: '0–1' },
+  strokeEnabled: { label: 'Desenhar contorno' },
+  strokeColor: { label: 'Cor do contorno' },
+  strokeWidthPx: { label: 'Largura do contorno', unit: 'px' },
+  strokeOpacity: { label: 'Opacidade do contorno', unit: '0–1' },
+};
+
+export const GROUP_TEXT: Readonly<Record<keyof GroupProperties, FieldText>> = {
+  slot: { label: 'Ponto de composição' },
+};
+
+export const ANIMATED_TEXT: Readonly<Record<AnimatedField, FieldText>> = {
+  x: LAYER_TEXT.x,
+  y: LAYER_TEXT.y,
+  rotationDeg: LAYER_TEXT.rotationDeg,
+  scaleX: LAYER_TEXT.scaleX,
+  scaleY: LAYER_TEXT.scaleY,
+  opacity: LAYER_TEXT.opacity,
+  widthPx: SHAPE_TEXT.widthPx,
+  heightPx: SHAPE_TEXT.heightPx,
+  radiusPx: SHAPE_TEXT.radiusPx,
+  innerRadiusPx: SHAPE_TEXT.innerRadiusPx,
+  startDeg: SHAPE_TEXT.startDeg,
+  sweepDeg: SHAPE_TEXT.sweepDeg,
+  lengthPx: SHAPE_TEXT.lengthPx,
+  thicknessPx: SHAPE_TEXT.thicknessPx,
+  endThicknessPx: SHAPE_TEXT.endThicknessPx,
+  fillOpacity: SHAPE_TEXT.fillOpacity,
+  strokeWidthPx: SHAPE_TEXT.strokeWidthPx,
+  strokeOpacity: SHAPE_TEXT.strokeOpacity,
 };
 
 export const HALO_TEXT: Readonly<Record<keyof HaloProperties, FieldText>> = {

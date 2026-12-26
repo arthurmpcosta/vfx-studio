@@ -1,10 +1,20 @@
-import { EMITTER_DEFAULTS, HALO_DEFAULTS, LAYER_DEFAULTS, SPRITE_DEFAULTS } from '../model/defaults';
+import {
+  EMITTER_DEFAULTS,
+  GROUP_DEFAULTS,
+  HALO_DEFAULTS,
+  LAYER_DEFAULTS,
+  SHAPE_DEFAULTS,
+  SPRITE_DEFAULTS,
+} from '../model/defaults';
 import { sameJson } from '../model/equality';
-import type { Asset, Layer, Project } from '../model/project';
+import { layerStretch } from '../model/hierarchy';
+import type { Asset, GroupLayer, Layer, Project } from '../model/project';
 import type { Command } from './commands';
 import { t } from './strings';
 
-export type NewLayer = { readonly type: 'emitter' | 'halo' } | { readonly type: 'sprite'; readonly asset: Asset };
+export type NewLayer =
+  | { readonly type: 'emitter' | 'halo' | 'shape' }
+  | { readonly type: 'sprite'; readonly asset: Asset };
 
 /** Short, readable and unique among the given IDs. Layer IDs also seed the randomness. */
 export function newId(prefix: string, used: readonly { readonly id: string }[]): string {
@@ -38,11 +48,38 @@ export function createLayer(project: Project, kind: NewLayer): Layer {
       return { ...common, type: 'emitter', blend: 'add', properties: { ...EMITTER_DEFAULTS, shape: 'glow' } };
     case 'halo':
       return { ...common, type: 'halo', blend: 'add', properties: HALO_DEFAULTS };
+    case 'shape':
+      return { ...common, type: 'shape', properties: SHAPE_DEFAULTS };
     case 'sprite': {
       const { id: assetId, frames } = kind.asset;
       return { ...common, type: 'sprite', properties: { ...SPRITE_DEFAULTS, assetId, lastFrame: frames.length - 1 } };
     }
   }
+}
+
+/** An empty group; the command that adds it says which layers go inside. */
+export function createGroup({ layers }: Project): GroupLayer {
+  return {
+    ...LAYER_DEFAULTS,
+    id: newId('grupo', layers),
+    name: uniqueName(t.layerTypes.group, layers),
+    type: 'group',
+    properties: GROUP_DEFAULTS,
+  };
+}
+
+/** Copies of layers with new IDs and names, keeping who is inside whom. */
+function copyLayers(sources: readonly Layer[], used: readonly Layer[], rename: (name: string) => string): Layer[] {
+  const copies: Layer[] = [];
+  const ids = new Map<string, string>();
+  for (const source of sources) {
+    const known = [...used, ...copies];
+    const id = newId(source.type === 'group' ? 'grupo' : source.type, known);
+    ids.set(source.id, id);
+    const parentId = ids.get(source.parentId ?? '') ?? source.parentId;
+    copies.push({ ...source, id, parentId, name: uniqueName(rename(source.name), known) });
+  }
+  return copies;
 }
 
 /**
@@ -60,24 +97,23 @@ export function addEffectCommand(project: Project, source: Project): Extract<Com
     if (!same) assets.push({ ...asset, id: newId('imagem', known), name: uniqueName(asset.name, known) });
     assetIds.set(asset.id, (same ?? assets.at(-1)!).id);
   }
-  const layers: Layer[] = [];
-  for (const layer of source.layers) {
-    const known = [...project.layers, ...layers];
-    const own = { id: newId(layer.type, known), name: uniqueName(layer.name, known) };
-    if (layer.type === 'halo') layers.push({ ...layer, ...own });
-    else {
-      const assetId = assetIds.get(layer.properties.assetId ?? '') ?? null;
-      layers.push({ ...layer, ...own, properties: { ...layer.properties, assetId } } as Layer);
-    }
-  }
+  const layers = copyLayers(source.layers, project.layers, (name) => name).map((layer) => {
+    if (layer.type !== 'emitter' && layer.type !== 'sprite') return layer;
+    const assetId = assetIds.get(layer.properties.assetId ?? '') ?? null;
+    return { ...layer, properties: { ...layer.properties, assetId } } as Layer;
+  });
   return { type: 'addEffect', layers, assets, durationMs: source.durationMs };
 }
 
-/** The copy gets its own ID and therefore its own random dispersion. */
-export function duplicateLayer(project: Project, layer: Layer): Layer {
-  return {
-    ...layer,
-    id: newId(layer.type, project.layers),
-    name: uniqueName(`${layer.name.replace(/ cópia( \d+)?$/, '')} cópia`, project.layers),
-  };
+/**
+ * Command that copies a layer, or a whole group. Each copy gets its own ID and therefore its
+ * own random dispersion.
+ */
+export function duplicateCommand({ layers }: Project, { id }: Layer): Extract<Command, { type: 'duplicateLayer' }> {
+  const { start, end } = layerStretch(layers, id)!;
+  const sources = layers.slice(start, end);
+  const copyName = (name: string) => `${name.replace(/ cópia( \d+)?$/, '')} cópia`;
+  // Inside a copied group the names that tell the parts apart are kept, with a number.
+  const copies = copyLayers(sources, layers, (name) => (name === sources[0]!.name ? copyName(name) : name));
+  return { type: 'duplicateLayer', layerId: id, copies };
 }

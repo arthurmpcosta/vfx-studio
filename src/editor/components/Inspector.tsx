@@ -1,20 +1,46 @@
 import { useState, type ReactNode } from 'react';
-import type { FieldTable, HexColor, ValidationIssue, ValueCurve } from '../../model/fields';
+import type {
+  FieldTable,
+  Gradient,
+  HexColor,
+  TrailStrand,
+  ValidationIssue,
+  ValueCurve,
+  Vertex,
+} from '../../model/fields';
+import { isLocked, layerGroups } from '../../model/hierarchy';
 import {
   CANVAS_FIELDS,
   EMITTER_FIELDS,
+  GROUP_FIELDS,
   HALO_FIELDS,
   LAYER_FIELDS,
+  PRIMITIVE_FIELDS,
   PROJECT_FIELDS,
+  SHAPE_FIELDS,
   SPRITE_FIELDS,
   type EmitterProperties,
+  type GroupProperties,
   type HaloProperties,
   type Layer,
   type Project,
+  type ShapeProperties,
   type SpriteProperties,
 } from '../../model/project';
+import type { PlaybackController } from '../playback';
 import type { EditorState, EditorStore } from '../store';
-import { EMITTER_TEXT, HALO_TEXT, LAYER_TEXT, SPRITE_TEXT, t, type FieldText } from '../strings';
+import {
+  EMITTER_TEXT,
+  FIELD_OPTIONS,
+  GROUP_TEXT,
+  HALO_TEXT,
+  LAYER_TEXT,
+  SHAPE_TEXT,
+  SPRITE_TEXT,
+  t,
+  type FieldText,
+} from '../strings';
+import { AnimationFields } from './AnimationFields';
 import { CurveField } from './CurveField';
 import {
   CheckField,
@@ -25,10 +51,12 @@ import {
   type GestureHandlers,
   type SliderRange,
 } from './fields';
-import { RampField } from './RampField';
+import { GradientField, RampField } from './RampField';
+import { StrandsField } from './StrandsField';
+import { VerticesField } from './VerticesField';
 
-type Tab = 'basic' | 'advanced' | 'project';
-const TABS: readonly Tab[] = ['basic', 'advanced', 'project'];
+type Tab = 'basic' | 'advanced' | 'animation' | 'project';
+const TABS: readonly Tab[] = ['basic', 'advanced', 'animation', 'project'];
 
 /** Practical slider ranges, narrower than the valid ones where that helps precision. */
 const SLIDERS: Readonly<Record<string, SliderRange>> = {
@@ -64,27 +92,58 @@ const SLIDERS: Readonly<Record<string, SliderRange>> = {
   fadeInMs: { min: 0, max: 3000, step: 10 },
   fadeOutMs: { min: 0, max: 3000, step: 10 },
   pulseHz: { min: 0, max: 15, step: 0.1 },
+  trailWidthPx: { min: 0, max: 64, step: 0.5 },
+  widthPx: { min: 0, max: 400, step: 1 },
+  heightPx: { min: 0, max: 400, step: 1 },
+  radiusPx: { min: 0, max: 200, step: 0.5 },
+  innerRadiusPx: { min: 0, max: 200, step: 0.5 },
+  sides: { min: 3, max: 32, step: 1 },
+  startDeg: { min: -180, max: 180, step: 1 },
+  sweepDeg: { min: -360, max: 360, step: 1 },
+  lengthPx: { min: 0, max: 400, step: 1 },
+  thicknessPx: { min: 0, max: 100, step: 0.5 },
+  endThicknessPx: { min: 0, max: 100, step: 0.5 },
+  fillAngleDeg: { min: -180, max: 180, step: 1 },
+  fillRadius: { min: 0.05, max: 2, step: 0.05 },
+  strokeWidthPx: { min: 0, max: 32, step: 0.5 },
 };
 const UNIT_SLIDER: SliderRange = { min: 0, max: 1, step: 0.01 };
 
 type Dispatched = readonly ValidationIssue[];
-type AnyProperties = EmitterProperties | HaloProperties | SpriteProperties;
+type AnyProperties = EmitterProperties | HaloProperties | SpriteProperties | ShapeProperties | GroupProperties;
 
 const TABLES: Readonly<Record<Layer['type'], FieldTable>> = {
   emitter: EMITTER_FIELDS,
   halo: HALO_FIELDS,
   sprite: SPRITE_FIELDS,
+  shape: SHAPE_FIELDS,
+  group: GROUP_FIELDS,
 };
 const TEXTS: Readonly<Record<Layer['type'], Readonly<Record<string, FieldText>>>> = {
   emitter: EMITTER_TEXT,
   halo: HALO_TEXT,
   sprite: SPRITE_TEXT,
+  shape: SHAPE_TEXT,
+  group: GROUP_TEXT,
 };
 
 /** Main settings, in the order they are shown. */
 function basicKeys(layer: Layer): readonly string[] {
   if (layer.type === 'halo') return ['opacity', 'color', 'radiusStartPx', 'radiusEndPx'];
   if (layer.type === 'sprite') return ['assetId', 'opacity', 'tint', 'playback', 'framesPerSecond'];
+  // Composition points only exist outside other groups.
+  if (layer.type === 'group') return layer.parentId === null ? ['slot'] : [];
+  if (layer.type === 'shape') {
+    const { primitive, fill, strokeEnabled } = layer.properties;
+    return [
+      'primitive',
+      ...PRIMITIVE_FIELDS[primitive],
+      'fill',
+      ...(fill === 'none' ? [] : [fill === 'solid' ? 'fillColor' : 'fillGradient', 'fillOpacity']),
+      'strokeEnabled',
+      ...(strokeEnabled ? ['strokeColor', 'strokeWidthPx'] : []),
+    ];
+  }
   const p = layer.properties;
   return [
     'shape',
@@ -108,14 +167,26 @@ function advancedGroups(layer: Layer): readonly (readonly [GroupId, readonly str
   if (layer.type === 'sprite') {
     return [['anim', ['firstFrame', 'lastFrame', 'anchorX', 'anchorY', 'fadeInMs', 'fadeOutMs']]];
   }
+  if (layer.type === 'group') return [];
+  if (layer.type === 'shape') {
+    const { primitive, fill, strokeEnabled } = layer.properties;
+    const groups: (readonly [GroupId, readonly string[]])[] = [
+      ['place', primitive === 'path' ? [] : ['anchorX', 'anchorY']],
+      ['paint', { none: [], solid: [], linear: ['fillAngleDeg'], radial: ['fillCentreX', 'fillCentreY', 'fillRadius'] }[fill]],
+      ['outline', strokeEnabled ? ['strokeOpacity'] : []],
+    ];
+    return groups.filter(([, keys]) => keys.length > 0);
+  }
   const p = layer.properties;
+  const material = p.trailMaterial === 'own';
   return [
     ['life', ['sizeOverLife', 'opacityOverLife', 'colorOverLife', 'lifeVariation', 'sizeVariation']],
     [
       'motion',
       ['directionDeg', 'accelXPxPerS2', 'accelYPxPerS2', 'spawnRadiusPx', 'speedVariation', 'maxParticles'],
     ],
-    ['trail', p.trailEnabled ? TRAIL_KEYS : TRAIL_KEYS.slice(0, 1)],
+    ['trail', trailKeys(p)],
+    ...(p.trailEnabled ? [['trailMaterial', material ? ownTrailKeys(p) : ['trailMaterial']] as const] : []),
     [
       'look',
       [
@@ -130,16 +201,27 @@ function advancedGroups(layer: Layer): readonly (readonly [GroupId, readonly str
   ];
 }
 
-const TRAIL_KEYS = [
-  'trailEnabled',
-  'trailMs',
-  'trailLengthPx',
-  'trailOpacity',
-  'trailWidth',
-  'trailTaper',
-  'trailFade',
-] as const;
-const TRANSFORM_KEYS = ['x', 'y', 'rotationDeg', 'scaleX', 'scaleY'] as const;
+/** The own material replaces the thickness, taper and fade that follow the particle. */
+function trailKeys({ trailEnabled, trailMaterial }: EmitterProperties): readonly string[] {
+  if (!trailEnabled) return ['trailEnabled'];
+  const shared = ['trailEnabled', 'trailMs', 'trailLengthPx', 'trailOpacity'];
+  return trailMaterial === 'own' ? shared : [...shared, 'trailWidth', 'trailTaper', 'trailFade'];
+}
+
+const ownTrailKeys = ({ trailWidthMode }: EmitterProperties) => [
+  'trailMaterial',
+  'trailBlend',
+  'trailOrder',
+  'trailColorAlong',
+  'trailOpacityAlong',
+  'trailOpacityOverLife',
+  'trailWidthMode',
+  trailWidthMode === 'fixed' ? 'trailWidthPx' : 'trailWidth',
+  'trailWidthAlong',
+  'trailCap',
+  'trailStrands',
+];
+const TRANSFORM_KEYS = ['x', 'y', 'rotationDeg', 'scaleX', 'scaleY', 'opacity'] as const;
 const TIME_KEYS = ['startMs', 'durationMs'] as const;
 
 function PropertyField(props: {
@@ -173,6 +255,7 @@ function PropertyField(props: {
           text={text}
           value={value as string}
           options={spec.values}
+          labels={FIELD_OPTIONS[name]}
           unavailable={name === 'shape' && project.assets.length === 0 ? ['image'] : []}
           onApply={onApply}
         />
@@ -202,6 +285,37 @@ function PropertyField(props: {
       );
     case 'ramp':
       return <RampField text={text} value={value as EmitterProperties['colorOverLife']} gesture={gesture} onApply={onApply} />;
+    case 'gradient':
+      return <GradientField text={text} value={value as Gradient} gesture={gesture} onApply={onApply} />;
+    case 'vertices':
+      return (
+        <VerticesField
+          text={text}
+          value={value as readonly Vertex[]}
+          min={spec.min}
+          max={spec.max}
+          limit={spec.limit}
+          gesture={gesture}
+          onApply={onApply}
+        />
+      );
+    case 'strands':
+      return (
+        <StrandsField
+          text={text}
+          value={value as readonly TrailStrand[]}
+          max={spec.max}
+          gesture={gesture}
+          onApply={onApply}
+        />
+      );
+    case 'slot':
+      return (
+        <>
+          <TextField label={text.label} value={(value as string | null) ?? ''} onApply={(name) => onApply(name || null)} />
+          <p className="hint">{t.slotHint}</p>
+        </>
+      );
     case 'text':
       return null;
   }
@@ -256,7 +370,21 @@ function Group(props: { title: string; open?: boolean; children: ReactNode }) {
   );
 }
 
+/** Stands for the fixed value of a property that keyframes replace. */
+function AnimatedField({ text, count, onOpen }: { text: FieldText; count: number; onOpen: () => void }) {
+  return (
+    <div className="field field-inline animated">
+      <span>◆ {text.label}</span>
+      <button type="button" onClick={onOpen}>
+        {t.animatedBy(count)}
+      </button>
+    </div>
+  );
+}
+
 function LayerFields(props: {
+  /** Shows the keyframes. */
+  onAnimation: () => void;
   layer: Layer;
   project: Project;
   tab: 'basic' | 'advanced';
@@ -284,7 +412,11 @@ function LayerFields(props: {
     });
   };
 
-  const property = (key: string) => (
+  const animated = (key: string, text: FieldText) => {
+    const track = layer.animation.find((item) => item.property === key);
+    return track && <AnimatedField key={key} text={text} count={track.keys.length} onOpen={props.onAnimation} />;
+  };
+  const property = (key: string) => animated(layer.type === 'shape' ? key : '', texts[key]!) ?? (
     <PropertyField
       key={key}
       name={key}
@@ -296,7 +428,7 @@ function LayerFields(props: {
       onApply={(value) => applyProperty(key, value)}
     />
   );
-  const common = (key: keyof typeof LAYER_TEXT) => (
+  const common = (key: keyof typeof LAYER_TEXT) => animated(key, LAYER_TEXT[key]) ?? (
     <PropertyField
       key={`layer-${key}`}
       name={key}
@@ -348,8 +480,17 @@ function LayerFields(props: {
       <div className="fields">
         <TextField label={t.layerName} value={layer.name} onApply={(name) => setLayer({ name })} />
         {basicKeys(layer).map(simple)}
-        {layer.type === 'sprite' && <UniformScale layer={layer} gesture={gesture} onApply={setLayer} />}
-        {common('blend')}
+        {layer.type === 'sprite' && !layer.animation.some(({ property: name }) => name === 'scaleX' || name === 'scaleY') && (
+          <UniformScale layer={layer} gesture={gesture} onApply={setLayer} />
+        )}
+        {layer.type === 'group' ? (
+          <>
+            {common('opacity')}
+            <p className="hint">{t.groupHint}</p>
+          </>
+        ) : (
+          common('blend')
+        )}
       </div>
     );
   }
@@ -358,6 +499,7 @@ function LayerFields(props: {
       {advancedGroups(layer).map(([id, keys], index) => (
         <Group key={id} title={t.groups[id]} open={index < 2}>
           {id === 'life' && <p className="hint">{t.lifeHint}</p>}
+          {id === 'trailMaterial' && keys.length > 1 && <p className="hint">{t.trailMaterialHint}</p>}
           {keys.map(property)}
           {id === 'anim' && (
             <div className="group">
@@ -375,7 +517,7 @@ function LayerFields(props: {
         {TRANSFORM_KEYS.map(common)}
       </Group>
       <Group title={t.groups.time} open={layer.type !== 'emitter'}>
-        {TIME_KEYS.map(common)}
+        {(layer.type === 'group' ? TIME_KEYS.slice(0, 1) : TIME_KEYS).map(common)}
       </Group>
     </div>
   );
@@ -467,7 +609,8 @@ function ProjectFields({ project, store, gesture }: { project: Project; store: E
   );
 }
 
-export function Inspector({ state, store }: { state: EditorState; store: EditorStore }) {
+export function Inspector(props: { state: EditorState; store: EditorStore; playback: PlaybackController }) {
+  const { state, store, playback } = props;
   const [tab, setTab] = useState<Tab>('basic');
   const { project } = state;
   const layer = project.layers.find((item) => item.id === state.selectedLayerId)!;
@@ -488,15 +631,28 @@ export function Inspector({ state, store }: { state: EditorState; store: EditorS
         {tab === 'project' ? (
           <ProjectFields key={state.loadCount} project={project} store={store} gesture={gesture} />
         ) : (
-          <LayerFields
-            // By layer, so unfinished typing never leaks into another one.
-            key={`${state.loadCount}-${layer.id}`}
-            layer={layer}
-            project={project}
-            tab={tab}
-            store={store}
-            gesture={gesture}
-          />
+          // By layer, so unfinished typing never leaks into another one.
+          <fieldset key={`${state.loadCount}-${layer.id}`} className="layer-fields" disabled={isLocked(project.layers, layer)}>
+            {isLocked(project.layers, layer) && (
+              <p className="hint locked">
+                {layer.locked
+                  ? t.lockedHint
+                  : t.lockedByGroup(layerGroups(project.layers, layer).find((group) => group.locked)!.name)}
+              </p>
+            )}
+            {tab === 'animation' ? (
+              <AnimationFields layer={layer} store={store} playback={playback} gesture={gesture} />
+            ) : (
+              <LayerFields
+                layer={layer}
+                project={project}
+                tab={tab}
+                store={store}
+                gesture={gesture}
+                onAnimation={() => setTab('animation')}
+              />
+            )}
+          </fieldset>
         )}
       </div>
     </section>

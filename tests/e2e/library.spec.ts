@@ -155,12 +155,12 @@ test('warns when the added preset is larger than the canvas', async ({ page }) =
 
 test('refuses to add beyond the limits and says why, without changing the project', async ({ page }) => {
   await openEditor(page);
-  const layers = Array.from({ length: LIMITS.layers - 2 }, (_, i) => emitterLayer({}, { id: `c${i}`, name: `C${i}` }));
+  const layers = Array.from({ length: LIMITS.layers - 2 }, (_, i) => emitterLayer({ maxParticles: 10 }, { id: `c${i}`, name: `C${i}` }));
   await openProject(page, project({ metadata: { name: 'Cheio', author: '' }, layers }));
   const before = await currentProject(page);
   await chooseInLibrary(page, 'Impacto leve');
   await button(page, 'Adicionar ao projeto').click();
-  await expect(library(page).getByRole('alert')).toContainText('o projeto ficaria com 18 camadas, e o limite é 16');
+  await expect(library(page).getByRole('alert')).toContainText('o projeto ficaria com 130 camadas, e o limite é 128');
   expect(await currentProject(page)).toEqual(before);
   await button(page, 'Fechar').click();
   await expect(button(page, 'Desfazer')).toBeDisabled();

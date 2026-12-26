@@ -19,7 +19,13 @@ export interface EditorState {
   readonly shown: Project;
   /** The preview shows the reference (B) instead of the project (A). */
   readonly comparing: boolean;
+  /** The preview shows both at once; `shown` is then the project. */
+  readonly sideBySide: boolean;
+  /** The reference as it plays next to the project, or `null`. */
+  readonly companion: Project | null;
   readonly selectedLayerId: string;
+  /** Every selected layer, the one being edited included. */
+  readonly selection: readonly string[];
   readonly canUndo: boolean;
   readonly canRedo: boolean;
   /** The project differs from the last saved, opened or loaded content. */
@@ -53,7 +59,10 @@ export class EditorStore {
       reference: null,
       shown: project,
       comparing: false,
+      sideBySide: false,
+      companion: null,
       selectedLayerId: project.layers[0]!.id,
+      selection: [project.layers[0]!.id],
       canUndo: false,
       canRedo: false,
       dirty: false,
@@ -82,11 +91,8 @@ export class EditorStore {
       this.future = [];
       if (this.gesture) this.gesture.recorded = true;
     }
-    this.commit({
-      project: result.project,
-      ...(command.type === 'addLayer' && { selectedLayerId: command.layer.id }),
-      ...(command.type === 'addEffect' && { selectedLayerId: command.layers.at(-1)?.id }),
-    });
+    const created = createdLayer(command);
+    this.commit({ project: result.project, ...(created !== undefined && { selectedLayerId: created, selection: [created] }) });
     return [];
   }
 
@@ -120,10 +126,16 @@ export class EditorStore {
     this.commit({ project: next });
   }
 
-  selectLayer(layerId: string): void {
+  /** With `extend`, adds the layer to the selection or takes it out; one always stays. */
+  selectLayer(layerId: string, extend = false): void {
     this.endGesture();
-    if (this.state.project.layers.some((layer) => layer.id === layerId)) {
-      this.commit({ selectedLayerId: layerId });
+    if (!this.state.project.layers.some((layer) => layer.id === layerId)) return;
+    const { selection } = this.state;
+    if (!extend) this.commit({ selectedLayerId: layerId, selection: [layerId] });
+    else if (!selection.includes(layerId)) this.commit({ selectedLayerId: layerId, selection: [...selection, layerId] });
+    else if (selection.length > 1) {
+      const kept = selection.filter((id) => id !== layerId);
+      this.commit({ selectedLayerId: kept.at(-1)!, selection: kept });
     }
   }
 
@@ -136,6 +148,7 @@ export class EditorStore {
     this.commit({
       project,
       selectedLayerId: project.layers[0]!.id,
+      selection: [project.layers[0]!.id],
       loadCount: this.state.loadCount + 1,
     });
   }
@@ -161,7 +174,13 @@ export class EditorStore {
   /** Switches the preview between the project (A) and the reference (B). */
   compare(comparing: boolean): void {
     this.endGesture();
-    if (this.state.reference) this.commit({ comparing });
+    if (this.state.reference) this.commit({ comparing, sideBySide: false });
+  }
+
+  /** Shows the project and the reference next to each other. */
+  compareSideBySide(): void {
+    this.endGesture();
+    if (this.state.reference) this.commit({ comparing: false, sideBySide: true });
   }
 
   private commit(change: Partial<EditorState>): void {
@@ -169,16 +188,38 @@ export class EditorStore {
     const next = { ...previous, ...change };
     const { project, reference } = next;
     const comparing = change.project ? false : next.comparing && reference !== null;
+    const sideBySide = next.sideBySide && reference !== null;
+    const selectedLayerId = existingLayer(project, next.selectedLayerId, previous.project);
+    const selection = next.selection.filter((id) => project.layers.some((layer) => layer.id === id));
     this.state = {
       ...next,
-      selectedLayerId: existingLayer(project, next.selectedLayerId, previous.project),
+      selectedLayerId,
+      selection: selection.includes(selectedLayerId) ? selection : [selectedLayerId],
       comparing,
+      sideBySide,
       shown: comparing ? shownReference(previous, reference!, project.seed) : project,
+      companion: sideBySide ? shownReference(previous, reference!, project.seed) : null,
       canUndo: this.past.length > 0,
       canRedo: this.future.length > 0,
       dirty: !sameJson(project, this.saved),
     };
     for (const listener of this.listeners) listener();
+  }
+}
+
+/** What to select after a command that brings layers. */
+function createdLayer(command: Command): string | undefined {
+  switch (command.type) {
+    case 'addLayer':
+      return command.layer.id;
+    case 'addEffect':
+      return command.layers.at(-1)?.id;
+    case 'duplicateLayer':
+      return command.copies[0]?.id;
+    case 'group':
+      return command.group.id;
+    default:
+      return undefined;
   }
 }
 
@@ -191,8 +232,12 @@ function existingLayer(project: Project, layerId: string, previous: Project): st
 
 /** Reuses the current object when nothing changed, so the preview is not rebuilt. */
 function shownReference(state: EditorState, reference: Reference, seed: number): Project {
-  const { project, matchSeed } = reference;
-  if (!matchSeed || project.seed === seed) return project;
-  const adjusted = { ...project, seed };
-  return state.comparing && sameJson(state.shown, adjusted) ? state.shown : adjusted;
+  const adjusted = referenceView(reference, seed);
+  if (adjusted === reference.project) return adjusted;
+  return [state.shown, state.companion].find((shown) => shown && sameJson(shown, adjusted)) ?? adjusted;
+}
+
+/** The reference as it should be compared with a project that has this seed. */
+export function referenceView({ project, matchSeed }: Reference, seed: number): Project {
+  return !matchSeed || project.seed === seed ? project : { ...project, seed };
 }

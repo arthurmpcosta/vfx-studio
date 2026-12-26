@@ -3,6 +3,11 @@ import { Simulation } from '../core/simulation/simulation';
 import type { Snapshot } from '../core/simulation/snapshot';
 import type { Project } from '../model/project';
 
+export const PLAYBACK_RATES = [1, 0.5, 0.25] as const;
+export type PlaybackRate = (typeof PLAYBACK_RATES)[number];
+/** Rates to step frame by frame; all divide the simulation rate. */
+export const FRAME_RATES = [60, 30, 24, 12] as const;
+
 export interface PlaybackState {
   readonly playing: boolean;
   readonly step: number;
@@ -11,6 +16,8 @@ export interface PlaybackState {
   readonly durationMs: number;
   readonly alive: number;
   readonly discarded: number;
+  /** Speed of the preview; exports and the project never see it. */
+  readonly rate: PlaybackRate;
 }
 
 /** The part of the preview renderer that playback needs. */
@@ -18,6 +25,8 @@ export interface SnapshotSink {
   /** Called before every `render` with the project the snapshot belongs to. */
   setProject(project: Project): void;
   render(snapshot: Snapshot): void;
+  /** Called before `render` with a second effect at the same instant, or `null`. */
+  setCompanion?(companion: { readonly project: Project; readonly snapshot: Snapshot } | null): void;
 }
 
 export interface FrameScheduler {
@@ -52,6 +61,9 @@ export class PlaybackController {
   /** Step to return to after showing a project that ends before it. */
   private heldStep: number | null = null;
   private playing = false;
+  private rate: PlaybackRate = 1;
+  /** Follows the main simulation step by step, to compare both side by side. */
+  private companion: Simulation | null = null;
   private frameHandle: number | null = null;
   private lastFrame: number | null = null;
   private lastPublish = 0;
@@ -156,6 +168,34 @@ export class PlaybackController {
   }
 
   /**
+   * Pauses on the next or previous frame at `fps`: the same steps an export at that rate
+   * draws from the start of the project.
+   */
+  stepFrames(direction: 1 | -1, fps: (typeof FRAME_RATES)[number]): void {
+    this.applyPending();
+    const size = this.simulation.project.simulationHz / fps;
+    // Frame i is drawn at step i × size + 1; step 0 is the empty state before the first.
+    const at = (this.simulation.stepIndex - 1) / size;
+    const frame = direction > 0 ? Math.floor(at) + 1 : Math.max(0, Math.ceil(at) - 1);
+    const target = direction > 0 ? frame * size + 1 : Math.min(this.simulation.stepIndex, frame * size + 1);
+    if (target <= this.simulation.durationSteps) this.stepBy(target - this.simulation.stepIndex);
+    else if (this.simulation.project.loop) this.stepBy(this.simulation.durationSteps - this.simulation.stepIndex + 1);
+    else this.stepBy(this.simulation.durationSteps - this.simulation.stepIndex);
+  }
+
+  setRate(rate: PlaybackRate): void {
+    this.rate = rate;
+    this.restartClock();
+    this.afterControl();
+  }
+
+  /** Another effect to show at the same instants, or `null`. It has no playback of its own. */
+  setCompanion(project: Project | null): void {
+    this.companion = project && new Simulation(project);
+    this.invalidate();
+  }
+
+  /**
    * Moves the playhead, keeping playback as it is. Dragging can ask for many positions
    * per frame; only the last one is simulated.
    */
@@ -185,10 +225,14 @@ export class PlaybackController {
     this.applyPending();
     if (this.playing) {
       this.lastFrame = now;
-      this.advance(this.clock.advance(frameMs));
+      this.advance(this.clock.advance(frameMs * this.rate));
     }
     const simulated = performance.now();
     if (this.sink) {
+      const { companion } = this;
+      // Past its own end it keeps showing its last instant.
+      companion?.seek(Math.min(this.simulation.stepIndex, companion.durationSteps));
+      this.sink.setCompanion?.(companion && { project: companion.project, snapshot: companion.snapshot() });
       this.sink.setProject(this.simulation.project);
       this.sink.render(this.simulation.snapshot());
     }
@@ -262,6 +306,7 @@ export class PlaybackController {
       alive: simulation.aliveCount,
       // Keeps the warning steady instead of blinking at every loop.
       discarded: Math.max(simulation.discardedCount, this.previousLoopDiscarded),
+      rate: this.rate,
     };
   }
 

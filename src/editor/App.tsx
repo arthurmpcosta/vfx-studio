@@ -16,6 +16,7 @@ import { CompareBar } from './components/CompareBar';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { defaultSettings, ExportDialog } from './components/ExportDialog';
 import { applyPendingText } from './components/fields';
+import { FramesDialog } from './components/FramesDialog';
 import { Inspector } from './components/Inspector';
 import { LayersPanel } from './components/LayersPanel';
 import type { LibraryDialog } from './components/LibraryDialog';
@@ -25,8 +26,9 @@ import { TransportBar } from './components/TransportBar';
 import { addEffectCommand, createLayer } from './composition';
 import { importImage } from './importImage';
 import type { PlaybackController } from './playback';
+import { nextDraft, recall } from './publicationMemory';
 import { shortcutFor } from './shortcuts';
-import type { EditorStore } from './store';
+import { referenceView, type EditorStore } from './store';
 import { t } from './strings';
 
 const SHOWN_ISSUES = 5;
@@ -118,6 +120,8 @@ export function App(props: {
   const [replacement, setReplacement] = useState<Opened | null>(null);
   const [exporting, setExporting] = useState<Exporting | null>(null);
   const [browsing, setBrowsing] = useState<Browsing | null>(null);
+  const [showingFrames, setShowingFrames] = useState(false);
+  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
   /** Settings of the last export, offered again for the same project. */
   const lastExport = useRef<Exporting | null>(null);
 
@@ -203,7 +207,7 @@ export function App(props: {
       reject(file.name, [{ path: '', message: messageOf(error) }]);
       return null;
     }
-    return { project: result.project, note: result.migratedFrom ? t.migrated(file.name) : undefined };
+    return { project: result.project, note: result.migratedFrom ? t.migrated(file.name, result.migratedFrom) : undefined };
   };
 
   const openFile = async (file: File) => {
@@ -285,7 +289,18 @@ export function App(props: {
       const { startMs, endMs } = last.project.durationMs === project.durationMs ? last.settings : defaults;
       settings = { ...last.settings, startMs, endMs };
     }
+    // Follows the last publication, unless a later revision is already being prepared.
+    const published = recall(localStorage, project.projectId);
+    if (published && !(Number(settings.publication.revision) > published.revision)) {
+      settings = { ...settings, publication: nextDraft(published) };
+    }
     setExporting({ project, step: playback.getState().step, resume, settings });
+  };
+
+  const openFrames = () => {
+    applyPendingText();
+    playback.pause();
+    setShowingFrames(true);
   };
 
   const closeExport = () => {
@@ -296,7 +311,7 @@ export function App(props: {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      const shortcut = replacement || exporting || browsing ? null : shortcutFor(event);
+      const shortcut = replacement || exporting || browsing || showingFrames ? null : shortcutFor(event);
       if (!shortcut) return;
       event.preventDefault();
       switch (shortcut) {
@@ -391,13 +406,23 @@ export function App(props: {
             </button>
           </div>
         </details>
-        <LayersPanel state={state} store={store} run={run} onAddSprite={() => chooseImage(true)} />
+        <LayersPanel
+          state={state}
+          store={store}
+          run={run}
+          onAddSprite={() => chooseImage(true)}
+          collapsed={collapsed}
+          onCollapsed={setCollapsed}
+        />
         <AssetsPanel state={state} store={store} run={run} onImport={() => chooseImage(false)} />
       </aside>
 
       <PreviewPanel
         playback={playback}
-        canvas={project.canvas}
+        effects={[
+          { label: t.showCurrent, canvas: project.canvas },
+          ...(state.companion ? [{ label: `B · ${state.companion.metadata.name}`, canvas: state.companion.canvas }] : []),
+        ]}
         images={images}
         compare={
           <CompareBar
@@ -413,10 +438,10 @@ export function App(props: {
         comparingWith={state.comparing ? state.shown.metadata.name : null}
         onRenderer={props.onRenderer}
       />
-      <Inspector state={state} store={store} />
+      <Inspector state={state} store={store} playback={playback} />
       <footer className="panel bottom">
-        <TransportBar playback={playback} />
-        <Timeline state={state} store={store} playback={playback} />
+        <TransportBar playback={playback} onFrames={openFrames} />
+        <Timeline state={state} store={store} playback={playback} collapsed={collapsed} />
       </footer>
 
       {notice && (
@@ -444,6 +469,18 @@ export function App(props: {
           settings={exporting.settings}
           onSettings={(settings) => setExporting({ ...exporting, settings })}
           onClose={closeExport}
+        />
+      )}
+      {showingFrames && (
+        <FramesDialog
+          project={project}
+          reference={state.reference && referenceView(state.reference, project.seed)}
+          images={images}
+          onGo={(step) => {
+            setShowingFrames(false);
+            playback.seekTo(step);
+          }}
+          onClose={() => setShowingFrames(false)}
         />
       )}
       {browsing && (

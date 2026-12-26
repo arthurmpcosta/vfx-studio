@@ -1,8 +1,19 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { LAYER_FIELDS, SIMULATION_HZ, type Layer, type Project } from '../../model/project';
+import { Fragment, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { groupExtent } from '../../model/hierarchy';
+import {
+  LAYER_FIELDS,
+  SIMULATION_HZ,
+  visibleLayers,
+  type Keyframe,
+  type Layer,
+  type Project,
+  type Track as AnimationTrack,
+} from '../../model/project';
+import { keyTimeAt, movedKey, stepOfKey, withKeyAt } from '../keyframes';
+import { treeRows } from '../layerTree';
 import type { PlaybackController } from '../playback';
 import type { EditorState, EditorStore } from '../store';
-import { t } from '../strings';
+import { ANIMATED_TEXT, t } from '../strings';
 import { applyPendingText } from './fields';
 
 /** Dragging lands on round times; fields and arrow keys reach any other. */
@@ -51,25 +62,43 @@ function tailMs(layer: Layer): number {
   return lifeMs * (1 + lifeVariation) + (trailEnabled ? trailMs : 0);
 }
 
-export function Timeline(props: { state: EditorState; store: EditorStore; playback: PlaybackController }) {
-  const { state, store, playback } = props;
+export function Timeline(props: {
+  state: EditorState;
+  store: EditorStore;
+  playback: PlaybackController;
+  /** Groups whose layers are not listed. */
+  collapsed: ReadonlySet<string>;
+}) {
+  const { state, store, playback, collapsed } = props;
   const { project, selectedLayerId } = state;
+  const shown = new Set(visibleLayers(project.layers));
   return (
     <section className="timeline" aria-label={t.timeline}>
       <Ruler project={project} playback={playback} />
       <ul className="tracks">
-        {project.layers.toReversed().map((layer) => (
-          <li key={layer.id} className={layer.visible ? undefined : 'layer-hidden'}>
-            <button
-              type="button"
-              className="track-name"
-              aria-pressed={layer.id === selectedLayerId}
-              onClick={() => store.selectLayer(layer.id)}
-            >
-              {layer.name}
-            </button>
-            <Track layer={layer} project={project} store={store} selected={layer.id === selectedLayerId} />
-          </li>
+        {treeRows(project.layers, collapsed, selectedLayerId).map(({ layer, depth }) => (
+          <Fragment key={layer.id}>
+            <li className={shown.has(layer) ? undefined : 'layer-hidden'}>
+              <button
+                type="button"
+                className="track-name"
+                style={{ paddingLeft: 8 + depth * 10 }}
+                aria-pressed={state.selection.includes(layer.id)}
+                onClick={(event) => store.selectLayer(layer.id, event.ctrlKey || event.metaKey)}
+              >
+                {layer.name}
+              </button>
+              {layer.type === 'group' ? (
+                <GroupTrack group={layer} project={project} store={store} selected={layer.id === selectedLayerId} />
+              ) : (
+                <Track layer={layer} project={project} store={store} selected={layer.id === selectedLayerId} />
+              )}
+            </li>
+            {layer.id === selectedLayerId &&
+              layer.animation.map((track) => (
+                <KeyRow key={track.property} layer={layer} track={track} project={project} store={store} playback={playback} />
+              ))}
+          </Fragment>
         ))}
       </ul>
     </section>
@@ -212,5 +241,133 @@ function Track(props: { layer: Layer; project: Project; store: EditorStore; sele
         <span className="edge" title={t.resizeEnd} onPointerDown={begin('end')} />
       </div>
     </div>
+  );
+}
+
+/** The time a group takes, from its layers. Moving it moves them all. */
+function GroupTrack(props: { group: Layer; project: Project; store: EditorStore; selected: boolean }) {
+  const { group, project, store, selected } = props;
+  const [drag, setDrag] = useState<{ fromX: number; startMs: number } | null>(null);
+  const extent = groupExtent(project.layers, group.id);
+  if (!extent) return <div className="track" />;
+  const { startMs, endMs } = extent;
+  const percent = (ms: number) => `${(ms / project.durationMs) * 100}%`;
+  const moveTo = (ms: number) =>
+    store.dispatch({
+      type: 'moveGroup',
+      layerId: group.id,
+      startMs: clamp(snap(ms), 0, Math.max(0, project.durationMs - MIN_DURATION)),
+    });
+  const finish = () => {
+    if (!drag) return;
+    setDrag(null);
+    store.endGesture();
+  };
+  return (
+    <div
+      className="track"
+      onPointerMove={(event) => {
+        if (!drag) return;
+        moveTo(drag.startMs + ((event.clientX - drag.fromX) / event.currentTarget.clientWidth) * project.durationMs);
+      }}
+      onPointerUp={finish}
+      onPointerCancel={finish}
+    >
+      <div
+        className={selected ? 'bar selected' : 'bar'}
+        data-type="group"
+        role="button"
+        tabIndex={0}
+        aria-label={t.groupBar(group.name, seconds(startMs), seconds(endMs))}
+        style={{ left: percent(startMs), width: percent(endMs - startMs) }}
+        onPointerDown={(event) => {
+          if (event.button !== 0) return;
+          applyPendingText();
+          store.selectLayer(group.id);
+          event.currentTarget.parentElement!.setPointerCapture(event.pointerId);
+          store.beginGesture();
+          setDrag({ fromX: event.clientX, startMs });
+        }}
+        onKeyDown={(event) => {
+          const direction = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+          if (!direction) return;
+          event.preventDefault();
+          moveTo(startMs + direction * SNAP_MS);
+        }}
+      />
+    </div>
+  );
+}
+
+/** Keyframes of one property of the selected layer. */
+function KeyRow(props: {
+  layer: Layer;
+  track: AnimationTrack;
+  project: Project;
+  store: EditorStore;
+  playback: PlaybackController;
+}) {
+  const { layer, track, project, store, playback } = props;
+  const [drag, setDrag] = useState<{ index: number; fromX: number; timeMs: number } | null>(null);
+  const { label } = ANIMATED_TEXT[track.property];
+  const apply = (keys: readonly Keyframe[]) =>
+    store.dispatch({ type: 'track', layerId: layer.id, property: track.property, keys });
+  const place = (index: number, timeMs: number) => apply(movedKey(track.keys, index, timeMs));
+  const finish = () => {
+    if (!drag) return;
+    setDrag(null);
+    store.endGesture();
+  };
+  return (
+    <li className="key-row">
+      <span className="key-row-name">
+        <span className="track-name muted">{label}</span>
+        <button
+          type="button"
+          aria-label={t.keyAtCursorOf(label)}
+          title={t.keyAtCursorOf(label)}
+          onClick={() => apply(withKeyAt(layer, track.property, keyTimeAt(layer, playback.getState().step)))}
+        >
+          +
+        </button>
+      </span>
+      <div
+        className="track"
+        onPointerMove={(event) => {
+          if (!drag) return;
+          const delta = ((event.clientX - drag.fromX) / event.currentTarget.clientWidth) * project.durationMs;
+          place(drag.index, snap(drag.timeMs + delta));
+        }}
+        onPointerUp={finish}
+        onPointerCancel={finish}
+      >
+        {track.keys.map((key, index) => (
+          <button
+            key={index}
+            type="button"
+            className="key-mark"
+            data-easing={key.easing}
+            style={{ left: `${((layer.startMs + key.timeMs) / project.durationMs) * 100}%` }}
+            aria-label={t.keyMark(label, seconds(layer.startMs + key.timeMs, 3), String(key.value).replace('.', ','))}
+            title={`${seconds(layer.startMs + key.timeMs, 3)} s · ${String(key.value).replace('.', ',')}`}
+            onPointerDown={(event) => {
+              if (event.button !== 0) return;
+              applyPendingText();
+              event.currentTarget.parentElement!.setPointerCapture(event.pointerId);
+              store.beginGesture();
+              setDrag({ index, fromX: event.clientX, timeMs: key.timeMs });
+            }}
+            onKeyDown={(event) => {
+              const direction = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+              if (direction) place(index, key.timeMs + direction * SNAP_MS);
+              else if (event.key === 'Delete' || event.key === 'Backspace') apply(track.keys.toSpliced(index, 1));
+              else if (event.key === 'Enter') playback.seekTo(stepOfKey(layer, key));
+              else return;
+              event.preventDefault();
+            }}
+          />
+        ))}
+      </div>
+    </li>
   );
 }

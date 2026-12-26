@@ -239,11 +239,15 @@ export function SelectField<T extends string>(props: {
   /** Shown, but not selectable yet. */
   unavailable?: readonly T[];
   onApply: Apply<T>;
+  /** The label stays available to assistive technology. */
+  compact?: boolean;
 }) {
   const id = useId();
   return (
     <div className="field field-inline">
-      <label htmlFor={id}>{props.text.label}</label>
+      <label htmlFor={id} className={props.compact ? 'visually-hidden' : undefined}>
+        {props.text.label}
+      </label>
       <select id={id} value={props.value} onChange={(event) => props.onApply(event.target.value as T)}>
         {props.options.map((option) => (
           <option key={option} value={option} disabled={props.unavailable?.includes(option)}>

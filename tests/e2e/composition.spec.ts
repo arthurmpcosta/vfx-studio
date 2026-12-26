@@ -312,7 +312,7 @@ test('opens V0.1A files and says they were converted', async ({ page }) => {
   await expect(page.getByTestId('project-name')).toHaveText('Impacto');
   await expect(page.getByRole('status').filter({ hasText: 'antigo.vfx.json é da V0.1A' })).toBeVisible();
   await expect(page.getByTestId('dirty')).toHaveText('Sem alterações pendentes');
-  expect((await currentProject(page)).schemaVersion).toBe(2);
+  expect((await currentProject(page)).schemaVersion).toBe(3);
   await goToStep(page, 14);
   const migrated = await readEffect(page);
   await openPreset(page, 'Impacto');

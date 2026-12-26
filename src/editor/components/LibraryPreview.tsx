@@ -100,7 +100,7 @@ export function LibraryPreview(props: { preset: Preset; thumbnail: string; reduc
     if (!renderer || renderer === 'unavailable' || shownId !== preset.id) return;
     const zoom = fitZoom(host, project.canvas);
     renderer.resize(host.width, host.height, window.devicePixelRatio);
-    renderer.setView({ zoom, smoothing: zoom < 1, background, showOrigin: false });
+    renderer.setView({ zoom, smoothing: zoom < 1, backgrounds: [background], showOrigin: false, pan: { x: 0, y: 0 } });
     playback.setSink(renderer); // also asks for a redraw
   }, [renderer, shownId, preset, project, host, background, playback]);
 
