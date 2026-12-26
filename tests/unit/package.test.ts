@@ -132,7 +132,7 @@ describe('.vfxproj packages', () => {
     expect([...files.keys()]).toEqual(['manifest.json', 'project.json', 'assets/folha.png', 'assets/outra.png']);
     expect(Buffer.from(files.get('assets/folha.png')!).toString('base64')).toBe(source.assets[0]!.data);
     const manifest = JSON.parse(new TextDecoder().decode(files.get('manifest.json'))) as Mutable;
-    expect(manifest).toMatchObject({ format: 'vfx-studio-project', formatVersion: 1, schemaVersion: 2, projectId: 'teste' });
+    expect(manifest).toMatchObject({ format: 'vfx-studio-project', formatVersion: 1, schemaVersion: 3, projectId: 'teste' });
     expect(manifest.files.map((file: Mutable) => file.path)).toEqual([...files.keys()].slice(1));
     expect(new TextDecoder().decode(files.get('project.json'))).not.toContain('"data"');
     expect(await altered(() => {})).toBe('ok');
@@ -180,7 +180,7 @@ describe('.vfxproj packages', () => {
 
   it('applies the project validation to the content', async () => {
     expect(await consistent(() => {})).toEqual([]);
-    expect((await consistent((d) => (d.schemaVersion = 3)))[0]!.path).toBe('schemaVersion');
+    expect((await consistent((d) => (d.schemaVersion = 4)))[0]!.path).toBe('schemaVersion');
     expect((await consistent((d) => (d.durationMs = -1)))[0]!.path).toBe('durationMs');
     expect((await consistent((d) => (d.assets[0].width = 33)))[0]!.path).toBe('assets[0].data');
   });

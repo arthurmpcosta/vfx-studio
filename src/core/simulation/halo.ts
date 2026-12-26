@@ -1,10 +1,11 @@
 import type { HaloLayer } from '../../model/project';
 import { clamp01, lerp, lerpColor, parseColor } from '../curves/interpolate';
-import { layerTransform, type HaloSnapshot } from './snapshot';
+import type { LayerPose } from './pose';
+import type { HaloSnapshot } from './snapshot';
 import { windowFade } from './window';
 
 /** A halo has no state or randomness: it is a pure function of the step. */
-export function haloSnapshot(layer: HaloLayer, step: number, hz: number): HaloSnapshot {
+export function haloSnapshot(layer: HaloLayer, { placement, opacity }: LayerPose, step: number, hz: number): HaloSnapshot {
   const p = layer.properties;
   const { fade, elapsedMs, totalMs } = windowFade(layer, p, step, hz);
   const color = parseColor(p.color);
@@ -13,9 +14,9 @@ export function haloSnapshot(layer: HaloLayer, step: number, hz: number): HaloSn
     kind: 'halo',
     layerId: layer.id,
     blend: layer.blend,
-    transform: layerTransform(layer),
+    ...placement,
     radius: lerp(p.radiusStartPx, p.radiusEndPx, clamp01(elapsedMs / totalMs)),
-    alpha: fade === 0 ? 0 : p.opacity * fade * (1 - p.pulseAmount * wave),
+    alpha: fade === 0 ? 0 : p.opacity * fade * (1 - p.pulseAmount * wave) * opacity,
     color: lerpColor(color, color, 0),
   };
 }

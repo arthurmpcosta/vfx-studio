@@ -1,6 +1,6 @@
 import { isPlainObject } from '../model/fields';
-import { openProject, type OpenResult } from '../model/migrate';
-import { LIMITS, SCHEMA_VERSION, type Project } from '../model/project';
+import { openProject, toSchemaV2, type OpenResult } from '../model/migrate';
+import { LIMITS, type Project } from '../model/project';
 import { base64FromBytes, bytesFromBase64 } from './base64';
 import { jsonBytes, sha256, type Bytes } from './bytes';
 import { canonicalProject } from './projectJson';
@@ -8,7 +8,7 @@ import { readZip, ZipWriter } from './zip';
 
 /**
  * `.vfxproj`: the editable project as a ZIP archive. See docs/formats/vfxproj.md.
- * project.json is the project of docs/model/schema-v2.md with `file` in place of the
+ * project.json is the project of docs/model/schema-v3.md with `file` in place of the
  * `data` of each asset; the images are the original PNG files, byte for byte.
  */
 export const PACKAGE_FORMAT = 'vfx-studio-project';
@@ -21,7 +21,20 @@ export const PACKAGE_LIMITS = { entries: 64, totalBytes: 32 * 1024 * 1024 } as c
 export const PACKAGE_FILE_BYTES = PACKAGE_LIMITS.totalBytes + 1024 * 1024;
 
 export async function packProject(source: Project): Promise<Blob> {
-  const project = canonicalProject(source);
+  return packDocument(canonicalProject(source));
+}
+
+/**
+ * The same project for programs that only read schema 2. Throws if anything would be lost:
+ * see `toSchemaV2`.
+ */
+export async function packProjectV2(source: Project): Promise<Blob> {
+  const older = toSchemaV2(canonicalProject(source));
+  if (!older.ok) throw new Error(older.reasons[0]);
+  return packDocument(older.document as unknown as Project);
+}
+
+async function packDocument(project: Project): Promise<Blob> {
   const images = project.assets.map(({ id, data }) => ({ name: `assets/${id}.png`, data: bytesFromBase64(data) }));
   const document = {
     ...project,
@@ -31,7 +44,7 @@ export async function packProject(source: Project): Promise<Blob> {
   const manifest = {
     format: PACKAGE_FORMAT,
     formatVersion: PACKAGE_VERSION,
-    schemaVersion: SCHEMA_VERSION,
+    schemaVersion: project.schemaVersion,
     projectId: project.projectId,
     files: await Promise.all(
       files.map(async ({ name, data }) => ({ path: name, bytes: data.length, sha256: await sha256(data) })),

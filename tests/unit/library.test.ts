@@ -137,9 +137,11 @@ describe('adding an effect to a project', () => {
 
   it('is refused as a whole beyond the layer limit', () => {
     const base = named('onda-carregada');
-    expect(applyCommand(base, addEffectCommand(base, base))).toEqual({
+    const [layer] = base.layers;
+    const crowded = { ...base, layers: Array.from({ length: 120 }, (_, i) => ({ ...layer!, id: `c${i}`, visible: false })) };
+    expect(applyCommand(crowded, addEffectCommand(crowded, base))).toEqual({
       ok: false,
-      issues: [{ path: 'layers', message: 'o projeto ficaria com 24 camadas, e o limite é 16' }],
+      issues: [{ path: 'layers', message: 'o projeto ficaria com 132 camadas, e o limite é 128' }],
     });
   });
 

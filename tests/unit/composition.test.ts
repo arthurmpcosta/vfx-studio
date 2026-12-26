@@ -222,7 +222,7 @@ it.each(PRESETS)('preset $name shows something at every quarter second until it 
   const simulation = new Simulation(preset);
   for (let step = 30; step < simulation.durationSteps * 0.6; step += 30) {
     simulation.seek(step);
-    const visible = simulation.snapshot().layers.some((l) => (l.kind === 'particles' ? l.count > 0 : l.alpha > 0));
+    const visible = simulation.snapshot().layers.some((l) => (l.kind === 'particles' ? l.count > 0 : l.kind === 'shape' || l.alpha > 0));
     expect(visible, `step ${step}`).toBe(true);
   }
   expect(simulation.discardedCount).toBe(0);

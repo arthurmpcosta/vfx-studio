@@ -25,3 +25,9 @@ export function lerpColor(from: Rgb, to: Rgb, t: number): number {
   const b = Math.round(lerp(from.b, to.b, t));
   return (r << 16) | (g << 8) | b;
 }
+
+/** Channel by channel, on 0xRRGGBB; white keeps the other colour. */
+export function multiplyColor(a: number, b: number): number {
+  const channel = (shift: number) => Math.round((((a >> shift) & 0xff) * ((b >> shift) & 0xff)) / 255) << shift;
+  return channel(16) | channel(8) | channel(0);
+}

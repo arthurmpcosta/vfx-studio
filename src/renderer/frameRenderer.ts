@@ -41,7 +41,7 @@ export class FrameRenderer {
     return new FrameRenderer(await createWebGLRenderer(), images);
   }
 
-  setProject(project: Pick<Project, 'canvas' | 'assets'>): void {
+  setProject(project: Pick<Project, 'canvas' | 'assets' | 'layers'>): void {
     this.scene.setProject(project, () => this.clearPasses());
   }
 

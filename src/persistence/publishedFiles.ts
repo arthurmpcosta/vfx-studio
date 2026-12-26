@@ -1,5 +1,5 @@
 import { PUBLICATION_FILES, readPublication, type Publication } from '../interop/publication';
-import { readRecipe, type RecipeEffect } from '../interop/recipe';
+import { readRecipe, sameList, type RecipeEffect } from '../interop/recipe';
 import type { ValidationIssue } from '../model/fields';
 import { sha256, type Bytes } from './bytes';
 
@@ -63,6 +63,10 @@ export async function readPublishedFiles(files: ReadonlyMap<string, Bytes>): Pro
   const images = new Map(publication.resources.map(({ file }) => [file, files.get(file)!]));
   const result = readRecipe(content.value, images);
   if (!result.ok) return inside(recipe, result.issues);
+  const { formatVersion, requires } = result.effect;
+  if (formatVersion !== publication.recipe.formatVersion || !sameList(requires, publication.compatibility.requires)) {
+    return fail({ path: `${manifest}#compatibility.requires`, message: 'não corresponde à receita' });
+  }
   const used = new Set(result.effect.assets.map(({ file }) => file));
   const unused = publication.resources.find(({ file }) => !used.has(file));
   if (unused) return fail({ path: unused.file, message: 'a receita não usa este recurso' });

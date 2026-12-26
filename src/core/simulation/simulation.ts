@@ -1,6 +1,8 @@
-import { layerAssetId, type Asset, type Layer, type Project } from '../../model/project';
+import { layerAssetId, visibleLayers, type Asset, type DrawnLayer, type Layer, type Project } from '../../model/project';
 import { Emitter } from '../emitters/emitter';
+import { ShapeBuilder } from '../geometry/shape';
 import { haloSnapshot } from './halo';
+import { PoseTree, type LayerPose } from './pose';
 import type { LayerSnapshot, Snapshot } from './snapshot';
 import { spriteSnapshot } from './sprite';
 import { msToSteps } from './window';
@@ -17,14 +19,23 @@ export interface SimulationInput extends Pick<Project, 'durationMs' | 'simulatio
  */
 export class Simulation<P extends SimulationInput = Project> {
   readonly durationSteps: number;
-  private readonly layers: readonly Layer[];
+  private readonly layers: readonly DrawnLayer[];
+  private readonly poses: PoseTree;
+  private readonly shapes: ReadonlyMap<string, ShapeBuilder>;
   private readonly emitters: ReadonlyMap<string, Emitter>;
   private readonly frameCounts: ReadonlyMap<string, number>;
   private current = 0;
 
   constructor(readonly project: P) {
     this.durationSteps = Math.max(1, msToSteps(project.durationMs, project.simulationHz));
-    this.layers = project.layers.filter((layer) => layer.visible);
+    const visible = visibleLayers(project.layers);
+    this.poses = new PoseTree(visible, project.simulationHz);
+    this.layers = visible.filter((layer) => layer.type !== 'group');
+    this.shapes = new Map(
+      this.layers
+        .filter((layer) => layer.type === 'shape')
+        .map((layer) => [layer.id, new ShapeBuilder(layer, project.simulationHz)]),
+    );
     this.frameCounts = new Map(project.assets.map((asset) => [asset.id, asset.frames.length]));
     this.emitters = new Map(
       this.layers
@@ -86,23 +97,26 @@ export class Simulation<P extends SimulationInput = Project> {
     return this.frameCounts.get(layerAssetId(layer) ?? '') ?? 1;
   }
 
-  private layerSnapshot(layer: Layer): LayerSnapshot {
+  private layerSnapshot(layer: DrawnLayer, pose: LayerPose): LayerSnapshot {
     const { simulationHz } = this.project;
     switch (layer.type) {
       case 'emitter':
-        return this.emitters.get(layer.id)!.snapshot();
+        return this.emitters.get(layer.id)!.snapshot(pose);
       case 'halo':
-        return haloSnapshot(layer, this.current, simulationHz);
+        return haloSnapshot(layer, pose, this.current, simulationHz);
       case 'sprite':
-        return spriteSnapshot(layer, this.current, simulationHz, this.assetFrames(layer));
+        return spriteSnapshot(layer, pose, this.current, simulationHz, this.assetFrames(layer));
+      case 'shape':
+        return this.shapes.get(layer.id)!.snapshot(pose, this.current);
     }
   }
 
   snapshot(): Snapshot {
+    const poses = this.poses.at(this.current);
     return {
       step: this.current,
       timeMs: this.timeMs,
-      layers: this.layers.map((layer) => this.layerSnapshot(layer)),
+      layers: this.layers.map((layer) => this.layerSnapshot(layer, poses.get(layer.id)!)),
     };
   }
 }

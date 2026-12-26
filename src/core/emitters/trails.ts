@@ -1,5 +1,7 @@
 import type { EmitterProperties } from '../../model/project';
-import type { TrailsSnapshot } from '../simulation/snapshot';
+import { createCurve, createRamp } from '../curves/curve';
+import { lerpColor, parseColor } from '../curves/interpolate';
+import type { TrailMaterial, TrailsSnapshot } from '../simulation/snapshot';
 import { msToSteps } from '../simulation/window';
 
 /** Samples per ribbon. With the particle limits, this bounds the memory of a project. */
@@ -23,6 +25,26 @@ export interface LifeLook {
   readonly color: (t: number) => number;
 }
 
+/** What `own` trails add: the curves of the ribbon, compiled. */
+interface OwnLook {
+  readonly color: (t: number) => number;
+  readonly opacity: (t: number) => number;
+  readonly width: (t: number) => number;
+  readonly overLife: (t: number) => number;
+}
+
+function trailMaterial(p: EmitterProperties): TrailMaterial {
+  return {
+    blend: p.trailBlend,
+    order: p.trailOrder,
+    cap: p.trailCap,
+    strands: p.trailStrands.map(({ color, ...strand }) => {
+      const rgb = parseColor(color);
+      return { ...strand, color: lerpColor(rgb, rgb, 0) };
+    }),
+  };
+}
+
 /**
  * Trails keep no history. Acceleration is constant, so the position k steps ago
  * follows from the present one by running the integrator backwards:
@@ -36,6 +58,7 @@ export class TrailBuilder {
   /** Steps a point of the path stays visible. */
   readonly persistence: number;
   readonly snapshot: TrailsSnapshot;
+  private readonly own: OwnLook | null;
 
   constructor(
     private readonly properties: EmitterProperties,
@@ -45,7 +68,17 @@ export class TrailBuilder {
   ) {
     const size = properties.maxParticles * TRAIL_POINTS;
     this.persistence = Math.max(1, msToSteps(properties.trailMs, hz));
+    const own = properties.trailMaterial === 'own';
+    this.own = own
+      ? {
+          color: createRamp(properties.trailColorAlong),
+          opacity: createCurve(properties.trailOpacityAlong),
+          width: createCurve(properties.trailWidthAlong),
+          overLife: createCurve(properties.trailOpacityOverLife),
+        }
+      : null;
     this.snapshot = {
+      material: own ? trailMaterial(properties) : null,
       points: TRAIL_POINTS,
       x: new Float32Array(size),
       y: new Float32Array(size),
@@ -55,18 +88,22 @@ export class TrailBuilder {
     };
   }
 
-  write(index: number, particle: TrailSource): void {
+  /** `opacity` is that of the layer. */
+  write(index: number, particle: TrailSource, opacity: number): void {
     const { trailLengthPx, trailOpacity, trailWidth, trailTaper, trailFade, accelXPxPerS2, accelYPxPerS2 } =
       this.properties;
     const { x, y, width, alpha, color } = this.snapshot;
     const { age, life, vx, vy } = particle;
-    const { dt, look } = this;
+    const { dt, look, own } = this;
     // Seen from now: the path was laid from `age` steps ago until death, if it already came.
     const newest = Math.max(0, age - life);
     const oldest = Math.max(newest, Math.min(age, this.persistence));
     const stepsBetween = (oldest - newest) / (TRAIL_POINTS - 1);
     // Sparks are four times longer than thick.
     const thickness = (this.properties.shape === 'spark' ? 0.25 : 1) * trailWidth * particle.scale;
+
+    const fixedWidth = this.properties.trailWidthMode === 'fixed' ? this.properties.trailWidthPx : null;
+    const ownOpacity = own ? trailOpacity * own.overLife(Math.min(1, age / life)) * opacity : 0;
 
     let length = 0;
     let previousX = 0;
@@ -102,8 +139,14 @@ export class TrailBuilder {
       const tail = Math.min(1, Math.max(ago / this.persistence, length / trailLengthPx));
       x[at] = pointX;
       y[at] = pointY;
+      if (own) {
+        width[at] = (fixedWidth ?? look.size(laidAt) * thickness) * own.width(tail);
+        alpha[at] = own.opacity(tail) * ownOpacity;
+        color[at] = own.color(tail);
+        continue;
+      }
       width[at] = look.size(laidAt) * thickness * (1 - trailTaper * tail);
-      alpha[at] = look.opacity(laidAt) * trailOpacity * (1 - trailFade * tail);
+      alpha[at] = look.opacity(laidAt) * trailOpacity * (1 - trailFade * tail) * opacity;
       color[at] = look.color(laidAt);
     }
   }

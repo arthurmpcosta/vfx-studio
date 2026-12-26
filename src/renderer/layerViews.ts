@@ -1,7 +1,17 @@
-import { Container, Particle, ParticleContainer, Sprite, type Texture } from 'pixi.js';
-import type { HaloSnapshot, LayerSnapshot, LayerTransform, ParticlesSnapshot, SpriteSnapshot } from '../core/simulation/snapshot';
+import { Container, Matrix, Particle, ParticleContainer, Sprite, type Texture } from 'pixi.js';
+import { transformMatrix } from '../core/simulation/pose';
+import type {
+  HaloSnapshot,
+  LayerPlacement,
+  LayerSnapshot,
+  ParticlesSnapshot,
+  ShapeSnapshot,
+  SpriteSnapshot,
+  TrailsSnapshot,
+} from '../core/simulation/snapshot';
 import type { AssetTextures } from './assetTextures';
 import type { ShapeTextures } from './shapeTextures';
+import { StrandMesh } from './strandMesh';
 import { TrailMesh } from './trailMesh';
 
 /** GPU-side counterpart of one layer. Textures are borrowed, not owned. */
@@ -25,16 +35,28 @@ function packColor(rgb: number, alpha: number): number {
   return bgr + ((alpha * 255) << 24);
 }
 
-function applyTransform(node: Container, transform: LayerTransform): void {
-  node.position.set(transform.x, transform.y);
-  node.rotation = transform.rotation;
-  node.scale.set(transform.scaleX, transform.scaleY);
+function applyPlacement(node: Container, { transform, matrix }: LayerPlacement): void {
+  if (transformMatrix(transform).every((value, i) => value === matrix[i])) {
+    node.skew.set(0, 0);
+    node.position.set(transform.x, transform.y);
+    node.rotation = transform.rotation;
+    node.scale.set(transform.scaleX, transform.scaleY);
+    return;
+  }
+  // PixiJS keeps both scales and both skews, which is everything a matrix holds.
+  node.setFromMatrix(new Matrix(...matrix));
+}
+
+/** What decides which mesh draws the trails, and where. */
+function trailKind(trails: TrailsSnapshot | null): string {
+  if (!trails) return 'none';
+  return trails.material ? `${trails.material.strands.length} ${trails.material.order}` : 'particle';
 }
 
 class ParticlesView implements LayerView {
   readonly node = new Container();
   private readonly particles: ParticleContainer<Particle>;
-  private readonly trails: TrailMesh | null;
+  private readonly trails: TrailMesh | StrandMesh | null = null;
   private readonly pool: Particle[] = [];
   private readonly frames: readonly Texture[];
   /** Scale that makes each frame one pixel large. */
@@ -51,9 +73,11 @@ class ParticlesView implements LayerView {
       texture: this.frames[0],
       dynamicProperties: { position: true, vertex: true, rotation: true, color: true, uvs: this.frames.length > 1 },
     });
-    this.trails = trails && new TrailMesh(source.capacity, trails.points);
-    if (this.trails) this.node.addChild(this.trails.node);
     this.node.addChild(this.particles);
+    if (!trails) return;
+    const { material, points } = trails;
+    this.trails = material ? new StrandMesh(source.capacity, points, material.strands.length) : new TrailMesh(source.capacity, points);
+    this.node.addChildAt(this.trails.node, material?.order === 'front' ? 1 : 0);
   }
 
   get particleCount(): number {
@@ -66,13 +90,13 @@ class ParticlesView implements LayerView {
       layer.shape === this.source.shape &&
       layer.assetId === this.source.assetId &&
       layer.capacity === this.source.capacity &&
-      (layer.trails === null) === (this.trails === null)
+      trailKind(layer.trails) === trailKind(this.source.trails)
     );
   }
 
   update(layer: ParticlesSnapshot): void {
-    applyTransform(this.node, layer.transform);
-    if (layer.trails) this.trails?.update(layer.trails, layer.count, layer.blend);
+    applyPlacement(this.node, layer);
+    if (layer.trails) this.trails!.update(layer.trails, layer.count, layer.blend);
     const active = this.particles.particleChildren;
     if (active.length !== layer.count) {
       while (this.pool.length < layer.count) {
@@ -118,7 +142,7 @@ class HaloView implements LayerView {
   }
 
   update(layer: HaloSnapshot): void {
-    applyTransform(this.node, layer.transform);
+    applyPlacement(this.node, layer);
     this.node.visible = layer.alpha > 0 && layer.radius > 0;
     this.sprite.blendMode = layer.blend;
     this.sprite.scale.set((2 * layer.radius) / this.sprite.texture.width);
@@ -151,7 +175,7 @@ class SpriteView implements LayerView {
   }
 
   update(layer: SpriteSnapshot): void {
-    applyTransform(this.node, layer.transform);
+    applyPlacement(this.node, layer);
     this.node.visible = layer.alpha > 0;
     this.sprite.texture = this.frames[layer.frame]!;
     this.sprite.anchor.set(layer.anchorX, layer.anchorY);
@@ -165,7 +189,8 @@ class SpriteView implements LayerView {
   }
 }
 
-export function createLayerView(layer: LayerSnapshot, textures: TextureLibrary): LayerView {
+/** Shapes are drawn several layers at a time, by `ShapeMesh`. */
+export function createLayerView(layer: Exclude<LayerSnapshot, ShapeSnapshot>, textures: TextureLibrary): LayerView {
   switch (layer.kind) {
     case 'particles':
       return new ParticlesView(layer, textures);

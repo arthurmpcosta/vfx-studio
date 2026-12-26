@@ -1,10 +1,14 @@
+import { TRAIL_MATERIAL_DEFAULTS } from '../../src/model/defaults';
 import type { ColorRamp, HexColor, ValueCurve } from '../../src/model/fields';
 import type {
   Asset,
   EmitterLayer,
   EmitterProperties,
+  GroupLayer,
   HaloLayer,
   Project,
+  ShapeLayer,
+  ShapeProperties,
   SpriteLayer,
   SpriteProperties,
 } from '../../src/model/project';
@@ -28,6 +32,10 @@ const COMMON = {
   scaleY: 1,
   startMs: 0,
   durationMs: 1000,
+  opacity: 1,
+  locked: false,
+  parentId: null,
+  animation: [],
 } as const;
 
 /** Synthetic fixtures written for these tests; no external material. */
@@ -76,6 +84,7 @@ export function emitterLayer(
       trailWidth: 1,
       trailTaper: 0,
       trailFade: 1,
+      ...TRAIL_MATERIAL_DEFAULTS,
       ...properties,
     },
   };
@@ -134,6 +143,57 @@ export function spriteLayer(
   };
 }
 
+export function shapeLayer(
+  properties: Partial<ShapeProperties> = {},
+  common: Partial<Omit<ShapeLayer, 'type' | 'properties'>> = {},
+): ShapeLayer {
+  return {
+    ...COMMON,
+    id: 'forma',
+    type: 'shape',
+    name: 'Forma',
+    blend: 'normal',
+    ...common,
+    properties: {
+      primitive: 'rectangle',
+      widthPx: 40,
+      heightPx: 20,
+      radiusPx: 20,
+      innerRadiusPx: 10,
+      sides: 5,
+      startDeg: 0,
+      sweepDeg: 90,
+      lengthPx: 40,
+      thicknessPx: 10,
+      endThicknessPx: 10,
+      cap: 'flat',
+      vertices: [{ x: 0, y: 0 }, { x: 20, y: 0 }, { x: 0, y: 20 }],
+      anchorX: 0.5,
+      anchorY: 0.5,
+      fill: 'solid',
+      fillColor: '#ff0000',
+      fillGradient: {
+        interpolation: 'linear',
+        keys: [{ t: 0, color: '#ff0000', opacity: 1 }, { t: 1, color: '#0000ff', opacity: 0 }],
+      },
+      fillAngleDeg: 0,
+      fillCentreX: 0.5,
+      fillCentreY: 0.5,
+      fillRadius: 1,
+      fillOpacity: 1,
+      strokeEnabled: false,
+      strokeColor: '#ffffff',
+      strokeWidthPx: 2,
+      strokeOpacity: 1,
+      ...properties,
+    },
+  };
+}
+
+export function groupLayer(common: Partial<Omit<GroupLayer, 'type'>> = {}): GroupLayer {
+  return { ...COMMON, id: 'grupo', type: 'group', name: 'Grupo', blend: 'normal', properties: { slot: null }, ...common };
+}
+
 export const SHEET_COLORS: readonly Rgba[] = [
   [255, 0, 0, 255],
   [0, 255, 0, 255],
@@ -164,7 +224,7 @@ export function sheetAsset(overrides: Partial<Asset> = {}): Asset {
 
 export function project(overrides: Partial<Project> = {}): Project {
   return {
-    schemaVersion: 2,
+    schemaVersion: 3,
     projectId: 'teste',
     metadata: { name: 'Teste', author: '' },
     canvas: { width: 128, height: 128 },

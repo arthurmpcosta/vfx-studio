@@ -1,6 +1,7 @@
 import type { SpriteLayer, SpriteProperties } from '../../model/project';
 import { lerpColor, parseColor } from '../curves/interpolate';
-import { layerTransform, type SpriteSnapshot } from './snapshot';
+import type { LayerPose } from './pose';
+import type { SpriteSnapshot } from './snapshot';
 import { windowFade } from './window';
 
 /** Frame shown after `elapsedSeconds`, limited to the frames the asset really has. */
@@ -21,7 +22,13 @@ export function spriteFrame(p: SpriteProperties, elapsedSeconds: number, assetFr
 }
 
 /** Like a halo, a sprite is a pure function of the step. */
-export function spriteSnapshot(layer: SpriteLayer, step: number, hz: number, assetFrames: number): SpriteSnapshot {
+export function spriteSnapshot(
+  layer: SpriteLayer,
+  { placement, opacity }: LayerPose,
+  step: number,
+  hz: number,
+  assetFrames: number,
+): SpriteSnapshot {
   const p = layer.properties;
   const { local, fade } = windowFade(layer, p, step, hz);
   const tint = parseColor(p.tint);
@@ -29,13 +36,13 @@ export function spriteSnapshot(layer: SpriteLayer, step: number, hz: number, ass
     kind: 'sprite',
     layerId: layer.id,
     blend: layer.blend,
-    transform: layerTransform(layer),
+    ...placement,
     assetId: p.assetId,
     // The first visible step shows the first frame.
     frame: spriteFrame(p, Math.max(0, local - 1) / hz, assetFrames),
     anchorX: p.anchorX,
     anchorY: p.anchorY,
-    alpha: p.opacity * fade,
+    alpha: p.opacity * fade * opacity,
     color: lerpColor(tint, tint, 0),
   };
 }

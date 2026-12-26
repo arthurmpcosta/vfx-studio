@@ -13,12 +13,12 @@ const chama = PRESETS.find((preset) => preset.name === 'Chama arcana')!.project;
 /** The editor gives an opened preset an identifier of its own. */
 it('the example package opens as the preset it came from', async () => {
   const result = await unpackProject(new Uint8Array(readFileSync(`${folder}/chama-arcana.vfxproj`)));
-  expect(result).toEqual({ ok: true, project: { ...chama, projectId: expect.any(String) } });
+  expect(result).toEqual({ ok: true, project: { ...chama, projectId: expect.any(String) }, migratedFrom: 2 });
 });
 
 it('the example recipe is what the current code writes', () => {
   const recipe = json('chama-arcana-recipe/recipe.json');
-  expect(effectRecipe({ ...chama, projectId: recipe.effect.id })).toEqual(recipe);
+  expect(effectRecipe({ ...chama, projectId: recipe.effect.id }, 1)).toEqual(recipe);
 });
 
 it.each(['chama-arcana-spritesheet/chama-arcana', 'impacto-frames/impacto'])('%s matches its images', (path) => {

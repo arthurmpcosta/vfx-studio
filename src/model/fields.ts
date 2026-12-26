@@ -14,7 +14,15 @@ export type FieldSpec =
   /** A colour that changes over normalised particle life. */
   | { readonly kind: 'ramp' }
   /** ID of a project asset; whether it exists is checked with the whole project. */
-  | { readonly kind: 'asset'; readonly optional: boolean };
+  | { readonly kind: 'asset'; readonly optional: boolean }
+  /** Colours with their own opacity along a gradient, from 0 to 1. */
+  | { readonly kind: 'gradient' }
+  /** Corners of a closed outline that never crosses itself. */
+  | { readonly kind: 'vertices'; readonly min: number; readonly max: number; readonly limit: number }
+  /** Luminous bands that share the path of a trail, from back to front. */
+  | { readonly kind: 'strands'; readonly max: number }
+  /** Opaque name that a consumer maps to something of its own, or `null`. */
+  | { readonly kind: 'slot' };
 
 export type FieldTable = Readonly<Record<string, FieldSpec>>;
 
@@ -43,6 +51,31 @@ export interface ColorRamp {
   readonly keys: readonly ColorKey[];
 }
 
+export interface GradientStop {
+  readonly t: number;
+  readonly color: HexColor;
+  readonly opacity: number;
+}
+/** Same rules as a curve: 2 to 8 stops, the first at 0 and the last at 1. */
+export interface Gradient {
+  readonly interpolation: CurveInterpolation;
+  readonly keys: readonly GradientStop[];
+}
+export interface Vertex {
+  readonly x: number;
+  readonly y: number;
+}
+export const STRAND_PROFILES = ['soft', 'solid'] as const;
+export interface TrailStrand {
+  /** Multiplies the width of the trail. */
+  readonly width: number;
+  readonly opacity: number;
+  /** Multiplies the colour of the trail; white keeps it. */
+  readonly color: HexColor;
+  /** Across the band: fading towards both edges, or even with a clean edge. */
+  readonly profile: (typeof STRAND_PROFILES)[number];
+}
+
 type FieldValue<S extends FieldSpec> = S extends { kind: 'number' }
   ? number
   : S extends { kind: 'enum'; values: readonly (infer V)[] }
@@ -55,9 +88,15 @@ type FieldValue<S extends FieldSpec> = S extends { kind: 'number' }
           ? ValueCurve
           : S extends { kind: 'ramp' }
             ? ColorRamp
-            : S extends { kind: 'asset'; optional: true }
+            : S extends { kind: 'asset'; optional: true } | { kind: 'slot' }
               ? string | null
-              : string;
+              : S extends { kind: 'gradient' }
+                ? Gradient
+                : S extends { kind: 'vertices' }
+                  ? readonly Vertex[]
+                  : S extends { kind: 'strands' }
+                    ? readonly TrailStrand[]
+                    : string;
 
 export type InferFields<T extends FieldTable> = { readonly [K in keyof T]: FieldValue<T[K]> };
 
@@ -72,6 +111,7 @@ export function isPlainObject(value: unknown): value is Record<string, unknown> 
 }
 
 const COLOR_PATTERN = /^#[0-9a-f]{6}$/;
+const SLOT_PATTERN = /^[a-z0-9-]{1,64}$/;
 const ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 
 export function checkId(value: unknown): string | null {
@@ -103,16 +143,90 @@ export function checkField(value: unknown, spec: FieldSpec): string | null {
       if (!spec.allowEmpty && value.trim() === '') return 'não pode ser vazio';
       return value.length <= spec.maxLength ? null : `deve ter no máximo ${spec.maxLength} caracteres`;
     case 'curve':
-      return checkCurve(value, 'value', { kind: 'number', min: spec.min, max: spec.max });
+      return checkCurve(value, { value: { kind: 'number', min: spec.min, max: spec.max } });
     case 'ramp':
-      return checkCurve(value, 'color', { kind: 'color' });
+      return checkCurve(value, { color: { kind: 'color' } });
+    case 'gradient':
+      return checkCurve(value, { color: { kind: 'color' }, opacity: UNIT });
+    case 'vertices':
+      return checkVertices(value, spec);
+    case 'strands':
+      return checkItems(value, STRAND_FIELDS, { min: 1, max: spec.max }, 'faixa');
+    case 'slot':
+      return value === null || (typeof value === 'string' && SLOT_PATTERN.test(value))
+        ? null
+        : 'deve ter de 1 a 64 letras minúsculas sem acento, dígitos ou "-"';
     case 'asset':
       if (value === null) return spec.optional ? null : 'deve indicar um recurso';
       return checkId(value);
   }
 }
 
-function checkCurve(value: unknown, property: 'value' | 'color', spec: FieldSpec): string | null {
+const UNIT: FieldSpec = { kind: 'number', min: 0, max: 1 };
+const STRAND_FIELDS: FieldTable = {
+  width: { kind: 'number', min: 0, max: 8 },
+  opacity: UNIT,
+  color: { kind: 'color' },
+  profile: { kind: 'enum', values: STRAND_PROFILES },
+};
+
+/** A list of objects with exactly the given fields. */
+function checkItems(value: unknown, table: FieldTable, size: { readonly min: number; readonly max: number }, noun: string): string | null {
+  if (!Array.isArray(value) || value.length < size.min || value.length > size.max) {
+    return `deve ter de ${size.min} a ${size.max} itens`;
+  }
+  const names = Object.keys(table);
+  for (const [index, item] of (value as unknown[]).entries()) {
+    const label = `${noun} ${index + 1}`;
+    if (!isPlainObject(item) || !hasExactly(item, names)) return `${label} deve ter somente "${names.join('", "')}"`;
+    for (const name of names) {
+      const issue = checkField(item[name], table[name]!);
+      if (issue) return `${label}: "${name}" ${issue}`;
+    }
+  }
+  return null;
+}
+
+/** Twice the signed area of a triangle; its sign tells on which side of a→b point c is. */
+export function side(a: Vertex, b: Vertex, c: Vertex): number {
+  return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+}
+
+function within(a: Vertex, b: Vertex, p: Vertex): boolean {
+  return Math.min(a.x, b.x) <= p.x && p.x <= Math.max(a.x, b.x) && Math.min(a.y, b.y) <= p.y && p.y <= Math.max(a.y, b.y);
+}
+
+/** Whether two edges have any point in common. */
+function edgesMeet(a: Vertex, b: Vertex, c: Vertex, d: Vertex): boolean {
+  const [abc, abd, cda, cdb] = [side(a, b, c), side(a, b, d), side(c, d, a), side(c, d, b)].map(Math.sign);
+  if (abc !== abd && cda !== cdb) return true;
+  return (
+    (abc === 0 && within(a, b, c)) || (abd === 0 && within(a, b, d)) || (cda === 0 && within(c, d, a)) || (cdb === 0 && within(c, d, b))
+  );
+}
+
+/** Any renderer must agree on the inside, so the outline may not touch or cross itself. */
+function checkVertices(value: unknown, spec: Extract<FieldSpec, { kind: 'vertices' }>): string | null {
+  const coordinate: FieldSpec = { kind: 'number', min: -spec.limit, max: spec.limit };
+  const issue = checkItems(value, { x: coordinate, y: coordinate }, spec, 'vértice');
+  if (issue) return issue;
+  const points = value as Vertex[];
+  const count = points.length;
+  const at = (index: number) => points[index % count]!;
+  for (let i = 0; i < count; i++) {
+    const [a, b, c] = [at(i), at(i + 1), at(i + 2)];
+    if (a.x === b.x && a.y === b.y) return `os vértices ${i + 1} e ${((i + 1) % count) + 1} estão no mesmo lugar`;
+    // Going straight back over the previous edge leaves no inside.
+    if (side(a, b, c) === 0 && (b.x - a.x) * (c.x - b.x) + (b.y - a.y) * (c.y - b.y) < 0) return 'o contorno não pode se cruzar';
+    for (let j = i + 2; j < count; j++) {
+      if ((j + 1) % count !== i && edgesMeet(a, b, at(j), at(j + 1))) return 'o contorno não pode se cruzar';
+    }
+  }
+  return null;
+}
+
+/** `fields` are what a key holds besides its position. */
+function checkCurve(value: unknown, fields: FieldTable): string | null {
   if (!isPlainObject(value) || !hasExactly(value, ['interpolation', 'keys'])) {
     return 'deve ter somente "interpolation" e "keys"';
   }
@@ -122,16 +236,21 @@ function checkCurve(value: unknown, property: 'value' | 'color', spec: FieldSpec
   if (!Array.isArray(keys) || keys.length < CURVE_KEYS.min || keys.length > CURVE_KEYS.max) {
     return `deve ter de ${CURVE_KEYS.min} a ${CURVE_KEYS.max} pontos`;
   }
+  const names = Object.keys(fields);
   let previous = -1;
   for (const [index, key] of (keys as unknown[]).entries()) {
     const label = `ponto ${index + 1}`;
-    if (!isPlainObject(key) || !hasExactly(key, ['t', property])) return `${label} deve ter somente "t" e "${property}"`;
-    const issue = checkField(key.t, { kind: 'number', min: 0, max: 1 });
+    if (!isPlainObject(key) || !hasExactly(key, ['t', ...names])) {
+      return `${label} deve ter somente "${['t', ...names].join('", "').replace(/, (?=[^,]*$)/, ' e ')}"`;
+    }
+    const issue = checkField(key.t, UNIT);
     if (issue) return `${label}: posição ${issue}`;
     if ((key.t as number) <= previous) return `${label}: posição deve ser maior que a anterior`;
     previous = key.t as number;
-    const valueIssue = checkField(key[property], spec);
-    if (valueIssue) return `${label} ${valueIssue}`;
+    for (const name of names) {
+      const valueIssue = checkField(key[name], fields[name]!);
+      if (valueIssue) return `${label} ${valueIssue}`;
+    }
   }
   if (keys[0].t !== 0 || keys.at(-1).t !== 1) return 'o primeiro ponto deve estar em 0 e o último em 1';
   return null;
@@ -150,6 +269,14 @@ function canonical(value: unknown, spec: FieldSpec): unknown {
   if (spec.kind === 'ramp') {
     const { interpolation, keys } = value as ColorRamp;
     return { interpolation, keys: keys.map((key) => ({ t: key.t, color: key.color })) };
+  }
+  if (spec.kind === 'gradient') {
+    const { interpolation, keys } = value as Gradient;
+    return { interpolation, keys: keys.map(({ t, color, opacity }) => ({ t, color, opacity })) };
+  }
+  if (spec.kind === 'vertices') return (value as readonly Vertex[]).map(({ x, y }) => ({ x, y }));
+  if (spec.kind === 'strands') {
+    return (value as readonly TrailStrand[]).map(({ width, opacity, color, profile }) => ({ width, opacity, color, profile }));
   }
   return value;
 }

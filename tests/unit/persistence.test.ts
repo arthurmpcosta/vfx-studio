@@ -51,14 +51,14 @@ describe('rejection', () => {
   });
 
   it('reports each missing field once', () => {
-    const paths = issuePaths(parseProject('{"schemaVersion": 2}'));
+    const paths = issuePaths(parseProject('{"schemaVersion": 3}'));
     expect(paths).toHaveLength(9);
     expect(new Set(paths).size).toBe(9);
   });
 
   it('reports only the version when it is unsupported', () => {
     const result = broken((data) => {
-      data.schemaVersion = 3;
+      data.schemaVersion = 4;
       data.layers = 'x';
     });
     expect(issuePaths(result)).toEqual(['schemaVersion']);
@@ -79,7 +79,7 @@ describe('rejection', () => {
     ['unsafe id', (d) => (d.projectId = '../x'), 'projectId'],
     ['other simulation rate', (d) => (d.simulationHz = 60), 'simulationHz'],
     ['no layers', (d) => (d.layers = []), 'layers'],
-    ['too many layers', (d) => (d.layers = Array(17).fill(d.layers[0])), 'layers'],
+    ['too many layers', (d) => (d.layers = Array(129).fill(d.layers[0])), 'layers'],
     ['missing section', (d) => (d.metadata = null), 'metadata'],
   ])('refuses: %s', (_name, change, path) => {
     expect(issuePaths(broken(change))).toContain(path);

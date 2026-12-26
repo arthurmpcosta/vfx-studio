@@ -14,7 +14,7 @@ const reference = JSON.parse(read('reference.json')) as Record<string, Record<st
 function summarise(layer: LayerSnapshot): string {
   const n = (value: number) => (Math.round(value * 1e6) / 1e6 + 0).toFixed(6);
   const { x, y } = layer.transform;
-  if (layer.kind === 'sprite') throw new Error('V0.1A had no sprites');
+  if (layer.kind === 'sprite' || layer.kind === 'shape') throw new Error(`V0.1A had no ${layer.kind}`);
   const rows =
     layer.kind === 'halo'
       ? [[x, y, layer.radius, layer.alpha, layer.color].map(n).join()]

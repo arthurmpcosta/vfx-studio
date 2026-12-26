@@ -2,7 +2,8 @@ import type { EmitterLayer } from '../../model/project';
 import { createCurve, createRamp } from '../curves/curve';
 import { clamp01 } from '../curves/interpolate';
 import { createStream, type RandomStream } from '../random/prng';
-import { DEG_TO_RAD, layerTransform, type LayerTransform, type ParticlesSnapshot } from '../simulation/snapshot';
+import type { LayerPose } from '../simulation/pose';
+import { DEG_TO_RAD, type ParticlesSnapshot } from '../simulation/snapshot';
 import { createWindow, localStep } from '../simulation/window';
 import { TrailBuilder, type LifeLook } from './trails';
 
@@ -23,7 +24,6 @@ export class Emitter {
 
   private readonly window;
   private readonly dt: number;
-  private readonly transform: LayerTransform;
   private readonly look: LifeLook;
   private readonly trails: TrailBuilder | null;
   /** Steps a dead particle keeps its slot while the trail fades. */
@@ -58,7 +58,6 @@ export class Emitter {
     const capacity = p.maxParticles;
     this.dt = 1 / hz;
     this.window = createWindow(layer.startMs, layer.durationMs, hz);
-    this.transform = layerTransform(layer);
     this.look = {
       size: createCurve(p.sizeOverLife),
       opacity: createCurve(p.opacityOverLife),
@@ -184,7 +183,7 @@ export class Emitter {
     }
   }
 
-  snapshot(): ParticlesSnapshot {
+  snapshot({ placement, opacity }: LayerPose): ParticlesSnapshot {
     const p = this.layer.properties;
     const { size, rotation, alpha, color, frame } = this.out;
     const { x, y, vx, vy, age, life, scale, look, trails } = this;
@@ -193,7 +192,7 @@ export class Emitter {
       const dead = age[i]! >= life[i]!;
       const t = clamp01(age[i]! / life[i]!);
       size[i] = dead ? 0 : look.size(t) * scale[i]!;
-      alpha[i] = dead ? 0 : look.opacity(t);
+      alpha[i] = dead ? 0 : look.opacity(t) * opacity;
       color[i] = look.color(t);
       rotation[i] =
         (followsVelocity ? Math.atan2(vy[i]!, vx[i]!) : 0) + this.angle[i]! + this.spin[i]! * age[i]!;
@@ -206,7 +205,7 @@ export class Emitter {
         age: age[i]!,
         life: life[i]!,
         scale: scale[i]!,
-      });
+      }, opacity);
     }
     return {
       kind: 'particles',
@@ -214,7 +213,7 @@ export class Emitter {
       shape: p.shape,
       assetId: p.shape === 'image' ? p.assetId : null,
       blend: this.layer.blend,
-      transform: this.transform,
+      ...placement,
       capacity: p.maxParticles,
       count: this.count,
       x,

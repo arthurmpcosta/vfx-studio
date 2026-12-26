@@ -123,7 +123,7 @@ export class TrailMesh {
 }
 
 /** 0xRRGGBB and opacity to little-endian RGBA bytes. */
-function premultiply(rgb: number, alpha: number): number {
+export function premultiply(rgb: number, alpha: number): number {
   const channel = (shift: number) => Math.round(((rgb >> shift) & 0xff) * alpha);
   return ((Math.round(alpha * 255) << 24) | (channel(0) << 16) | (channel(8) << 8) | channel(16)) >>> 0;
 }
