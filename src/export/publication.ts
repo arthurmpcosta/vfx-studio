@@ -3,21 +3,22 @@ import {
   COMPATIBILITY,
   PUBLICATION_FILES,
   PUBLICATION_FORMAT,
-  PUBLICATION_VERSION,
   type Publication,
   type PublicationIdentity,
+  type PublicationVersion,
 } from '../interop/publication';
-import { RECIPE_VERSION, recipeImagePath } from '../interop/recipe';
+import { recipeImagePath, requiredCapabilities } from '../interop/recipe';
 import { sameJson } from '../model/equality';
 import type { ValidationIssue } from '../model/fields';
+import { toSchemaV2 } from '../model/migrate';
 import { LIMITS, SCHEMA_VERSION, usedAssets, type Project } from '../model/project';
 import { bytesFromBase64 } from '../persistence/base64';
 import { jsonBytes, sha256, type Bytes } from '../persistence/bytes';
 import { canonicalProject } from '../persistence/projectJson';
-import { PACKAGE_LIMITS, packProject, PROJECT_DOCUMENT, unpackProject } from '../persistence/projectPackage';
+import { PACKAGE_LIMITS, packProject, packProjectV2, PROJECT_DOCUMENT, unpackProject } from '../persistence/projectPackage';
 import { parseJsonFile, readPublishedFiles, type PublishedResult } from '../persistence/publishedFiles';
 import { readZip, ZipWriter } from '../persistence/zip';
-import { effectRecipe } from './recipe';
+import { effectRecipe, recipeLayers } from './recipe';
 
 export const PUBLICATION_LIMITS = {
   /** Size of the ZIP file, checked before opening it. */
@@ -39,35 +40,58 @@ function describe(issues: readonly ValidationIssue[]): string {
 }
 
 /**
+ * What keeps a project from being published in version 1; empty when it can be. Stricter
+ * than for a recipe alone, because the editable source has to come back identical too.
+ */
+export function publicationV1Blockers(project: Project): readonly string[] {
+  const older = toSchemaV2(project);
+  return older.ok ? [] : older.reasons;
+}
+
+/**
  * The editable source, the recipe made from it, its images and the manifest, as one ZIP.
  * The result is read back and checked as a consumer would before anyone gets it, so an
  * inconsistent package is never produced. Rejects with a message for the user.
+ *
+ * Version 1 carries the source in schema 2, so that programs made for it can read both.
  */
-export async function packPublication(source: Project, identity: PublicationIdentity, publishedAt: string): Promise<Blob> {
+export async function packPublication(
+  source: Project,
+  identity: PublicationIdentity,
+  publishedAt: string,
+  version: PublicationVersion,
+): Promise<Blob> {
   const { effectId, consumer, revision, baseRevision } = identity;
   const problems = checkIdentity(identity);
   if (problems.length > 0) throw new Error(describe(problems));
   const project = canonicalProject(source);
-  if (!project.layers.some((layer) => layer.visible)) throw new Error('nenhuma camada visível para publicar');
+  const layers = recipeLayers(project);
+  if (layers.length === 0) throw new Error('nenhuma camada visível para publicar');
+  const [blocker] = version === 1 ? publicationV1Blockers(project) : [];
+  if (blocker) throw new Error(`a versão 1 não representa este projeto (${blocker})`);
 
-  const sourceBytes = await bytesOf(await packProject(project));
-  const recipeBytes = jsonBytes(effectRecipe(project));
+  const sourceBytes = await bytesOf(await (version === 1 ? packProjectV2(project) : packProject(project)));
+  const recipeBytes = jsonBytes(effectRecipe(project, version));
   const images = usedAssets(project).map(({ id, data }) => ({ name: recipeImagePath(id), data: bytesFromBase64(data) }));
   const manifest: Publication = {
     format: PUBLICATION_FORMAT,
-    formatVersion: PUBLICATION_VERSION,
+    formatVersion: version,
     effectId,
     consumer,
     revision,
     baseRevision,
     publishedAt,
     playback: 'oneShot',
-    source: { file: PUBLICATION_FILES.source, schemaVersion: SCHEMA_VERSION, contentSha256: await projectHash(sourceBytes) },
-    recipe: { file: PUBLICATION_FILES.recipe, formatVersion: RECIPE_VERSION, sha256: await sha256(recipeBytes) },
+    source: {
+      file: PUBLICATION_FILES.source,
+      schemaVersion: version === 1 ? 2 : SCHEMA_VERSION,
+      contentSha256: await projectHash(sourceBytes),
+    },
+    recipe: { file: PUBLICATION_FILES.recipe, formatVersion: version, sha256: await sha256(recipeBytes) },
     resources: await Promise.all(
       images.map(async ({ name, data }) => ({ file: name, bytes: data.length, sha256: await sha256(data) })),
     ),
-    compatibility: { ...COMPATIBILITY, requires: [] },
+    compatibility: { ...COMPATIBILITY[version], requires: requiredCapabilities(layers) },
   };
 
   const zip = new ZipWriter();
@@ -118,7 +142,7 @@ export async function unpackPublication(bytes: Bytes): Promise<UnpackedPublicati
     return fail(file, 'o conteúdo não corresponde ao manifesto');
   }
   const recipe = parseJsonFile(files, PUBLICATION_FILES.recipe);
-  if ('issue' in recipe || !sameJson(effectRecipe(opened.project), recipe.value)) {
+  if ('issue' in recipe || !sameJson(effectRecipe(opened.project, published.publication.recipe.formatVersion), recipe.value)) {
     return fail(PUBLICATION_FILES.recipe, 'a receita não corresponde ao projeto de origem');
   }
   return { ...published, project: opened.project, files };

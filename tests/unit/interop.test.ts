@@ -12,7 +12,7 @@ import { pngFromBase64, toBase64 } from '../../src/model/png';
 import { LIMITS, usedAssets, type ParticleShape, type Project } from '../../src/model/project';
 import { bytesFromBase64 } from '../../src/persistence/base64';
 import { sha256, type Bytes } from '../../src/persistence/bytes';
-import { packProject, unpackProject } from '../../src/persistence/projectPackage';
+import { packProjectV2, unpackProject } from '../../src/persistence/projectPackage';
 import { readPublishedFiles } from '../../src/persistence/publishedFiles';
 import { ZipWriter } from '../../src/persistence/zip';
 import { PRESETS } from '../../src/presets/presets';
@@ -20,14 +20,15 @@ import {
   conformanceText,
   consumerFiles,
   FIXTURE_DATE,
-  FIXTURE_FOLDER,
   FIXTURE_IDENTITY,
   FIXTURE_PROJECT,
-  FIXTURE_ZIP,
+  FIXTURES,
   fixtureFiles,
+  VECTORS,
 } from '../fixtures/interop';
 import { emitterLayer, haloLayer, project, sheetAsset, spriteLayer } from '../fixtures/projects';
 
+const { folder: FIXTURE_FOLDER, zip: FIXTURE_ZIP } = FIXTURES[1];
 type Mutable = Record<string, any>;
 
 const text = (value: string): Bytes => new TextEncoder().encode(value);
@@ -35,7 +36,7 @@ const json = (value: unknown): Bytes => text(JSON.stringify(value));
 const parse = (bytes: Uint8Array): Mutable => JSON.parse(new TextDecoder().decode(bytes));
 const read = async (blob: Blob): Promise<Bytes> => new Uint8Array(await blob.arrayBuffer());
 const imagesOf = (source: Project) => new Map(usedAssets(source).map(({ id, data }) => [recipeImagePath(id), bytesFromBase64(data)]));
-const recipeOf = (source: Project): Mutable => JSON.parse(JSON.stringify(effectRecipe(source)));
+const recipeOf = (source: Project): Mutable => JSON.parse(JSON.stringify(effectRecipe(source, 1)));
 
 /** One layer of each type, each emitter variant and an image. */
 const composition = (): Project =>
@@ -57,9 +58,9 @@ describe('recipe reader', () => {
     const [original, copy] = [new Simulation(preset), new Simulation(result.effect)];
     expect(copy.durationSteps).toBe(original.durationSteps);
     // Comparing text is much faster than structural equality, and as strict.
-    const states = (simulation: Simulation<SimulationInput>) => createHash('sha256').update(JSON.stringify(simulationState(simulation))).digest('hex');
+    const states = (simulation: Simulation<SimulationInput>) => createHash('sha256').update(JSON.stringify(simulationState(simulation, 1))).digest('hex');
     do {
-      if (states(copy) !== states(original)) expect(simulationState(copy)).toEqual(simulationState(original));
+      if (states(copy) !== states(original)) expect(simulationState(copy, 1)).toEqual(simulationState(original, 1));
     } while (original.step() && copy.step());
     expect(copy.stepIndex).toBe(original.stepIndex);
   });
@@ -91,7 +92,7 @@ describe('recipe reader', () => {
     const state = (seed: number) => {
       const simulation = new Simulation({ ...result.effect, seed });
       simulation.seek(10);
-      return simulationState(simulation);
+      return simulationState(simulation, 1);
     };
     expect(state(7)).toEqual(state(7));
     expect(state(7)).not.toEqual(state(8));
@@ -106,7 +107,7 @@ describe('recipe reader', () => {
 
   it.each<[string, (recipe: Mutable) => void, string]>([
     ['another format', (r) => (r.format = 'x'), 'format: '],
-    ['a newer version', (r) => (r.formatVersion = 2), 'formatVersion: versão não suportada'],
+    ['a newer version', (r) => (r.formatVersion = 3), 'formatVersion: versão não suportada'],
     ['another random algorithm', (r) => (r.simulation.random = 'sfc32/2'), 'simulation.random: não suportado'],
     ['another integration', (r) => (r.simulation.integration = 'verlet/1'), 'simulation.integration: não suportado'],
     ['another colour interpolation', (r) => (r.simulation.colorInterpolation = 'oklab'), 'simulation.colorInterpolation: não suportado'],
@@ -184,7 +185,7 @@ describe('publication manifest', () => {
 
   it.each<[string, (m: Mutable) => void, string]>([
     ['another format', (m) => (m.format = 'x'), 'format'],
-    ['a newer version', (m) => (m.formatVersion = 2), 'formatVersion'],
+    ['a newer version', (m) => (m.formatVersion = 3), 'formatVersion'],
     ['an unknown field', (m) => (m.anchor = 'x'), 'anchor'],
     ['a missing field', (m) => delete m.consumer, 'consumer'],
     ['an effect ID with a path', (m) => (m.effectId = '../x'), 'effectId'],
@@ -229,7 +230,7 @@ describe('publication manifest', () => {
 
 describe('publication package', () => {
   const identity = { effectId: 'teste-a', consumer: 'exemplo', revision: 3, baseRevision: 2 };
-  const pack = async (source = composition()) => read(await packPublication(source, identity, FIXTURE_DATE));
+  const pack = async (source = composition()) => read(await packPublication(source, identity, FIXTURE_DATE, 1));
 
   it('keeps the source, the recipe made from it and the images together', async () => {
     const source = composition();
@@ -240,7 +241,7 @@ describe('publication package', () => {
     expect([...result.files.keys()]).toEqual(['publication.json', 'recipe.json', 'source.vfxproj', 'images/folha.png']);
     // Also what the recipe leaves out: hidden layers, unused images and inactive settings.
     expect(result.project).toEqual(source);
-    expect(await unpackProject(result.files.get('source.vfxproj')!)).toEqual({ ok: true, project: source });
+    expect(await unpackProject(result.files.get('source.vfxproj')!)).toEqual({ ok: true, project: source, migratedFrom: 2 });
     expect(parse(result.files.get('recipe.json')!)).toEqual(recipeOf(source));
     expect(result.publication).toMatchObject({ ...identity, publishedAt: FIXTURE_DATE, source: { schemaVersion: 2 } });
     // The effect's identity is the consumer's, not the project's.
@@ -260,7 +261,7 @@ describe('publication package', () => {
   });
 
   it('refuses to pack what a consumer would refuse', async () => {
-    const attempt = (source: Project, change: object = {}, date = FIXTURE_DATE) => packPublication(source, { ...identity, ...change }, date);
+    const attempt = (source: Project, change: object = {}, date = FIXTURE_DATE) => packPublication(source, { ...identity, ...change }, date, 1);
     await expect(attempt(composition(), { effectId: 'Com Espaço' })).rejects.toThrow('effectId');
     await expect(attempt(composition(), { baseRevision: 3 })).rejects.toThrow('revision');
     await expect(attempt(composition(), {}, 'ontem')).rejects.toThrow('publishedAt');
@@ -296,7 +297,7 @@ describe('publication package', () => {
     change(data);
     files.set(name, json(data));
   };
-  const otherSource = async () => read(await packProject({ ...composition(), seed: 8 }));
+  const otherSource = async () => read(await packProjectV2({ ...composition(), seed: 8 }));
 
   it.each<[string, (files: Map<string, Bytes>) => void | Promise<void>, string, boolean?]>([
     ['nothing', () => {}, 'ok'],
@@ -350,18 +351,18 @@ describe('publication package', () => {
   });
 
   it('plays from the files alone, without the source', async () => {
-    const files = new Map([...(await fixtureFiles())].filter(([name]) => name !== FIXTURE_ZIP && !name.endsWith('.vfxproj'))
+    const files = new Map([...(await fixtureFiles(1))].filter(([name]) => name !== FIXTURE_ZIP && !name.endsWith('.vfxproj'))
       .map(([name, data]) => [name.slice(FIXTURE_FOLDER.length + 1), data as Bytes]));
     expect(await readPublishedFiles(files)).toMatchObject({ ok: true, effect: { id: FIXTURE_PROJECT.projectId } });
   });
 });
 
-/** Refresh with `npm run interop`. */
-describe('interop/', () => {
+/** Frozen: if one of these fails, the code broke version 1, and the files must not change. */
+describe('interop/, version 1', () => {
   const vectors = () => JSON.parse(readFileSync('interop/conformance/vectors.json', 'utf8')) as ConformanceDocument;
 
   it('holds the vectors that the current code produces', () => {
-    expect(conformanceText()).toBe(readFileSync('interop/conformance/vectors.json', 'utf8'));
+    expect(conformanceText(1)).toBe(readFileSync('interop/conformance/vectors.json', 'utf8'));
     expect(checkConformance(vectors())).toEqual([]);
   });
 
@@ -380,12 +381,12 @@ describe('interop/', () => {
     expect(count((s) => (s.layers[0].rotation[0] = null))).toBe(2);
     expect(count((s) => s.layers.reverse(), 'ordenacao', 1)).toBeGreaterThan(2);
     const broken = vectors();
-    Object.assign(broken.cases[0]!.recipe, { formatVersion: 2 });
+    Object.assign(broken.cases[0]!.recipe, { formatVersion: 3 });
     expect(checkConformance(broken)).toEqual([expect.stringContaining('receita recusada em formatVersion')]);
   });
 
   it('holds the fixture that the current code publishes', async () => {
-    const files = await fixtureFiles();
+    const files = await fixtureFiles(1);
     for (const [path, data] of files) {
       expect(existsSync(path), path).toBe(true);
       if (path !== FIXTURE_ZIP && !path.endsWith('.vfxproj')) expect(Buffer.from(data).equals(readFileSync(path)), path).toBe(true);
@@ -404,8 +405,41 @@ describe('interop/', () => {
     expect([simulation.aliveCount, simulation.discardedCount]).toEqual([0, 0]);
   });
 
-  it('lists every file a consumer copies, with its current hash', () => {
+  it('is byte for byte what was agreed', () => {
     const listed = JSON.parse(readFileSync('interop/consumer-files.json', 'utf8')) as Mutable;
+    for (const { path, sha256: hash } of [listed.license, listed.conformance]) {
+      expect(createHash('sha256').update(readFileSync(path)).digest('hex'), path).toBe(hash);
+    }
+    expect(createHash('sha256').update(readFileSync('interop/consumer-files.json')).digest('hex')).toBe(CONSUMER_FILES_V1);
+  });
+});
+
+/** Of commit a69cd16. */
+const CONSUMER_FILES_V1 = 'bc4f61788f49223c22f049e1100fedc179a56fa24b0b67d24211a7db3259e1ca';
+
+/** Refresh with `npm run interop`. */
+describe('interop/v2/', () => {
+  it('holds the vectors that the current code produces', () => {
+    const stored = readFileSync(VECTORS[2], 'utf8');
+    expect(conformanceText(2)).toBe(stored);
+    expect(checkConformance(JSON.parse(stored))).toEqual([]);
+  });
+
+  it('holds the fixture that the current code publishes', async () => {
+    const { zip, folder, project: source } = FIXTURES[2];
+    for (const [path, data] of await fixtureFiles(2)) {
+      expect(existsSync(path), path).toBe(true);
+      if (path !== zip && !path.endsWith('.vfxproj')) expect(Buffer.from(data).equals(readFileSync(path)), path).toBe(true);
+    }
+    const stored = await unpackPublication(new Uint8Array(readFileSync(zip)));
+    if (!stored.ok) throw new Error(JSON.stringify(stored.issues));
+    expect(stored.project).toEqual(source);
+    expect(stored.publication.compatibility.requires).toEqual(['groups/1', 'layer-animation/1', 'shapes/1', 'trail-material/1']);
+    for (const [name, data] of stored.files) expect(Buffer.from(data).equals(readFileSync(`${folder}/${name}`)), name).toBe(true);
+  });
+
+  it('lists every file a consumer copies, with its current hash', () => {
+    const listed = JSON.parse(readFileSync('interop/v2/consumer-files.json', 'utf8')) as Mutable;
     expect(listed).toEqual(consumerFiles());
     const runtime = listed.runtime.files.map((file: Mutable) => file.path) as string[];
     expect(runtime.filter((path) => !/^src\/(core|interop|model)\//.test(path))).toEqual([]);

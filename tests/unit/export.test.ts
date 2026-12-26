@@ -22,6 +22,7 @@ import { emitterLayer, haloLayer, project, sheetAsset, spriteLayer } from '../fi
 
 const settings = (overrides: Partial<ExportSettings> = {}): ExportSettings => ({
   kind: 'sequence',
+  contract: 'auto',
   scale: 1,
   smoothing: false,
   background: null,
@@ -179,7 +180,7 @@ describe('metadata', () => {
         { index: 2, image: 1, x: 2, y: 2, width: 64, height: 64, timeMs: 2000 / 30, durationMs: 1000 / 30, step: 9 },
       ],
       source: {
-        schemaVersion: 2,
+        schemaVersion: 3,
         canvas: { width: 128, height: 128 },
         projectDurationMs: 2000,
         startMs: 0,
@@ -216,7 +217,7 @@ describe('recipe', () => {
         spriteLayer({ anchorY: 1 }),
       ],
     });
-    const recipe = effectRecipe(source) as any;
+    const recipe = effectRecipe(source, 1) as any;
     expect(recipe).toMatchObject({
       format: 'vfx-studio-recipe',
       formatVersion: 1,
@@ -243,18 +244,18 @@ describe('recipe', () => {
   });
 
   /** Every value of the project must reach the recipe, so a new field is not forgotten. */
-  it('carries every emitter, halo and sprite field', () => {
+  it.each([1, 2] as const)('carries every emitter, halo and sprite field in version %i', (version) => {
     const numbers = (value: unknown): number[] =>
       typeof value === 'number' ? [value] : value && typeof value === 'object' ? Object.values(value).flatMap(numbers) : [];
     let next = 1000;
     const marked = (properties: object) =>
       Object.fromEntries(Object.entries(properties).map(([key, value]) => [key, typeof value === 'number' ? next++ : value]));
-    const inactive = { burstCount: 0, framesPerSecond: 0 };
+    const inactive = { burstCount: 0, framesPerSecond: 0, trailWidthPx: 0 };
     const layers = [emitterLayer({ trailEnabled: true }), haloLayer(), spriteLayer()].map((layer) => ({
       ...layer,
       properties: { ...marked(layer.properties), ...(layer.type === 'emitter' && inactive) },
     })) as unknown as Project['layers'];
-    const written = new Set(numbers(effectRecipe(project({ layers }))));
+    const written = new Set(numbers(effectRecipe(project({ layers }), version)));
     for (let value = 1000; value < next; value++) {
       const [layer, field] = layers.flatMap((l) => Object.entries(l.properties).filter(([, v]) => v === value).map(([k]) => [l.type, k]))[0] ?? [];
       if (field) expect(written, `${layer}.${field}`).toContain(value);
@@ -263,7 +264,7 @@ describe('recipe', () => {
 
   it('packs the original images', async () => {
     const source = project({ assets: [sheetAsset()], layers: [spriteLayer()] });
-    const file = await exportRecipe(source, 'teste');
+    const file = await exportRecipe(source, 'teste', 1);
     expect(file.name).toBe('teste-recipe.zip');
     const files = await readZip(new Uint8Array(await file.data.arrayBuffer()), { entries: 9, totalBytes: 1e6 });
     expect([...files.keys()]).toEqual(['recipe.json', 'images/folha.png']);
@@ -382,7 +383,7 @@ describe('running an export', () => {
     const { source: frames } = fakeSource();
     const plan = planRaster(source, settings({ kind: 'sheet', endMs: 100 }), 0);
     await exportRaster(plan, frames, { signal: new AbortController().signal, onProgress: () => {} });
-    await exportRecipe(source, 'x');
+    await exportRecipe(source, 'x', 1);
     expect(serializeProject(source)).toBe(before);
   });
 });

@@ -1,0 +1,41 @@
+{
+  "format": "vfx-studio-publication",
+  "formatVersion": 2,
+  "effectId": "clarao-composto",
+  "consumer": "exemplo",
+  "revision": 1,
+  "baseRevision": 0,
+  "publishedAt": "2026-12-26T00:00:00.000Z",
+  "playback": "oneShot",
+  "source": {
+    "file": "source.vfxproj",
+    "schemaVersion": 3,
+    "contentSha256": "0dacc5bb77d43e5df8f124bdc6a3f71479f10751ccb06953ba85cb56e54f8b36"
+  },
+  "recipe": {
+    "file": "recipe.json",
+    "formatVersion": 2,
+    "sha256": "20381eff3b1f083b97d1bed658d3e50edb46154f454adf6e089d596597cd99c2"
+  },
+  "resources": [
+    {
+      "file": "images/particula.png",
+      "bytes": 1373,
+      "sha256": "3f562e773f57d738cbdd1dc12d863efd5d93a882755d1a0c2e940cd841d42ff2"
+    }
+  ],
+  "compatibility": {
+    "stepsPerSecond": 120,
+    "random": "sfc32-splitmix32-fnv1a/1",
+    "integration": "semi-implicit-euler/1",
+    "keyframes": "cubic-bezier-bisection/1",
+    "hierarchy": "affine-matrix-product/1",
+    "geometry": "shape-triangles/1",
+    "requires": [
+      "groups/1",
+      "layer-animation/1",
+      "shapes/1",
+      "trail-material/1"
+    ]
+  }
+}

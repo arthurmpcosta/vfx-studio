@@ -1,5 +1,6 @@
-// Writes interop/: the published fixture, the conformance vectors and the list of files a
+// Writes interop/v2/: the published fixture, the conformance vectors and the list of files a
 // consumer copies, with their hashes. Run after changing any of those files: npm run interop
+// The rest of interop/ is version 1, frozen; nothing writes it.
 import { mkdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { createServer } from 'vite';

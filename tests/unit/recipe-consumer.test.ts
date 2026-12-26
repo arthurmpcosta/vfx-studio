@@ -101,7 +101,7 @@ function particlesAt(seed: number, layer: any, frames: number, step: number) {
 }
 
 it.each(PRESETS.map(({ name, project }) => [name, project] as const))('%s can be rebuilt from its recipe alone', (_, project) => {
-  const recipe = JSON.parse(JSON.stringify(effectRecipe(project)));
+  const recipe = JSON.parse(JSON.stringify(effectRecipe(project, 1)));
   const simulation = new Simulation(project);
   let compared = 0;
   for (const step of [1, 30, 100, 200]) {

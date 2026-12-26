@@ -1,0 +1,546 @@
+{
+  "format": "vfx-studio-recipe",
+  "formatVersion": 2,
+  "generator": "VFX Studio",
+  "effect": {
+    "id": "fixture-clarao-composto",
+    "name": "Clarão composto",
+    "author": "VFX Studio"
+  },
+  "canvas": {
+    "width": 128,
+    "height": 128
+  },
+  "conventions": {
+    "origin": "canvas-centre",
+    "xAxis": "right",
+    "yAxis": "down",
+    "angles": "degrees-clockwise",
+    "time": "ms"
+  },
+  "timeline": {
+    "durationMs": 500,
+    "loop": true
+  },
+  "simulation": {
+    "stepsPerSecond": 120,
+    "seed": 20261226,
+    "random": "sfc32-splitmix32-fnv1a/1",
+    "integration": "semi-implicit-euler/1",
+    "colorInterpolation": "srgb-gamma",
+    "keyframes": "cubic-bezier-bisection/1",
+    "hierarchy": "affine-matrix-product/1",
+    "geometry": "shape-triangles/1"
+  },
+  "requires": [
+    "groups/1",
+    "layer-animation/1",
+    "shapes/1",
+    "trail-material/1"
+  ],
+  "images": [
+    {
+      "id": "particula",
+      "file": "images/particula.png",
+      "name": "Partícula de energia",
+      "author": "VFX Studio",
+      "license": "MIT",
+      "filter": "nearest",
+      "width": 36,
+      "height": 9,
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 9,
+          "height": 9
+        },
+        {
+          "x": 9,
+          "y": 0,
+          "width": 9,
+          "height": 9
+        },
+        {
+          "x": 18,
+          "y": 0,
+          "width": 9,
+          "height": 9
+        },
+        {
+          "x": 27,
+          "y": 0,
+          "width": 9,
+          "height": 9
+        }
+      ]
+    }
+  ],
+  "layers": [
+    {
+      "id": "corpo",
+      "name": "Corpo",
+      "type": "group",
+      "parent": null,
+      "opacity": 1,
+      "startMs": 0,
+      "transform": {
+        "x": 0,
+        "y": 0,
+        "rotationDeg": 20,
+        "scaleX": 1,
+        "scaleY": 1
+      },
+      "animation": [
+        {
+          "property": "scaleX",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 0.4,
+              "easing": "bezier",
+              "curve": [
+                0,
+                0.3333333333333333,
+                0.3333333333333333,
+                0.6666666666666666
+              ]
+            },
+            {
+              "timeMs": 200,
+              "value": 1.2,
+              "easing": "linear"
+            }
+          ]
+        }
+      ],
+      "group": {
+        "slot": "corpo"
+      }
+    },
+    {
+      "id": "lasca",
+      "name": "Lasca",
+      "type": "shape",
+      "parent": "corpo",
+      "blend": "normal",
+      "opacity": 1,
+      "startMs": 0,
+      "durationMs": 420,
+      "transform": {
+        "x": 0,
+        "y": 0,
+        "rotationDeg": -35,
+        "scaleX": 1,
+        "scaleY": 1
+      },
+      "animation": [
+        {
+          "property": "x",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 0,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                1,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 400,
+              "value": 46,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "property": "opacity",
+          "keys": [
+            {
+              "timeMs": 250,
+              "value": 1,
+              "easing": "linear"
+            },
+            {
+              "timeMs": 410,
+              "value": 0,
+              "easing": "linear"
+            }
+          ]
+        }
+      ],
+      "shape": {
+        "geometry": {
+          "type": "path",
+          "vertices": [
+            {
+              "x": -14,
+              "y": 0
+            },
+            {
+              "x": 0,
+              "y": -7
+            },
+            {
+              "x": 22,
+              "y": 1
+            },
+            {
+              "x": 2,
+              "y": 6
+            }
+          ]
+        },
+        "fill": {
+          "type": "linear",
+          "opacity": 1,
+          "gradient": {
+            "interpolation": "linear",
+            "keys": [
+              {
+                "t": 0,
+                "color": "#2d4a74",
+                "opacity": 1
+              },
+              {
+                "t": 1,
+                "color": "#d9f1ff",
+                "opacity": 1
+              }
+            ]
+          },
+          "angleDeg": 0
+        },
+        "stroke": {
+          "color": "#16263f",
+          "widthPx": 1.5,
+          "opacity": 1
+        }
+      }
+    },
+    {
+      "id": "luz",
+      "name": "Luz",
+      "type": "group",
+      "parent": null,
+      "opacity": 1,
+      "startMs": 0,
+      "transform": {
+        "x": 0,
+        "y": 0,
+        "rotationDeg": 0,
+        "scaleX": 1,
+        "scaleY": 1
+      },
+      "animation": [],
+      "group": {
+        "slot": "luz"
+      }
+    },
+    {
+      "id": "onda",
+      "name": "Onda",
+      "type": "shape",
+      "parent": "luz",
+      "blend": "add",
+      "opacity": 1,
+      "startMs": 0,
+      "durationMs": 300,
+      "transform": {
+        "x": 0,
+        "y": 0,
+        "rotationDeg": 0,
+        "scaleX": 1,
+        "scaleY": 1
+      },
+      "animation": [
+        {
+          "property": "radiusPx",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 6,
+              "easing": "bezier",
+              "curve": [
+                0,
+                0.3333333333333333,
+                0.3333333333333333,
+                0.6666666666666666
+              ]
+            },
+            {
+              "timeMs": 290,
+              "value": 48,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "property": "innerRadiusPx",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 0,
+              "easing": "bezier",
+              "curve": [
+                0,
+                0.3333333333333333,
+                0.3333333333333333,
+                0.6666666666666666
+              ]
+            },
+            {
+              "timeMs": 290,
+              "value": 40,
+              "easing": "linear"
+            }
+          ]
+        },
+        {
+          "property": "fillOpacity",
+          "keys": [
+            {
+              "timeMs": 0,
+              "value": 0.9,
+              "easing": "bezier",
+              "curve": [
+                0.3333333333333333,
+                1,
+                0.6666666666666666,
+                1
+              ]
+            },
+            {
+              "timeMs": 290,
+              "value": 0,
+              "easing": "linear"
+            }
+          ]
+        }
+      ],
+      "shape": {
+        "geometry": {
+          "type": "ring",
+          "radiusPx": 20,
+          "innerRadiusPx": 10,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        "fill": {
+          "type": "radial",
+          "opacity": 1,
+          "gradient": {
+            "interpolation": "smooth",
+            "keys": [
+              {
+                "t": 0,
+                "color": "#ffffff",
+                "opacity": 0
+              },
+              {
+                "t": 0.8,
+                "color": "#8fe6d2",
+                "opacity": 1
+              },
+              {
+                "t": 1,
+                "color": "#3b78b8",
+                "opacity": 0
+              }
+            ]
+          },
+          "centre": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "radius": 1
+        },
+        "stroke": null
+      }
+    },
+    {
+      "id": "fagulhas",
+      "name": "Fagulhas",
+      "type": "emitter",
+      "parent": "luz",
+      "blend": "normal",
+      "opacity": 1,
+      "startMs": 0,
+      "durationMs": 50,
+      "transform": {
+        "x": 0,
+        "y": 0,
+        "rotationDeg": 0,
+        "scaleX": 1,
+        "scaleY": 1
+      },
+      "animation": [],
+      "emitter": {
+        "emission": {
+          "mode": "burst",
+          "count": 5,
+          "maxParticles": 5,
+          "area": {
+            "shape": "disc",
+            "radiusPx": 0
+          }
+        },
+        "motion": {
+          "directionDeg": 0,
+          "spreadDeg": 360,
+          "speedPxPerS": 150,
+          "speedVariation": 0.3,
+          "accelerationPxPerS2": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "life": {
+          "durationMs": 280,
+          "variation": 0
+        },
+        "appearance": {
+          "visual": {
+            "type": "image",
+            "image": "particula",
+            "frames": {
+              "mode": "life"
+            }
+          },
+          "sizePx": {
+            "interpolation": "linear",
+            "keys": [
+              {
+                "t": 0,
+                "value": 10
+              },
+              {
+                "t": 1,
+                "value": 5
+              }
+            ]
+          },
+          "sizeVariation": 0,
+          "color": {
+            "interpolation": "linear",
+            "keys": [
+              {
+                "t": 0,
+                "color": "#ffffff"
+              },
+              {
+                "t": 1,
+                "color": "#8fe6d2"
+              }
+            ]
+          },
+          "opacity": {
+            "interpolation": "linear",
+            "keys": [
+              {
+                "t": 0,
+                "value": 1
+              },
+              {
+                "t": 1,
+                "value": 0
+              }
+            ]
+          }
+        },
+        "rotation": {
+          "orientation": "fixed",
+          "initialDeg": 0,
+          "initialVariationDeg": 0,
+          "spinDegPerS": 0,
+          "spinVariation": 0
+        },
+        "trail": {
+          "persistenceMs": 110,
+          "maxLengthPx": 40,
+          "opacity": 0.8,
+          "material": {
+            "blend": "add",
+            "order": "behind",
+            "cap": "round",
+            "width": {
+              "mode": "fixed",
+              "value": 3
+            },
+            "color": {
+              "interpolation": "linear",
+              "keys": [
+                {
+                  "t": 0,
+                  "color": "#e9ffff"
+                },
+                {
+                  "t": 1,
+                  "color": "#3b78b8"
+                }
+              ]
+            },
+            "opacityAlong": {
+              "interpolation": "linear",
+              "keys": [
+                {
+                  "t": 0,
+                  "value": 1
+                },
+                {
+                  "t": 1,
+                  "value": 0
+                }
+              ]
+            },
+            "widthAlong": {
+              "interpolation": "linear",
+              "keys": [
+                {
+                  "t": 0,
+                  "value": 1
+                },
+                {
+                  "t": 1,
+                  "value": 0.3
+                }
+              ]
+            },
+            "opacityOverLife": {
+              "interpolation": "linear",
+              "keys": [
+                {
+                  "t": 0,
+                  "value": 1
+                },
+                {
+                  "t": 1,
+                  "value": 1
+                }
+              ]
+            },
+            "strands": [
+              {
+                "width": 3,
+                "opacity": 0.3,
+                "color": "#8fe6d2",
+                "profile": "soft"
+              },
+              {
+                "width": 1,
+                "opacity": 1,
+                "color": "#ffffff",
+                "profile": "solid"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

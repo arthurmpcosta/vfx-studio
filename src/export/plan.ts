@@ -1,5 +1,6 @@
 import { msToSteps } from '../core/simulation/window';
 import { checkIdentity, type PublicationIdentity } from '../interop/publication';
+import type { RecipeVersion } from '../interop/recipe';
 import type { HexColor, ValidationIssue } from '../model/fields';
 import type { Project } from '../model/project';
 
@@ -183,8 +184,20 @@ export function placeFrame(index: number, frame: Size, layout: SheetLayout, opti
   };
 }
 
+/** Format of recipes and publications. `auto` is the oldest one that loses nothing. */
+export type ContractChoice = 'auto' | RecipeVersion;
+
+/**
+ * The version to write. `blockers` are what version 1 cannot say about the effect; asking
+ * for it anyway is refused elsewhere, never turned into another version in silence.
+ */
+export function contractVersion(choice: ContractChoice, blockers: readonly string[]): RecipeVersion {
+  return choice === 'auto' ? (blockers.length === 0 ? 1 : 2) : choice;
+}
+
 export interface ExportSettings extends FrameOptions, RangeOptions, SheetOptions, NamingOptions {
   readonly kind: ExportKind;
+  readonly contract: ContractChoice;
   readonly publication: PublicationDraft;
 }
 

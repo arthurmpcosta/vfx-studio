@@ -1,4 +1,4 @@
-import { usedAssets, type BlendMode, type Project } from '../model/project';
+import { usedAssets, visibleLayers, type BlendMode, type Project } from '../model/project';
 import { placeFrame, type RasterPlan } from './plan';
 
 /** See docs/formats/frames.md. Raise the version when a field changes meaning or goes away. */
@@ -20,7 +20,13 @@ export interface Blending {
  * approximately, more so over light backgrounds.
  */
 export function blendingOf(project: Project, opaque: boolean): Blending {
-  const modes = new Set(project.layers.filter((layer) => layer.visible).map((layer) => layer.blend));
+  const modes = new Set(
+    visibleLayers(project.layers).flatMap((layer): BlendMode[] => {
+      if (layer.type === 'group') return [];
+      const { type, properties: p, blend } = layer;
+      return type === 'emitter' && p.trailEnabled && p.trailMaterial === 'own' ? [blend, p.trailBlend] : [blend];
+    }),
+  );
   const layers = modes.size > 1 ? 'mixed' : ([...modes][0] ?? 'normal');
   if (opaque) return { layers, recommended: 'normal', exact: false };
   return { layers, recommended: layers === 'add' ? 'add' : 'normal', exact: layers !== 'mixed' };

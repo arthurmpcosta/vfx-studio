@@ -1,8 +1,8 @@
 import { Simulation, type SimulationInput } from '../core/simulation/simulation';
-import type { LayerSnapshot, TrailsSnapshot } from '../core/simulation/snapshot';
+import type { LayerSnapshot, ShapePart, TrailsSnapshot } from '../core/simulation/snapshot';
 import { isPlainObject } from '../model/fields';
 import { pngFromBase64 } from '../model/png';
-import { readRecipe, type RecipeEffect } from './recipe';
+import { readRecipe, RECIPE_VERSIONS, type RecipeEffect, type RecipeVersion } from './recipe';
 
 /**
  * Reference states for programs that copied the simulation. See docs/interop.md.
@@ -11,7 +11,6 @@ import { readRecipe, type RecipeEffect } from './recipe';
  * same state with small differences.
  */
 export const CONFORMANCE_FORMAT = 'vfx-studio-conformance';
-export const CONFORMANCE_VERSION = 1;
 
 export interface ConformanceSample {
   /** Step asked for; past the end, the state stays at the last one. */
@@ -32,26 +31,43 @@ export interface ConformanceCase {
 
 export interface ConformanceDocument {
   readonly format: typeof CONFORMANCE_FORMAT;
-  readonly formatVersion: typeof CONFORMANCE_VERSION;
+  /** That of the recipes. Version 1 states lack what version 2 added to every layer. */
+  readonly formatVersion: RecipeVersion;
   /** Largest difference of a decimal number. Whole numbers and colours must be equal. */
   readonly tolerance: number;
   readonly cases: readonly ConformanceCase[];
 }
 
-const EXACT = new Set(['step', 'alive', 'discarded', 'count', 'capacity', 'points', 'color', 'frame']);
+const EXACT = new Set(['step', 'alive', 'discarded', 'count', 'capacity', 'points', 'color', 'frame', 'indices']);
 
-function trailsState(trails: TrailsSnapshot, count: number): object {
-  const { points, x, y, width, alpha, color } = trails;
+function trailsState(trails: TrailsSnapshot, count: number, version: RecipeVersion): object {
+  const { points, x, y, width, alpha, color, material } = trails;
   const used = (list: ArrayLike<number>) => Array.from({ length: count * points }, (_, i) => list[i]!);
-  return { points, x: used(x), y: used(y), width: used(width), alpha: used(alpha), color: used(color) };
+  return {
+    points,
+    x: used(x),
+    y: used(y),
+    width: used(width),
+    alpha: used(alpha),
+    color: used(color),
+    ...(version > 1 && { material }),
+  };
 }
 
-function layerState(layer: LayerSnapshot): object {
-  if (layer.kind !== 'particles') return { ...layer };
-  const { x, y, size, rotation, alpha, color, frame, trails, ...rest } = layer;
-  const used = (list: ArrayLike<number>) => Array.from({ length: layer.count }, (_, i) => list[i]!);
+function partState({ vertices, indices, ...part }: ShapePart): object {
+  return { ...part, vertices: Array.from(vertices), indices: Array.from(indices) };
+}
+
+function layerState(layer: LayerSnapshot, version: RecipeVersion): object {
+  const { matrix, slot, ...known } = layer;
+  const added = version > 1 ? { matrix, slot } : {};
+  if (known.kind === 'shape') return { ...known, ...added, parts: known.parts.map(partState) };
+  if (known.kind !== 'particles') return { ...known, ...added };
+  const { x, y, size, rotation, alpha, color, frame, trails, ...rest } = known;
+  const used = (list: ArrayLike<number>) => Array.from({ length: known.count }, (_, i) => list[i]!);
   return {
     ...rest,
+    ...added,
     x: used(x),
     y: used(y),
     size: used(size),
@@ -59,12 +75,12 @@ function layerState(layer: LayerSnapshot): object {
     alpha: used(alpha),
     color: used(color),
     frame: used(frame),
-    trails: trails && trailsState(trails, layer.count),
+    trails: trails && trailsState(trails, known.count, version),
   };
 }
 
 /** Everything visible at the current step, copied out of the reused buffers. */
-export function simulationState(simulation: Simulation<SimulationInput>): object {
+export function simulationState(simulation: Simulation<SimulationInput>, version: RecipeVersion): object {
   const { step, timeMs, layers } = simulation.snapshot();
   return {
     step,
@@ -72,7 +88,7 @@ export function simulationState(simulation: Simulation<SimulationInput>): object
     atEnd: simulation.atEnd,
     alive: simulation.aliveCount,
     discarded: simulation.discardedCount,
-    layers: layers.map(layerState),
+    layers: layers.map((layer) => layerState(layer, version)),
   };
 }
 
@@ -106,7 +122,7 @@ function differences(expected: unknown, actual: unknown, path: string, tolerance
  * differences; an empty list means that this copy behaves like the original.
  */
 export function checkConformance(document: ConformanceDocument): string[] {
-  if (document.format !== CONFORMANCE_FORMAT || document.formatVersion !== CONFORMANCE_VERSION) {
+  if (document.format !== CONFORMANCE_FORMAT || !RECIPE_VERSIONS.includes(document.formatVersion)) {
     return ['o documento não contém vetores de conformidade suportados'];
   }
   const found: string[] = [];
@@ -115,7 +131,7 @@ export function checkConformance(document: ConformanceDocument): string[] {
       const simulation = new Simulation<SimulationInput>(openCase(item));
       for (const { seek, state } of [...item.samples, ...[...item.samples].reverse()]) {
         simulation.seek(seek);
-        differences(state, simulationState(simulation), `${item.name} @${seek}`, document.tolerance, false, found);
+        differences(state, simulationState(simulation, document.formatVersion), `${item.name} @${seek}`, document.tolerance, false, found);
       }
     } catch (error) {
       found.push(error instanceof Error ? error.message : String(error));

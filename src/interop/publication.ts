@@ -1,24 +1,22 @@
 import { checkField, checkKeys, firstPerPath, isPlainObject, joinPath, type FieldSpec, type ValidationIssue } from '../model/fields';
 import { LIMITS, SIMULATION_HZ } from '../model/project';
-import { RECIPE_ALGORITHMS, RECIPE_VERSION } from './recipe';
+import { checkCapabilities, RECIPE_ALGORITHMS, RECIPE_VERSIONS, type RecipeVersion } from './recipe';
 
 /**
  * `vfx-studio-publication`: identity, revision and integrity of a published effect. See
  * docs/formats/publication.md. Pure module, copied together with the recipe reader.
  */
 export const PUBLICATION_FORMAT = 'vfx-studio-publication';
-export const PUBLICATION_VERSION = 1;
+/** A manifest has the version of the recipe it comes with. */
+export type PublicationVersion = RecipeVersion;
 export const PUBLICATION_FILES = {
   manifest: 'publication.json',
   recipe: 'recipe.json',
   source: 'source.vfxproj',
 } as const;
 
-/**
- * Names a manifest may list in `compatibility.requires`. Version 1 defines none, so any
- * name means that the effect needs something this code cannot do.
- */
-export const SUPPORTED_CAPABILITIES: readonly string[] = [];
+/** Newest project schema each version may carry: whoever reads version 1 knows no other. */
+export const MAX_SOURCE_SCHEMA: Readonly<Record<PublicationVersion, number>> = { 1: 2, 2: 3 };
 
 export interface PublicationIdentity {
   /** Chosen once, in the consumer's catalogue. Unrelated to the project's ID and name. */
@@ -39,7 +37,7 @@ export interface PublicationResource {
 
 export interface Publication extends PublicationIdentity {
   readonly format: typeof PUBLICATION_FORMAT;
-  readonly formatVersion: typeof PUBLICATION_VERSION;
+  readonly formatVersion: PublicationVersion;
   /** ISO 8601, in UTC. */
   readonly publishedAt: string;
   /** Prevails over the `loop` of the recipe, which only concerns the preview. */
@@ -52,23 +50,25 @@ export interface Publication extends PublicationIdentity {
   };
   readonly recipe: {
     readonly file: typeof PUBLICATION_FILES.recipe;
-    readonly formatVersion: typeof RECIPE_VERSION;
+    readonly formatVersion: RecipeVersion;
     readonly sha256: string;
   };
   readonly resources: readonly PublicationResource[];
   readonly compatibility: {
     readonly stepsPerSecond: number;
-    readonly random: string;
-    readonly integration: string;
+    /** Names of the algorithms, as in the recipe. Only random and integration in version 1. */
+    readonly [algorithm: string]: unknown;
+    /** The capabilities the recipe needs; always empty in version 1. */
     readonly requires: readonly string[];
   };
 }
 
+const { random, integration } = RECIPE_ALGORITHMS[1];
+const { colorInterpolation: _always, ...ALGORITHMS_V2 } = RECIPE_ALGORITHMS[2];
 /** What this code can run. */
 export const COMPATIBILITY = {
-  stepsPerSecond: SIMULATION_HZ,
-  random: RECIPE_ALGORITHMS.random,
-  integration: RECIPE_ALGORITHMS.integration,
+  1: { stepsPerSecond: SIMULATION_HZ, random, integration },
+  2: { stepsPerSecond: SIMULATION_HZ, ...ALGORITHMS_V2 },
 } as const;
 
 export type PublicationResult =
@@ -114,9 +114,12 @@ export function readPublication(document: unknown): PublicationResult {
   if (!isPlainObject(document) || document.format !== PUBLICATION_FORMAT) {
     return { ok: false, issues: [{ path: 'format', message: 'o documento não é uma publicação do VFX Studio' }] };
   }
-  if (document.formatVersion !== PUBLICATION_VERSION) {
-    return { ok: false, issues: [{ path: 'formatVersion', message: `versão não suportada (esperada: ${PUBLICATION_VERSION})` }] };
+  const version = RECIPE_VERSIONS.find((known) => known === document.formatVersion);
+  if (!version) {
+    const message = `versão não suportada (esperada: ${RECIPE_VERSIONS.join(' ou ')})`;
+    return { ok: false, issues: [{ path: 'formatVersion', message }] };
   }
+  const supported = COMPATIBILITY[version];
 
   const issues: ValidationIssue[] = [];
   const report = (path: string, message: string) => void issues.push({ path, message });
@@ -148,22 +151,21 @@ export function readPublication(document: unknown): PublicationResult {
 
   const source = section(document.source, 'source', ['file', 'schemaVersion', 'contentSha256']);
   only(source, 'source', { file: PUBLICATION_FILES.source });
-  const schema = checkField(source.schemaVersion, integer(1, MAX_REVISION));
+  const schema = checkField(source.schemaVersion, integer(1, MAX_SOURCE_SCHEMA[version]));
   if (schema) report('source.schemaVersion', schema);
   hash(source, 'source', 'contentSha256');
 
   const recipe = section(document.recipe, 'recipe', ['file', 'formatVersion', 'sha256']);
-  only(recipe, 'recipe', { file: PUBLICATION_FILES.recipe, formatVersion: RECIPE_VERSION });
+  only(recipe, 'recipe', { file: PUBLICATION_FILES.recipe, formatVersion: version });
   hash(recipe, 'recipe', 'sha256');
 
   const resources = readResources(document.resources, section, hash, report);
-  const compatibility = section(document.compatibility, 'compatibility', [...Object.keys(COMPATIBILITY), 'requires']);
-  only(compatibility, 'compatibility', COMPATIBILITY);
+  const compatibility = section(document.compatibility, 'compatibility', [...Object.keys(supported), 'requires']);
+  only(compatibility, 'compatibility', supported);
   const { requires } = compatibility;
-  if (!Array.isArray(requires)) report('compatibility.requires', 'deve ser uma lista');
-  else {
-    const unknown = requires.findIndex((name) => !SUPPORTED_CAPABILITIES.includes(name as string));
-    if (unknown >= 0) report(`compatibility.requires[${unknown}]`, `capacidade desconhecida: ${String(requires[unknown]).slice(0, 80)}`);
+  checkCapabilities(requires, 'compatibility.requires', issues);
+  if (version === 1 && Array.isArray(requires) && requires.length > 0) {
+    report('compatibility.requires[0]', `capacidade desconhecida na versão 1: ${String(requires[0]).slice(0, 80)}`);
   }
   if (issues.length > 0) return { ok: false, issues: firstPerPath(issues) };
 
@@ -172,7 +174,7 @@ export function readPublication(document: unknown): PublicationResult {
     ok: true,
     publication: {
       format: PUBLICATION_FORMAT,
-      formatVersion: PUBLICATION_VERSION,
+      formatVersion: version,
       effectId: effectId as string,
       consumer: consumer as string,
       revision: revision as number,
@@ -184,9 +186,9 @@ export function readPublication(document: unknown): PublicationResult {
         schemaVersion: source.schemaVersion as number,
         contentSha256: source.contentSha256 as string,
       },
-      recipe: { file: PUBLICATION_FILES.recipe, formatVersion: RECIPE_VERSION, sha256: recipe.sha256 as string },
+      recipe: { file: PUBLICATION_FILES.recipe, formatVersion: version, sha256: recipe.sha256 as string },
       resources,
-      compatibility: { ...COMPATIBILITY, requires: [...(requires as string[])] },
+      compatibility: { ...supported, requires: [...(requires as string[])] },
     },
   };
 }

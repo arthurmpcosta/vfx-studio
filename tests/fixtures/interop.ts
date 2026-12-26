@@ -6,20 +6,32 @@ import { packPublication, unpackPublication } from '../../src/export/publication
 import { effectRecipe } from '../../src/export/recipe';
 import {
   CONFORMANCE_FORMAT,
-  CONFORMANCE_VERSION,
   openCase,
   simulationState,
   type ConformanceCase,
   type ConformanceDocument,
 } from '../../src/interop/conformance';
 import type { PublicationIdentity } from '../../src/interop/publication';
-import { recipeImagePath } from '../../src/interop/recipe';
-import { usedAssets, type Asset, type Project } from '../../src/model/project';
+import { recipeImagePath, type RecipeVersion } from '../../src/interop/recipe';
+import { usedAssets, type Asset, type EasingCurve, type Keyframe, type Primitive, type Project } from '../../src/model/project';
 import { encodePng, type Rgba } from './png';
-import { emitterLayer, haloLayer, line, project, SHEET_COLORS, sheetAsset, spriteLayer } from './projects';
+import {
+  emitterLayer,
+  fade,
+  groupLayer,
+  haloLayer,
+  line,
+  project,
+  shapeLayer,
+  SHEET_COLORS,
+  sheetAsset,
+  spriteLayer,
+} from './projects';
 
 /*
- * Contents of `interop/`, written by `npm run interop`. Everything here is original and
+ * Contents of `interop/`. Version 1, at its root, is a frozen record of commit a69cd16: the
+ * tests check that today's code still produces it, and nothing writes it again. Version 2,
+ * in `interop/v2/`, is written by `npm run interop`. Everything here is original and
  * neutral: it proves the contract and belongs to no game.
  */
 
@@ -89,6 +101,121 @@ export const FIXTURE_PROJECT: Project = project({
         opacityOverLife: { interpolation: 'smooth', keys: [{ t: 0, value: 1 }, { t: 0.5, value: 0.9 }, { t: 1, value: 0 }] },
       },
       { id: 'dispersao', name: 'Dispersão', durationMs: 50 },
+    ),
+  ],
+});
+
+const keys = (...list: readonly (readonly [timeMs: number, value: number, easing?: Keyframe['easing'] | EasingCurve])[]): Keyframe[] =>
+  list.map(([timeMs, value, easing = 'linear']) =>
+    typeof easing === 'string' ? { timeMs, value, easing } : { timeMs, value, easing: 'bezier', curve: easing },
+  );
+/** Exactly √x and 1 − (1 − x)³. */
+const SQUARE_ROOT: EasingCurve = [0, 1 / 3, 1 / 3, 2 / 3];
+const CUBIC_OUT: EasingCurve = [1 / 3, 1, 2 / 3, 1];
+
+export const FIXTURE_V2_IDENTITY: PublicationIdentity = {
+  effectId: 'clarao-composto',
+  consumer: 'exemplo',
+  revision: 1,
+  baseRevision: 0,
+};
+export const FIXTURE_V2_DATE = '2026-12-26T00:00:00.000Z';
+
+/** A flash in two parts, for two depths: solid shards below; ring, motes and trails above. */
+export const FIXTURE_V2_PROJECT: Project = project({
+  projectId: 'fixture-clarao-composto',
+  metadata: { name: 'Clarão composto', author: 'VFX Studio' },
+  durationMs: 500,
+  loop: true,
+  seed: 20261226,
+  assets: [moteAsset()],
+  layers: [
+    groupLayer({
+      id: 'corpo',
+      name: 'Corpo',
+      properties: { slot: 'corpo' },
+      rotationDeg: 20,
+      animation: [{ property: 'scaleX', keys: keys([0, 0.4, SQUARE_ROOT], [200, 1.2]) }],
+    }),
+    shapeLayer(
+      {
+        primitive: 'path',
+        vertices: [{ x: -14, y: 0 }, { x: 0, y: -7 }, { x: 22, y: 1 }, { x: 2, y: 6 }],
+        fill: 'linear',
+        fillGradient: {
+          interpolation: 'linear',
+          keys: [{ t: 0, color: '#2d4a74', opacity: 1 }, { t: 1, color: '#d9f1ff', opacity: 1 }],
+        },
+        strokeEnabled: true,
+        strokeColor: '#16263f',
+        strokeWidthPx: 1.5,
+      },
+      {
+        id: 'lasca',
+        name: 'Lasca',
+        parentId: 'corpo',
+        durationMs: 420,
+        rotationDeg: -35,
+        animation: [
+          { property: 'x', keys: keys([0, 0, CUBIC_OUT], [400, 46]) },
+          { property: 'opacity', keys: keys([250, 1], [410, 0]) },
+        ],
+      },
+    ),
+    groupLayer({ id: 'luz', name: 'Luz', properties: { slot: 'luz' } }),
+    shapeLayer(
+      {
+        primitive: 'ring',
+        fill: 'radial',
+        fillGradient: {
+          interpolation: 'smooth',
+          keys: [{ t: 0.0, color: '#ffffff', opacity: 0 }, { t: 0.8, color: '#8fe6d2', opacity: 1 }, { t: 1, color: '#3b78b8', opacity: 0 }],
+        },
+      },
+      {
+        id: 'onda',
+        name: 'Onda',
+        parentId: 'luz',
+        blend: 'add',
+        durationMs: 300,
+        animation: [
+          { property: 'radiusPx', keys: keys([0, 6, SQUARE_ROOT], [290, 48]) },
+          { property: 'innerRadiusPx', keys: keys([0, 0, SQUARE_ROOT], [290, 40]) },
+          { property: 'fillOpacity', keys: keys([0, 0.9, CUBIC_OUT], [290, 0]) },
+        ],
+      },
+    ),
+    emitterLayer(
+      {
+        shape: 'image',
+        assetId: 'particula',
+        emissionMode: 'burst',
+        burstCount: 5,
+        maxParticles: 5,
+        lifeMs: 280,
+        speedPxPerS: 150,
+        speedVariation: 0.3,
+        spreadDeg: 360,
+        sizeOverLife: line(10, 5),
+        colorOverLife: fade('#ffffff', '#8fe6d2'),
+        trailEnabled: true,
+        trailMs: 110,
+        trailLengthPx: 40,
+        trailOpacity: 0.8,
+        trailMaterial: 'own',
+        trailBlend: 'add',
+        trailColorAlong: fade('#e9ffff', '#3b78b8'),
+        trailOpacityAlong: line(1, 0),
+        trailWidthAlong: line(1, 0.3),
+        trailWidthMode: 'fixed',
+        trailWidthPx: 3,
+        trailCap: 'round',
+        trailStrands: [
+          { width: 3, opacity: 0.3, color: '#8fe6d2', profile: 'soft' },
+          { width: 1, opacity: 1, color: '#ffffff', profile: 'solid' },
+        ],
+      },
+      { id: 'fagulhas', name: 'Fagulhas', parentId: 'luz', blend: 'normal', durationMs: 50 },
     ),
   ],
 });
@@ -257,18 +384,171 @@ const CASES: readonly CaseSource[] = [
   { name: 'dispersao-leve', covers: ['fixture publicada'], project: FIXTURE_PROJECT, steps: [0, 1, 12, 24, 36, 44, 48] },
 ];
 
-export function conformanceDocument(): ConformanceDocument {
+const EVERY_PRIMITIVE: readonly Primitive[] = ['rectangle', 'ellipse', 'circle', 'polygon', 'star', 'ring', 'arc', 'segment', 'path'];
+
+/** What version 2 adds. The version 1 vectors still apply to everything else. */
+const CASES_V2: readonly CaseSource[] = [
+  {
+    name: 'keyframes',
+    covers: ['transformação animada', 'curvas linear, em degrau e Bézier', 'antes da primeira chave e depois da última', 'limite do overshoot'],
+    project: project({
+      assets: [sheet()],
+      layers: [
+        haloLayer(
+          {},
+          {
+            startMs: 100,
+            durationMs: 600,
+            animation: [
+              { property: 'x', keys: keys([50, -20], [150, 30, 'hold'], [250, -10, SQUARE_ROOT], [450, 40]) },
+              { property: 'opacity', keys: keys([0, 0.2, [0.3, 1.8, 0.6, 1.6]], [300, 1]) },
+            ],
+          },
+        ),
+        emitterLayer(
+          { ratePerSecond: 30, lifeMs: 200 },
+          { durationMs: 200, animation: [{ property: 'rotationDeg', keys: keys([0, 0, [0.42, 0, 0.58, 1]], [400, 720]) }] },
+        ),
+        spriteLayer({ opacity: 0.5 }, { opacity: 0.5, animation: [{ property: 'scaleY', keys: keys([0, -1], [200, 2]) }] }),
+      ],
+    }),
+    steps: [0, 1, 12, 13, 18, 19, 30, 36, 42, 60, 84, 85],
+  },
+  {
+    name: 'formas',
+    covers: ['as nove formas', 'preenchimento sólido, linear e radial', 'contorno', 'âncora', 'janela temporal'],
+    project: project({
+      layers: EVERY_PRIMITIVE.map((primitive, i) =>
+        shapeLayer(
+          {
+            primitive,
+            radiusPx: 6 + i,
+            sides: 3 + (i % 4),
+            startDeg: 30,
+            sweepDeg: -200,
+            endThicknessPx: 4,
+            cap: 'round',
+            vertices: [{ x: 0, y: 0 }, { x: 20, y: 0 }, { x: 20, y: 20 }, { x: 10, y: 6 }, { x: 0, y: 20 }],
+            anchorX: 0.25,
+            fill: (['solid', 'linear', 'radial'] as const)[i % 3]!,
+            fillAngleDeg: 40,
+            fillCentreX: 0.3,
+            fillRadius: 1.5,
+            fillOpacity: 0.8,
+            strokeEnabled: i % 2 === 0,
+            strokeOpacity: 0.6,
+          },
+          { id: primitive, durationMs: 100 },
+        ),
+      ),
+    }),
+    steps: [0, 1, 13],
+  },
+  {
+    name: 'formas-animadas',
+    covers: ['geometria animada', 'lados da curva conforme o tamanho e a escala', 'contorno animado'],
+    project: project({
+      layers: [
+        shapeLayer(
+          { primitive: 'arc', strokeEnabled: true },
+          {
+            durationMs: 500,
+            animation: [
+              { property: 'radiusPx', keys: keys([0, 0, SQUARE_ROOT], [400, 60]) },
+              { property: 'innerRadiusPx', keys: keys([0, 10], [400, 50]) },
+              { property: 'startDeg', keys: keys([0, 0], [400, 500]) },
+              { property: 'sweepDeg', keys: keys([0, 0], [400, 360]) },
+              { property: 'strokeWidthPx', keys: keys([0, 0], [100, 3, 'hold'], [300, 1]) },
+              { property: 'strokeOpacity', keys: keys([0, 1], [400, 0.2]) },
+            ],
+          },
+        ),
+        shapeLayer({ primitive: 'circle', radiusPx: 5 }, { id: 'escala', animation: [{ property: 'scaleX', keys: keys([0, 1], [400, 8]) }] }),
+      ],
+    }),
+    steps: [1, 13, 31, 49],
+  },
+  {
+    name: 'grupos',
+    covers: ['hierarquia', 'cisalhamento', 'opacidade herdada', 'grupo animado', 'ponto de composição', 'ordem', 'grupo oculto'],
+    project: project({
+      layers: [
+        haloLayer({}, { id: 'fundo' }),
+        groupLayer({ id: 'externo', properties: { slot: 'corpo' }, x: 10, rotationDeg: 30, scaleX: 2, scaleY: 0.5, opacity: 0.5 }),
+        haloLayer({}, { id: 'direto', parentId: 'externo', x: 5, opacity: 0.8 }),
+        groupLayer({
+          id: 'interno',
+          parentId: 'externo',
+          y: -4,
+          animation: [
+            { property: 'rotationDeg', keys: keys([0, 0], [200, 90]) },
+            { property: 'opacity', keys: keys([0, 1], [200, 0]) },
+          ],
+        }),
+        emitterLayer({ emissionMode: 'burst', burstCount: 2, spreadDeg: 90, trailEnabled: true }, { id: 'neto', parentId: 'interno', rotationDeg: 45, scaleX: 3 }),
+        groupLayer({ id: 'oculto', visible: false }),
+        haloLayer({}, { id: 'escondida', parentId: 'oculto' }),
+        haloLayer({}, { id: 'topo' }),
+      ],
+    }),
+    steps: [1, 13, 24, 30],
+  },
+  {
+    name: 'rastros-com-material',
+    covers: ['material próprio', 'largura relativa e fixa', 'faixas', 'ordem e pontas', 'opacidade ao longo da vida', 'material da partícula na versão 2'],
+    project: project({
+      layers: (['relative', 'fixed', 'particle'] as const).map((mode, i) =>
+        emitterLayer(
+          {
+            emissionMode: 'burst',
+            burstCount: 1,
+            lifeMs: 200,
+            speedPxPerS: 200,
+            directionDeg: 120 * i,
+            accelYPxPerS2: 400,
+            sizeOverLife: line(12, 6),
+            colorOverLife: fade('#404040', '#202020'),
+            trailEnabled: true,
+            trailMs: 100,
+            trailLengthPx: 25,
+            trailOpacity: 0.9,
+            trailWidth: 0.8,
+            trailMaterial: mode === 'particle' ? 'particle' : 'own',
+            trailWidthMode: mode === 'fixed' ? 'fixed' : 'relative',
+            trailWidthPx: 5,
+            trailColorAlong: fade('#80ffff', '#0040ff'),
+            trailOpacityAlong: { interpolation: 'smooth', keys: [{ t: 0, value: 1 }, { t: 0.4, value: 0.7 }, { t: 1, value: 0 }] },
+            trailWidthAlong: line(1, 0.25),
+            trailOpacityOverLife: line(1, 0.5),
+            trailBlend: i === 0 ? 'add' : 'normal',
+            trailOrder: i === 0 ? 'front' : 'behind',
+            trailCap: i === 0 ? 'round' : 'flat',
+            trailStrands: [
+              { width: 2, opacity: 0.4, color: '#4080ff', profile: 'soft' },
+              { width: 0.5, opacity: 1, color: '#ffffff', profile: 'solid' },
+            ],
+          },
+          { id: mode, opacity: 0.75 },
+        ),
+      ),
+    }),
+    steps: [1, 6, 24, 30, 35, 36],
+  },
+  { name: 'clarao-composto', covers: ['fixture publicada'], project: FIXTURE_V2_PROJECT, steps: [0, 1, 12, 30, 48, 60] },
+];
+
+export function conformanceDocument(version: RecipeVersion): ConformanceDocument {
   return {
     format: CONFORMANCE_FORMAT,
-    formatVersion: CONFORMANCE_VERSION,
+    formatVersion: version,
     tolerance: 1e-6,
-    cases: CASES.map(({ name, covers, project: source, steps, seed = null }): ConformanceCase => {
-      const recipe = effectRecipe(source);
+    cases: { 1: CASES, 2: CASES_V2 }[version].map(({ name, covers, project: source, steps, seed = null }): ConformanceCase => {
+      const recipe = effectRecipe(source, version);
       const images = Object.fromEntries(usedAssets(source).map(({ id, data }) => [recipeImagePath(id), data]));
       const simulation = new Simulation<SimulationInput>(openCase({ name, recipe, images, seed }));
       const samples = steps.map((seek) => {
         simulation.seek(seek);
-        return { seek, state: simulationState(simulation) };
+        return { seek, state: simulationState(simulation, version) };
       });
       return { name, covers, recipe, images, seed, samples };
     }),
@@ -276,8 +556,8 @@ export function conformanceDocument(): ConformanceDocument {
 }
 
 /** One line per sample: small enough to store, and a change shows which states moved. */
-export function conformanceText(): string {
-  const { cases, ...head } = conformanceDocument();
+export function conformanceText(version: RecipeVersion): string {
+  const { cases, ...head } = conformanceDocument(version);
   const written = cases.map(({ samples, ...rest }) => {
     const lines = samples.map((sample) => `    ${JSON.stringify(sample)}`).join(',\n');
     return `  ${JSON.stringify(rest).slice(0, -1)},"samples":[\n${lines}\n  ]}`;
@@ -313,6 +593,11 @@ function withImports(entries: readonly string[], known: ReadonlySet<string>): st
 
 const sha256 = (data: string | Uint8Array) => createHash('sha256').update(data).digest('hex');
 
+export const VECTORS: Readonly<Record<RecipeVersion, string>> = {
+  1: 'interop/conformance/vectors.json',
+  2: 'interop/v2/conformance/vectors.json',
+};
+
 /** Files to copy, with hashes. `sha256` of a group is that of its `<sha256>  <path>` lines. */
 export function consumerFiles(): object {
   const describe = (paths: readonly string[]) => {
@@ -324,31 +609,47 @@ export function consumerFiles(): object {
     license: describe(['LICENSE']).files[0],
     runtime: describe(runtime),
     package: describe(withImports(GROUPS.package, new Set(runtime))),
-    conformance: describe(['interop/conformance/vectors.json']).files[0],
+    // Whoever copies this code reads both versions, so both must pass.
+    conformance: describe([VECTORS[1], VECTORS[2]]).files,
   };
 }
 
 const bytesOf = async (blob: Blob) => new Uint8Array(await blob.arrayBuffer());
 
-export const FIXTURE_FOLDER = `interop/fixture/${FIXTURE_IDENTITY.effectId}`;
-export const FIXTURE_ZIP = `${FIXTURE_FOLDER}-r${FIXTURE_IDENTITY.revision}-publication.zip`;
+interface Fixture {
+  readonly project: Project;
+  readonly identity: PublicationIdentity;
+  readonly date: string;
+  readonly folder: string;
+  readonly zip: string;
+}
+
+const fixture = (root: string, source: Project, identity: PublicationIdentity, date: string): Fixture => {
+  const folder = `${root}/fixture/${identity.effectId}`;
+  return { project: source, identity, date, folder, zip: `${folder}-r${identity.revision}-publication.zip` };
+};
+export const FIXTURES: Readonly<Record<RecipeVersion, Fixture>> = {
+  1: fixture('interop', FIXTURE_PROJECT, FIXTURE_IDENTITY, FIXTURE_DATE),
+  2: fixture('interop/v2', FIXTURE_V2_PROJECT, FIXTURE_V2_IDENTITY, FIXTURE_V2_DATE),
+};
 
 /** The package and its files. Compressed ones may differ between versions of zlib. */
-export async function fixtureFiles(): Promise<Map<string, Uint8Array>> {
-  const zip = await bytesOf(await packPublication(FIXTURE_PROJECT, FIXTURE_IDENTITY, FIXTURE_DATE));
+export async function fixtureFiles(version: RecipeVersion): Promise<Map<string, Uint8Array>> {
+  const { project: source, identity, date, folder, zip: path } = FIXTURES[version];
+  const zip = await bytesOf(await packPublication(source, identity, date, version));
   const unpacked = await unpackPublication(zip);
   if (!unpacked.ok) throw new Error(JSON.stringify(unpacked.issues));
-  return new Map([[FIXTURE_ZIP, zip], ...[...unpacked.files].map(([name, data]) => [`${FIXTURE_FOLDER}/${name}`, data] as const)]);
+  return new Map([[path, zip], ...[...unpacked.files].map(([name, data]) => [`${folder}/${name}`, data] as const)]);
 }
 
-/** Path and content of everything in `interop/`; `write` stores each file before the next step. */
+/** Path and content of everything in `interop/v2/`; `write` stores each file before the next step. */
 export async function writeInterop(write: (path: string, data: string | Uint8Array) => void): Promise<void> {
+  const { folder, zip } = FIXTURES[2];
   // A package that already holds this content stays as it is.
-  const current = existsSync(FIXTURE_ZIP) && (await unpackPublication(new Uint8Array(readFileSync(FIXTURE_ZIP))));
-  const files = await fixtureFiles();
-  const same = current && current.ok && Buffer.from(files.get(`${FIXTURE_FOLDER}/publication.json`)!).equals(current.files.get('publication.json')!);
+  const current = existsSync(zip) && (await unpackPublication(new Uint8Array(readFileSync(zip))));
+  const files = await fixtureFiles(2);
+  const same = current && current.ok && Buffer.from(files.get(`${folder}/publication.json`)!).equals(current.files.get('publication.json')!);
   if (!same) for (const [path, data] of files) write(path, data);
-  write('interop/conformance/vectors.json', conformanceText());
-  write('interop/consumer-files.json', `${JSON.stringify(consumerFiles(), null, 2)}\n`);
+  write(VECTORS[2], conformanceText(2));
+  write('interop/v2/consumer-files.json', `${JSON.stringify(consumerFiles(), null, 2)}\n`);
 }
-

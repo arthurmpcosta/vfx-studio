@@ -1,7 +1,7 @@
 import { Simulation } from '../core/simulation/simulation';
 import type { Snapshot } from '../core/simulation/snapshot';
 import type { PublicationIdentity } from '../interop/publication';
-import { recipeImagePath } from '../interop/recipe';
+import { recipeImagePath, type RecipeVersion } from '../interop/recipe';
 import { usedAssets, type Project } from '../model/project';
 import { bytesFromBase64 } from '../persistence/base64';
 import { jsonBytes } from '../persistence/bytes';
@@ -142,16 +142,20 @@ export async function exportRaster(plan: RasterPlan, source: FrameSource, contro
   return { name: `${settings.prefix}-${suffix}.zip`, data: zip.finish(), description: 'Pacote ZIP' };
 }
 
-export async function exportRecipe(project: Project, prefix: string): Promise<OutputFile> {
+export async function exportRecipe(project: Project, prefix: string, version: RecipeVersion): Promise<OutputFile> {
   const zip = new ZipWriter();
-  await zip.add({ name: 'recipe.json', data: jsonBytes(effectRecipe(project)), compress: true });
+  await zip.add({ name: 'recipe.json', data: jsonBytes(effectRecipe(project, version)), compress: true });
   for (const { id, data } of usedAssets(project)) {
     await zip.add({ name: recipeImagePath(id), data: bytesFromBase64(data) });
   }
   return { name: `${prefix}-recipe.zip`, data: zip.finish(), description: 'Pacote ZIP' };
 }
 
-export async function exportPublication(project: Project, identity: PublicationIdentity): Promise<OutputFile> {
-  const data = await packPublication(project, identity, new Date().toISOString());
+export async function exportPublication(
+  project: Project,
+  identity: PublicationIdentity,
+  version: RecipeVersion,
+): Promise<OutputFile> {
+  const data = await packPublication(project, identity, new Date().toISOString(), version);
   return { name: `${identity.effectId}-r${identity.revision}-publication.zip`, data, description: 'Pacote ZIP' };
 }
